@@ -60,7 +60,8 @@
   "sub": "Four games, one character quiz, one friend chemistry check. No install.",
   "subSeason": "Whether exams are done or not, take a 30-second break.",
   "subSeason2": "Chilly November — one 30-second run, no install.",
-  "subSeason3": "The last month of the year — one run today.",
+  "subSeason3": "The last month of the year — one run today. December rush? Squeeze in a 30-second run.",
+  "adj": "Quick 30-second web games for spare moments, no install needed.",
   "cards": {
    "play": {
     "t": "Gate Rush",
