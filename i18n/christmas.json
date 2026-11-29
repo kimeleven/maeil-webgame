@@ -22,6 +22,10 @@
       [
         "다른 날짜도 D-day로 세어 볼 수 있나요?",
         "네. 오늘 계산기의 D-day 계산기에서 목표일을 바꾸면 시험·여행·기념일까지 남은 날도 바로 나와요."
+      ],
+      [
+        "오늘부터 크리스마스까지 몇 주 남았나요?",
+        "남은 날을 7로 나눠 몇 주 며칠로 보여요. 오늘 날짜는 위 D-표시와 같아요."
       ]
     ],
     "cta": "30초 한 판 해보기",
@@ -72,7 +76,8 @@
       "seol": "설날까지",
       "unit": "{n}일 남았어요",
       "day": "오늘이에요",
-      "jump": "다른 날짜는 아래 N일 후 계산기 ↓"
+      "jump": "다른 날짜는 아래 N일 후 계산기 ↓",
+      "weeks": "크리스마스까지 {w}주 {d}일"
     }
   },
   "en": {
@@ -98,6 +103,10 @@
       [
         "Can I count down to other dates?",
         "Yes. Use the date calculator on the Korean calculator hub and change the target date for exams, trips or anniversaries."
+      ],
+      [
+        "How many weeks are left until Christmas?",
+        "The remaining days are divided by 7 and shown as weeks and days. It uses the same today's date as the D- counter above."
       ]
     ],
     "cta": "Try a 30-second game",
@@ -148,7 +157,8 @@
       "seol": "Lunar New Year (Seollal)",
       "unit": "{n} days left",
       "day": "It’s today",
-      "jump": "Any other date: use the days-from-today box below ↓"
+      "jump": "Any other date: use the days-from-today box below ↓",
+      "weeks": "Until Christmas: {w} weeks {d} days"
     }
   },
   "ja": {
@@ -174,6 +184,10 @@
       [
         "ほかの日付でも数えられますか？",
         "はい。日付を変えれば試験や旅行、記念日までの日数も計算できます。"
+      ],
+      [
+        "今日からクリスマスまであと何週間ですか？",
+        "残り日数を7で割って、何週間何日かで表示します。今日の日付は上のD-表示と同じです。"
       ]
     ],
     "cta": "30秒だけ挑戦",
@@ -224,7 +238,8 @@
       "seol": "旧正月（ソルラル）まで",
       "unit": "あと{n}日",
       "day": "今日です",
-      "jump": "ほかの日付は下の「○日後」計算へ ↓"
+      "jump": "ほかの日付は下の「○日後」計算へ ↓",
+      "weeks": "クリスマスまであと{w}週間{d}日"
     }
   },
   "zh-hans": {
@@ -250,6 +265,10 @@
       [
         "可以倒数其他日期吗？",
         "可以。改变目标日期，就能计算距离考试、旅行或纪念日的天数。"
+      ],
+      [
+        "从今天到圣诞节还有几周？",
+        "把剩余天数除以7，以几周几天显示。今天的日期与上方的D-显示一致。"
       ]
     ],
     "cta": "30秒挑战一下",
@@ -300,7 +319,8 @@
       "seol": "距春节（设乐节）",
       "unit": "还剩{n}天",
       "day": "就是今天",
-      "jump": "其他日期请用下方“几天后”计算 ↓"
+      "jump": "其他日期请用下方“几天后”计算 ↓",
+      "weeks": "距圣诞节还有{w}周{d}天"
     }
   },
   "es": {
@@ -326,6 +346,10 @@
       [
         "¿Puedo contar hacia otras fechas?",
         "Sí. Cambia la fecha objetivo para ver los días que faltan para un examen, un viaje o un aniversario."
+      ],
+      [
+        "¿Cuántas semanas faltan para Navidad?",
+        "Los días restantes se dividen entre 7 y se muestran como semanas y días. Usa la misma fecha de hoy que el contador D- de arriba."
       ]
     ],
     "cta": "Pruébalo en 30 s",
@@ -376,7 +400,8 @@
       "seol": "Año Nuevo lunar (Seollal)",
       "unit": "faltan {n} días",
       "day": "es hoy",
-      "jump": "Otra fecha: usa el cuadro de días desde hoy ↓"
+      "jump": "Otra fecha: usa el cuadro de días desde hoy ↓",
+      "weeks": "Hasta Navidad: {w} semanas y {d} días"
     }
   },
   "pt-br": {
@@ -402,6 +427,10 @@
       [
         "Posso contar até outras datas?",
         "Sim. Troque a data-alvo para ver quantos dias faltam para uma prova, uma viagem ou um aniversário."
+      ],
+      [
+        "Quantas semanas faltam para o Natal?",
+        "Os dias restantes são divididos por 7 e mostrados em semanas e dias. Usa a mesma data de hoje do contador D- acima."
       ]
     ],
     "cta": "Tente em 30 s",
@@ -452,7 +481,8 @@
       "seol": "Ano Novo lunar (Seollal)",
       "unit": "faltam {n} dias",
       "day": "é hoje",
-      "jump": "Outra data: use a caixa de dias a partir de hoje ↓"
+      "jump": "Outra data: use a caixa de dias a partir de hoje ↓",
+      "weeks": "Até o Natal: {w} semanas e {d} dias"
     }
   }
 }

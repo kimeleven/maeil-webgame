@@ -281,3 +281,13 @@ test('share_result from=r accepted for quiz/rush only, stored with src=r (t_ff20
   const b = validateBatch({ v: 1, events: [ev('share_result', { g: 'quiz', from: 'r', via: 'cancel' })] });
   assert.equal(b.rows[0].src, 'r'); assert.equal(b.rows[0].method, 'cancel');
 });
+
+// 1129-21: /r/ 시즌 CTA 서버측 readback — 로컬 DB(PGlite)에 in/out 각 1건을 넣고 /api/stats 로 읽어 일치 확인. 운영 DB 무관.
+test('1129-21 shareCtaClickBySeason: in/out 각 1건 readback 일치, unknown 증가 없음', async () => {
+  const read = async () => (await stats()).body.funnel.rush.shareCtaClickBySeason;
+  const b = await read();
+  const r1 = await post({ v: 1, events: [{ id: id(), name: 'share_cta_click', g: 'rush', lang: 'ko', from: 'r', season: '1' }, { id: id(), name: 'share_cta_click', g: 'rush', lang: 'en', from: 'r', season: '0' }] });
+  assert.equal(r1.status, 202);
+  const a = await read();
+  assert.equal(a.in - b.in, 1); assert.equal(a.out - b.out, 1); assert.equal(a.unknown - b.unknown, 0);
+});
