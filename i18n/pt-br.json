@@ -60,7 +60,8 @@
   "sub": "4 jogos, um teste de personagem e química com amigos. Sem instalar.",
   "subSeason": "Tenha terminado as provas ou não, descanse 30 segundos.",
   "subSeason2": "Novembro esfriou: uma partida de 30 segundos, sem instalar.",
-  "subSeason3": "O último mês do ano: uma partida hoje.",
+  "subSeason3": "O último mês do ano: uma partida hoje. Na correria de dezembro, uma partida de 30 segundos.",
+  "adj": "Jogos web de 30 segundos para momentos livres, sem instalar nada.",
   "cards": {
    "play": {
     "t": "Gate Rush",
