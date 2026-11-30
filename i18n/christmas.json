@@ -77,7 +77,13 @@
       "unit": "{n}일 남았어요",
       "day": "오늘이에요",
       "jump": "다른 날짜는 아래 N일 후 계산기 ↓",
-      "weeks": "크리스마스까지 {w}주 {d}일"
+      "weeks": "크리스마스까지 {w}주 {d}일",
+
+      "weeksW": "크리스마스까지 {w}주 {d}일",
+
+      "weeksD": "크리스마스까지 {w}주 {d}일",
+
+      "weeksWD": "크리스마스까지 {w}주 {d}일"
     }
   },
   "en": {
@@ -158,7 +164,13 @@
       "unit": "{n} days left",
       "day": "It’s today",
       "jump": "Any other date: use the days-from-today box below ↓",
-      "weeks": "Until Christmas: {w} weeks {d} days"
+      "weeks": "Until Christmas: {w} weeks {d} days",
+
+      "weeksW": "Until Christmas: 1 week {d} days",
+
+      "weeksD": "Until Christmas: {w} weeks 1 day",
+
+      "weeksWD": "Until Christmas: 1 week 1 day"
     }
   },
   "ja": {
@@ -239,7 +251,13 @@
       "unit": "あと{n}日",
       "day": "今日です",
       "jump": "ほかの日付は下の「○日後」計算へ ↓",
-      "weeks": "クリスマスまであと{w}週間{d}日"
+      "weeks": "クリスマスまであと{w}週間{d}日",
+
+      "weeksW": "クリスマスまであと{w}週間{d}日",
+
+      "weeksD": "クリスマスまであと{w}週間{d}日",
+
+      "weeksWD": "クリスマスまであと{w}週間{d}日"
     }
   },
   "zh-hans": {
@@ -320,7 +338,13 @@
       "unit": "还剩{n}天",
       "day": "就是今天",
       "jump": "其他日期请用下方“几天后”计算 ↓",
-      "weeks": "距圣诞节还有{w}周{d}天"
+      "weeks": "距圣诞节还有{w}周{d}天",
+
+      "weeksW": "距圣诞节还有{w}周{d}天",
+
+      "weeksD": "距圣诞节还有{w}周{d}天",
+
+      "weeksWD": "距圣诞节还有{w}周{d}天"
     }
   },
   "es": {
@@ -401,7 +425,13 @@
       "unit": "faltan {n} días",
       "day": "es hoy",
       "jump": "Otra fecha: usa el cuadro de días desde hoy ↓",
-      "weeks": "Hasta Navidad: {w} semanas y {d} días"
+      "weeks": "Hasta Navidad: {w} semanas y {d} días",
+
+      "weeksW": "Hasta Navidad: 1 semana y {d} días",
+
+      "weeksD": "Hasta Navidad: {w} semanas y 1 día",
+
+      "weeksWD": "Hasta Navidad: 1 semana y 1 día"
     }
   },
   "pt-br": {
@@ -482,7 +512,13 @@
       "unit": "faltam {n} dias",
       "day": "é hoje",
       "jump": "Outra data: use a caixa de dias a partir de hoje ↓",
-      "weeks": "Até o Natal: {w} semanas e {d} dias"
+      "weeks": "Até o Natal: {w} semanas e {d} dias",
+
+      "weeksW": "Até o Natal: 1 semana e {d} dias",
+
+      "weeksD": "Até o Natal: {w} semanas e 1 dia",
+
+      "weeksWD": "Até o Natal: 1 semana e 1 dia"
     }
   }
 }
