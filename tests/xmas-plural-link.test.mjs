@@ -34,3 +34,15 @@ test('빌드 모킹(12/5)·실제: 6언어 홈 HTML에 href 일치, 모킹 시 h
   for (const l of L) assert.match(read(`${l}/index.html`), new RegExp(`hidden><a href="/${l}/christmas/" data-xmas-link>`));
   delete process.env.BUILD_NOW; build();
 });
+test('1130-21 winter-break 하단 christmas 링크: 6언어 1개, 모킹 12/5 hidden 없음·11/30 hidden', () => {
+  const read = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
+  process.env.BUILD_NOW = String(Date.parse('2026-12-05T12:00:00+09:00')); build();
+  for (const l of L) {
+    const h = read(`${l}/play/winter-break/index.html`);
+    assert.equal(h.split('data-xmas-link').length - 1, 1, l);
+    assert.match(h, new RegExp(`<p data-from="\\d+" data-until="\\d+"><a href="/${l}/christmas/" data-xmas-link>`));
+  }
+  process.env.BUILD_NOW = String(Date.parse('2026-11-30T12:00:00+09:00')); build();
+  for (const l of L) assert.match(read(`${l}/play/winter-break/index.html`), new RegExp(`hidden><a href="/${l}/christmas/" data-xmas-link>`));
+  delete process.env.BUILD_NOW; build();
+});

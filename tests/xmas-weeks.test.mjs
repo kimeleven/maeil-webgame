@@ -19,7 +19,7 @@ test('6언어 FAQ 3개·near.weeks({w}{d}) 키 동일', () => {
 });
 test('홈 christmas 링크 href가 언어별 christmas 경로와 일치, 12/1~12/31 창, 대상 존재', () => {
   for (const l of L) {
-    const m = read(`${l}/index.html`).match(/<p data-from="(\d+)" data-until="(\d+)" hidden><a href="([^"]+)" data-xmas-link>/);
+    const m = read(`${l}/index.html`).match(/<p data-from="(\d+)" data-until="(\d+)"(?: hidden)?><a href="([^"]+)" data-xmas-link>/);
     assert.ok(m, l);
     assert.equal(m[3], `/${l}/christmas/`);
     assert.equal(+m[1], Date.parse('2026-12-01T00:00:00+09:00'));
