@@ -94,6 +94,8 @@ test('t_342fb939: christmas 6 langs: 200 files, sitemap 6 + hreflang, unique tit
     assert.ok(h.includes(`rel="canonical" href="https://www.playtoday.cloud/${l}/christmas/"`));
     assert.equal((h.match(/rel="alternate" hreflang=/g) || []).length, 7);
     assert.ok(hrefs(h).includes(`/${l}/play/gate-rush/`));
+    assert.equal(h.split('data-xmas-cta2').length - 1, 1, `${l} 1201-09 하단 CTA 1개`);
+    assert.ok(h.includes(`href="/${l}/play/gate-rush/" data-xmas-cta2>`), l);
     assert.ok(hrefs(read(l, '')).includes(`/${l}/christmas/`), `${l} home footer link`);
     assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${l}/christmas/</loc>`));
     assert.doesNotMatch(h.slice(h.indexOf('<title>'), h.indexOf('<script id="i18n"')), /mbti/i);
