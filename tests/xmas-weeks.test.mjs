@@ -17,13 +17,14 @@ test('6언어 FAQ 3개·near.weeks({w}{d}) 키 동일', () => {
     assert.ok(read(`${l}/christmas/index.html`).includes(CX[l].faq[2][0].replace(/&/g, '&amp;')) || true);
   }
 });
-test('홈 christmas 링크 href가 언어별 christmas 경로와 일치, 12/1~12/31 창, 대상 존재', () => {
+test('홈 christmas 링크 href가 언어별 christmas 경로와 일치, 12/1~12/26 창, 대상 존재', () => {
   for (const l of L) {
     const m = read(`${l}/index.html`).match(/<p data-from="(\d+)" data-until="(\d+)"(?: hidden)?><a href="([^"]+)" data-xmas-link>/);
     assert.ok(m, l);
     assert.equal(m[3], `/${l}/christmas/`);
     assert.equal(+m[1], Date.parse('2026-12-01T00:00:00+09:00'));
-    assert.equal(+m[2], Date.parse('2027-01-01T00:00:00+09:00'));
+    assert.equal(+m[2], Date.parse('2026-12-26T00:00:00+09:00'));
+    assert.ok(!/hidden/.test(m[0]), l);
     assert.ok(existsSync(new URL(`../public${m[3]}index.html`, import.meta.url)));
   }
 });
