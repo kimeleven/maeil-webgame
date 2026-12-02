@@ -15,6 +15,7 @@
     },
     "h2a": "크리스마스 100일 전·90일 전은 언제?",
     "pa": "크리스마스 100일 전은 9월 16일, 90일 전은 9월 26일이에요. 12월 25일에서 거꾸로 센 날짜라서 해마다 같아요. 연말 약속이나 선물 준비 일정을 잡을 때 기준으로 써 보세요.",
+    "intent": "크리스마스까지 며칠 남았나요? 위에 보이는 D-숫자가 한국 시간 오늘 기준 남은 날이에요. 주말·공휴일 구분 없이 달력 날짜로 세고, 몇 주 며칠인지도 아래에서 같이 볼 수 있어요.",
     "faq": [
       [
         "크리스마스까지 며칠 남았는지는 어떻게 세나요?",
@@ -103,6 +104,7 @@
     },
     "h2a": "When is 100 days (or 90 days) before Christmas?",
     "pa": "100 days before Christmas is September 16, and 90 days before is September 26. They are counted back from December 25, so the dates are the same every year. Use them to plan gifts and year-end meetups.",
+    "intent": "How many days until Christmas? The D- number above is the days left from today in Korea time. It counts calendar days, weekends included, and you can also see it as weeks and days below.",
     "faq": [
       [
         "How is the countdown calculated?",
@@ -191,6 +193,7 @@
     },
     "h2a": "クリスマスの100日前・90日前はいつ？",
     "pa": "クリスマスの100日前は9月16日、90日前は9月26日です。12月25日から数えるので毎年同じ日付です。プレゼントや年末の予定を立てる目安にしてください。",
+    "intent": "クリスマスまであと何日？ 上のD-の数字が、韓国時間の今日を基準にした残り日数です。土日も含めたカレンダー上の日数で数え、何週間何日かも下で確認できます。",
     "faq": [
       [
         "あと何日かはどう数えますか？",
@@ -279,6 +282,7 @@
     },
     "h2a": "圣诞节前100天、90天是哪一天？",
     "pa": "圣诞节前100天是9月16日，前90天是9月26日。它们是从12月25日倒数的，所以每年日期都一样。可以用来安排礼物和年底聚会。",
+    "intent": "离圣诞节还有几天？上面的D-数字是按韩国时间今天算起的剩余天数。按日历天数计算，周末也算在内，下面还能看到是几周几天。",
     "faq": [
       [
         "倒计时是怎么算的？",
@@ -367,6 +371,7 @@
     },
     "h2a": "¿Cuándo es 100 o 90 días antes de Navidad?",
     "pa": "Cien días antes de Navidad es el 16 de septiembre y noventa días antes es el 26 de septiembre. Se cuentan hacia atrás desde el 25 de diciembre, así que la fecha es la misma cada año. Sirve para planear regalos y reuniones de fin de año.",
+    "intent": "¿Cuántos días faltan para Navidad? El número D- de arriba son los días que quedan desde hoy en hora de Corea. Cuenta días naturales, fines de semana incluidos, y abajo también lo ves en semanas y días.",
     "faq": [
       [
         "¿Cómo se calcula la cuenta atrás?",
@@ -455,6 +460,7 @@
     },
     "h2a": "Quando são 100 ou 90 dias antes do Natal?",
     "pa": "Cem dias antes do Natal é 16 de setembro e noventa dias antes é 26 de setembro. A contagem é feita de trás para frente a partir de 25 de dezembro, então a data é a mesma todo ano. Use para planejar presentes e encontros de fim de ano.",
+    "intent": "Quantos dias faltam para o Natal? O número D- acima é o que resta a partir de hoje no horário da Coreia. Conta dias corridos, fins de semana incluídos, e abaixo você vê também em semanas e dias.",
     "faq": [
       [
         "Como a contagem é calculada?",
