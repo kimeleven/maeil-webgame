@@ -181,7 +181,7 @@ function calcPage(slug) {
   const t = C[slug];
   const r = compute(slug, {}, asOf); // 서버 렌더 기본 결과 (날짜 종목은 화면에서 오늘 기준으로 바로 다시 계산)
   const res = `<section class="card" id="calc-result" aria-live="polite"><span class="muted" style="font-size:13px">결과</span><div id="calc-main">${esc(r?.main ?? '')}</div><p id="calc-formula">${esc(r?.formula ?? '')}</p><dl id="calc-lines">${(r?.lines ?? []).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
-<div class="acts"><button type="button" class="btn" id="calc-copy">결과 복사</button><button type="button" class="btn pri" id="calc-share">결과 공유</button></div><p class="note" style="margin:8px 0 0">공유는 선택이에요. 링크에는 입력한 숫자만 들어가요.</p></section>`;
+<div class="acts"><button type="button" class="btn" id="calc-copy">결과 복사</button><button type="button" class="btn pri" id="calc-share">결과 공유</button></div><p class="note" style="margin:8px 0 0">공유는 선택이에요. 링크에는 입력한 숫자만 들어가요.</p>${slug === 'dday' ? `<p class="note" style="margin:8px 0 0" data-xmas-calc-link hidden><a href="/ko/christmas/">크리스마스까지 며칠 남았는지 보기 →</a></p><script>try{var n=Date.now();if(n>=1796050800000&&n<1798210800000)document.querySelector("[data-xmas-calc-link]").hidden=false}catch(e){}</script>` : ''}</section>`;
   const body = `<h1>${esc(t.name)}</h1><p class="muted">${esc(t.lead)}</p>
 <div class="calc"><form class="card" id="calc-form" autocomplete="off" novalidate>${t.form()}</form>${res}</div>
 ${t.extra ? t.extra() : ''}<h2>계산 방법</h2><ul class="how">${t.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
