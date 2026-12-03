@@ -255,6 +255,8 @@ test('t_61344aaa calc events: validate + POST 202 + funnel.calc', async () => {
   const ok = (e) => validateBatch({ v: 1, events: [{ id: id(), lang: 'ko', g: 'calc', ...e }] });
   assert.equal(ok({ name: 'calc_use', k: 'percent', via: 'of' }).rows.length, 1);
   assert.equal(ok({ name: 'share_click', k: 'vat', via: 'copy' }).rows.length, 1);
+  assert.equal(ok({ name: 'share_click', k: 'dday', via: 'xmas' }).rows.length, 1); // 1203-21
+  assert.ok(ok({ name: 'calc_use', k: 'dday', via: 'xmas' }).error);
   for (const bad of [{ name: 'calc_use', k: 'nope', via: 'of' }, { name: 'calc_use', k: 'percent' }, { name: 'calc_use', k: 'percent', via: '200' }, { name: 'share_click', k: 'vat', via: 'png' }, { name: 'play_start', k: 'vat' }, { name: 'calc_use', g: 'quiz', k: 'percent', via: 'of' }])
     assert.ok(ok(bad).error, JSON.stringify(bad));
   const r = await post({ v: 1, events: [{ id: id(), name: 'calc_use', g: 'calc', lang: 'ko', k: 'dday', via: 'anniv' }, { id: id(), name: 'share_click', g: 'calc', lang: 'ko', k: 'dday', via: 'share' }] });

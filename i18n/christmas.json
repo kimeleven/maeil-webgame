@@ -1,7 +1,7 @@
 {
   "ko": {
     "title": "크리스마스 디데이 - 오늘 D-며칠? | 매일웹겜",
-    "share": {"btn": "친구에게 크리스마스 D-day 보내기", "text": "크리스마스까지 D-{n}!", "copied": "링크를 복사했어요"},
+    "share": {"btn": "친구에게 D-n 보내기", "text": "크리스마스까지 D-{n}!", "copied": "링크를 복사했어요"},
     "desc": "오늘 기준 크리스마스까지 D-며칠 남았는지 바로 보여 줘요. 크리스마스 100일 전(9월 16일)과 90일 전(9월 26일) 날짜도 한눈에 확인하고, 쉬는 틈에 30초 게임 한 판 해 보세요.",
     "h1": "크리스마스 디데이",
     "lead": "한국 시간 기준 오늘부터 12월 25일까지 남은 날이에요.",
@@ -90,7 +90,7 @@
   },
   "en": {
     "title": "Days Until Christmas - Live Countdown | PlayToday",
-    "share": {"btn": "Send the Christmas countdown to a friend", "text": "Christmas is D-{n} away!", "copied": "Link copied"},
+    "share": {"btn": "Send the countdown to a friend", "text": "Christmas is D-{n} away!", "copied": "Link copied"},
     "desc": "Days left until Christmas, updated daily. See the dates 100 days (Sep 16) and 90 days (Sep 26) before Dec 25, then play a free 30-second game while you wait.",
     "h1": "Days Until Christmas",
     "lead": "Days left from today to December 25.",
@@ -179,7 +179,7 @@
   },
   "ja": {
     "title": "クリスマスまであと何日？カウントダウン | 毎日ウェブゲーム",
-    "share": {"btn": "友だちにクリスマスまでの日数を送る", "text": "クリスマスまであと{n}日!", "copied": "リンクをコピーしました"},
+    "share": {"btn": "友だちにカウントダウンを送る", "text": "クリスマスまであと{n}日!", "copied": "リンクをコピーしました"},
     "desc": "今日からクリスマスまであと何日かをすぐ確認できます。クリスマスの100日前（9月16日）と90日前（9月26日）も一目でわかり、待ち時間に30秒の無料ゲームも楽しめます。",
     "h1": "クリスマスまであと何日？",
     "lead": "今日から12月25日までの日数です。",
@@ -268,7 +268,7 @@
   },
   "zh-hans": {
     "title": "距离圣诞节还有几天？倒计时 | 每日网页游戏",
-    "share": {"btn": "把圣诞倒计时发给朋友", "text": "距离圣诞节还有{n}天!", "copied": "链接已复制"},
+    "share": {"btn": "把倒计时发给朋友", "text": "距离圣诞节还有{n}天!", "copied": "链接已复制"},
     "desc": "按今天的日期，马上看到距离圣诞节还有几天。圣诞节前100天（9月16日）和前90天（9月26日）也一目了然，等待的时候还可以免费玩一局30秒小游戏，无需注册。",
     "h1": "距离圣诞节还有几天",
     "lead": "从今天到12月25日剩余的天数。",
@@ -357,7 +357,7 @@
   },
   "es": {
     "title": "Cuántos días faltan para Navidad | PlayToday",
-    "share": {"btn": "Envía la cuenta atrás de Navidad a un amigo", "text": "¡Faltan {n} días para Navidad!", "copied": "Enlace copiado"},
+    "share": {"btn": "Envía la cuenta atrás a un amigo", "text": "¡Faltan {n} días para Navidad!", "copied": "Enlace copiado"},
     "desc": "Cuántos días faltan para Navidad según la fecha de hoy. Mira las fechas a 100 días (16 sep) y 90 días (26 sep) antes del 25 de dic. y juega 30 segundos gratis.",
     "h1": "Cuántos días faltan para Navidad",
     "lead": "Días que quedan desde hoy hasta el 25 de diciembre.",
@@ -446,7 +446,7 @@
   },
   "pt-br": {
     "title": "Quantos dias faltam para o Natal | PlayToday",
-    "share": {"btn": "Envie a contagem regressiva do Natal a um amigo", "text": "Faltam {n} dias para o Natal!", "copied": "Link copiado"},
+    "share": {"btn": "Envie a contagem para um amigo", "text": "Faltam {n} dias para o Natal!", "copied": "Link copiado"},
     "desc": "Veja quantos dias faltam para o Natal a partir de hoje. Confira as datas de 100 dias (16 set) e 90 dias (26 set) antes de 25 dez. e jogue 30 segundos grátis.",
     "h1": "Quantos dias faltam para o Natal",
     "lead": "Dias restantes de hoje até 25 de dezembro.",
