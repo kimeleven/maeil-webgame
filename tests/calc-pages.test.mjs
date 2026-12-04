@@ -1,7 +1,7 @@
 // t_61344aaa: /calc 정적 페이지 (JS 없이 title·description·H1·FAQ·FAQPage JSON-LD), 홈 '오늘 계산기' 6카드, sitemap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { buildCalc, CALC } from '../scripts/build-calc.mjs';
 import { SLUGS } from '../public/js/calc-core.js';
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -36,4 +36,58 @@ test('home ko has 오늘 계산기 6 cards + /calc link; sitemap has /calc and 1
 test('t_54d54a22 D1: f/t 건너뛰기는 단위 폼(c 있음)에서만', () => {
   const ui = readFileSync(`${ROOT}public/js/calc-ui.js`, 'utf8');
   assert.match(ui, /form\.elements\.c && \(el\.name === 'f' \|\| el\.name === 't'\)/);
+});
+
+// 1204-09: D-day 계산기 en·ja 2페이지
+const rd = (p) => readFileSync(`${ROOT}public/${p}`, 'utf8');
+import { compute } from '../public/js/calc-core.js';
+import { DDAY_LOC } from '../scripts/build-calc.mjs';
+test('1204-09 en·ja dday: title·H1·FAQ JSON-LD 일치, lang·canonical·og:locale', () => {
+  for (const [l, og] of [['en', 'en_US'], ['ja', 'ja_JP']]) {
+    const h = rd(`${l}/calc/dday/index.html`), t = DDAY_LOC[l];
+    assert.match(h, new RegExp(`<html lang="${l}">`));
+    assert.equal(/<title>([^<]+)<\/title>/.exec(h)[1].replace(/&amp;/g, '&'), t.title);
+    assert.equal(/<h1>([^<]+)<\/h1>/.exec(h)[1], t.name);
+    assert.ok(h.includes(`<link rel="canonical" href="https://www.playtoday.cloud/${l}/calc/dday/">`));
+    assert.ok(h.includes(`<meta property="og:locale" content="${og}">`));
+    const ld = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(h)[1]);
+    const faq = ld['@graph'].find((x) => x['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, 3);
+    for (const q of faq.mainEntity) { assert.ok(h.includes(`<h3>${q.name}</h3>`), q.name); assert.ok(h.includes(`<p>${q.acceptedAnswer.text}</p>`), q.name); }
+    assert.doesNotMatch(h, /type="email"|type="tel"/);
+    assert.ok(h.includes(`data-xmas-calc-link hidden><a href="/${l}/christmas/">`));
+    assert.doesNotMatch(h.replace(/한국어 \(ko\)/g, ''), /[가-힣]/);
+  }
+});
+test('1204-09 hreflang 3방향(ko·en·ja + x-default=ko) 서로 가리킴, ko title·desc 불변', () => {
+  for (const p of ['calc/dday', 'en/calc/dday', 'ja/calc/dday']) {
+    const h = rd(`${p}/index.html`);
+    for (const [hl, href] of [['ko', '/calc/dday/'], ['en', '/en/calc/dday/'], ['ja', '/ja/calc/dday/'], ['x-default', '/calc/dday/']]) assert.ok(h.includes(`<link rel="alternate" hreflang="${hl}" href="https://www.playtoday.cloud${href}">`), `${p} ${hl}`);
+  }
+  const ko = rd('calc/dday/index.html');
+  assert.ok(ko.includes('<title>D-day 계산기 - 디데이·100일·1000일 기념일 | 오늘 계산기</title>'));
+  assert.ok(ko.includes('사귄 날을 넣으면 100일·200일·1주년·1000일 기념일 날짜와 요일까지 한 번에 나와요.'));
+});
+test('1204-09 sitemap 에 en·ja dday, 기존 6언어 홈·christmas 존재', () => {
+  const sm = rd('sitemap.xml');
+  for (const u of ['en/calc/dday/', 'ja/calc/dday/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
+  for (const l of ['ko', 'en', 'ja', 'zh-hans', 'es', 'pt-br']) assert.ok(existsSync(`${ROOT}public/${l}/index.html`) && existsSync(`${ROOT}public/${l}/christmas/index.html`), l);
+});
+test('1204-09 계산 결과는 ko 와 같고(숫자·D-n) 글자만 en·ja', () => {
+  const T = '2026-12-04';
+  for (const v of [{ m: 'dday', s: T, e: '2026-12-25' }, { m: 'dday', s: T, e: '2026-11-01' }, { m: 'dday', s: T, e: T }, { m: 'anniv', s: '2026-01-01' }, { m: 'anniv', s: '2026-12-10' }]) {
+    const ko = compute('dday', v, T), digits = (r) => JSON.stringify([r.main, ...r.lines.map((x) => x[1]), r.formula]).replace(/[^0-9D+\-]/g, '');
+    for (const l of ['en', 'ja']) {
+      const r = compute('dday', v, T, l);
+      assert.equal(r.lines.length, ko.lines.length);
+      if (v.m === 'dday') { assert.equal(r.main, ko.main); assert.equal(digits(r).replace(/-/g, ''), digits(ko).replace(/-/g, '')); }
+      else { assert.deepEqual(r.lines.map((x) => x[1].match(/\d{4}-\d{2}-\d{2}|D-\d+|D-day/g)), ko.lines.map((x) => x[1].match(/\d{4}-\d{2}-\d{2}|D-\d+|D-day/g))); }
+      assert.doesNotMatch(JSON.stringify(r), /[가-힣]/);
+    }
+  }
+  assert.equal(compute('dday', { m: 'anniv', s: '2026-01-01' }, '2026-12-04', 'en').lines[0][1].slice(0, 10), '2026-04-10');
+  assert.equal(compute('dday', {}, '2026-12-04', 'ko').lines[0][0], '기준일');
+});
+test('1204-09 calc-ui 가 html lang 으로 compute 에 언어를 넘긴다', () => {
+  assert.match(readFileSync(`${ROOT}public/js/calc-ui.js`, 'utf8'), /compute\(slug, v, today, PL\)/);
 });
