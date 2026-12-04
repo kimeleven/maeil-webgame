@@ -167,13 +167,13 @@ const url = (slug) => `${SITE}/calc/${slug ? `${slug}/` : ''}`;
 const FAQ_LD = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const NAV = `<nav class="more" aria-label="오늘 계산기">${SLUGS.map((s) => `<a href="/calc/${s}/">${C[s].name}</a>`).join('')}<a href="/calc/">전체 계산기</a><a href="/ko/">매일웹겜 홈</a></nav>`;
 
-function doc({ title, desc, canon, ld, body, page, script = '' }) {
-  return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07080c">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="${BRAND}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}/og/site-ko.png"><meta property="og:url" content="${canon}"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image">
+function doc({ title, desc, canon, ld, body, page, script = '', lang = 'ko', og = 'ko_KR', alts = '', brand = BRAND, top = '<a href="/ko/" class="muted">매일웹겜 →</a>', nav = NAV, foot = '© 매일웹겜 · playtoday.cloud · <a href="/ko/about/">소개</a> · <a href="/ko/privacy/">개인정보</a> · 참고용 계산이에요. 실제 금액은 기관·회사 기준을 따르세요.', siteImg = 'ko' }) {
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07080c">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">${alts}
+<meta property="og:type" content="website"><meta property="og:site_name" content="${brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}/og/site-${siteImg}.png"><meta property="og:url" content="${canon}"><meta property="og:locale" content="${og}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><link rel="modulepreload" href="/js/calc-core.js"><style>${CSS}</style><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>
-<body data-page="calc" data-calc="${page}" data-lang="ko"><header class="top"><a class="logo" href="/calc/"><i></i>${BRAND}</a><a href="/ko/" class="muted">매일웹겜 →</a></header>
-<main class="wrap">${body}${NAV}</main><footer>© 매일웹겜 · playtoday.cloud · <a href="/ko/about/">소개</a> · <a href="/ko/privacy/">개인정보</a> · 참고용 계산이에요. 실제 금액은 기관·회사 기준을 따르세요.</footer>
+<body data-page="calc" data-calc="${page}" data-lang="${lang}"><header class="top"><a class="logo" href="/calc/"><i></i>${brand}</a>${top}</header>
+<main class="wrap">${body}${nav}</main><footer>${foot}</footer>
 <script src="/js/gev.js" defer></script>${script}</body></html>`;
 }
 
@@ -193,7 +193,66 @@ ${t.extra ? t.extra() : ''}<h2>계산 방법</h2><ul class="how">${t.how.map((x)
     { '@type': 'WebApplication', name: t.name, url: url(slug), description: t.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: 'ko', browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: url('') }, { '@type': 'ListItem', position: 2, name: t.name, item: url(slug) }] },
     FAQ_LD(t.faq)] };
-  return doc({ title: t.title, desc: t.desc, canon: url(slug), ld, body, page: slug, script: '<script type="module" src="/js/calc-ui.js"></script>' });
+  return doc({ title: t.title, desc: t.desc, canon: url(slug), ld, body, page: slug, alts: slug === 'dday' ? DDAY_ALTS : '', script: '<script type="module" src="/js/calc-ui.js"></script>' });
+}
+
+// ---------- 1204-09: D-day 계산기 en·ja (dday 1종만, 계산은 ko 와 같은 calc-core·calc-ui) ----------
+const DDAY_URL = { ko: url('dday'), en: `${SITE}/en/calc/dday/`, ja: `${SITE}/ja/calc/dday/` };
+const DDAY_ALTS = `\n<link rel="alternate" hreflang="ko" href="${DDAY_URL.ko}"><link rel="alternate" hreflang="en" href="${DDAY_URL.en}"><link rel="alternate" hreflang="ja" href="${DDAY_URL.ja}"><link rel="alternate" hreflang="x-default" href="${DDAY_URL.ko}">`;
+export const DDAY_LOC = {
+  en: {
+    og: 'en_US', brand: 'Daily Calculators', name: 'D-day calculator',
+    title: 'D-day Calculator – Days Until & 100-Day Anniversary | Daily Web Game',
+    desc: 'See how many days are left until a date, or how long ago it was. Enter the day you started dating to get your 100th, 200th and 1000th day.',
+    lead: 'See how many days are left until a date, or how long ago it was. Enter the day you started dating to get your 100th, 200th and 1000th day.',
+    leadNote: 'The default target date is Christmas this year.',
+    modes: [['dday', 'D-day'], ['anniv', 'Anniversaries (100th, 1000th day)']], modeLabel: 'Calculation mode', start: 'Start date / day you began', target: 'Target date',
+    result: 'Result', copy: 'Copy result', share: 'Share result', shareNote: 'Sharing is optional. The link only contains the dates you entered.',
+    xmasLink: 'See how many days are left until Christmas →',
+    how: ['D-N = target date minus start date. After the target date it shows D+N.', 'Anniversaries count the start date as day 1, so day 100 = start date + 99 days.', 'The 1st anniversary is the same date one year later.'],
+    ex: ['On 2026-11-11, Christmas (Dec 25) is D-44.', 'If you started dating on 2026-01-01, your 100th day is April 10.', 'Starting the same day, your 1000th day is 2028-09-26.'],
+    faq: [['Does day 100 include the start date?', 'Yes. The start date counts as day 1, the way anniversaries are usually counted in Korea.'], ['What is shown on the day itself?', 'If the target date is today, it shows D-day.'], ['Can I save the result?', 'The dates are kept in the page address, so bookmarking or sending the link shows the same result.']],
+    h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'Calculated in Korea time (KST). For reference only.',
+    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/dday/', '한국어 (ko)'], ['/ja/calc/dday/', '日本語 (ja)'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
+    foot: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.',
+    app: 'D-day calculator',
+  },
+  ja: {
+    og: 'ja_JP', brand: '今日の計算機', name: 'D-day計算機',
+    title: 'D-dayカウントダウン計算機 – 何日前・何日後・100日記念日 | 毎日ウェブゲーム',
+    desc: '目標日まであと何日か、過ぎて何日かをすぐ表示。付き合った日を入れると100日・200日・1000日の記念日と曜日も分かります。',
+    lead: '目標日まであと何日か、過ぎて何日かをすぐ表示。付き合った日を入れると100日・200日・1000日の記念日と曜日も分かります。',
+    leadNote: '目標日の初期値は今年のクリスマスです。',
+    modes: [['dday', 'D-day'], ['anniv', '記念日（100日・1000日）']], modeLabel: '計算方法', start: '基準日 / 始めた日', target: '目標日',
+    result: '結果', copy: '結果をコピー', share: '結果を共有', shareNote: '共有は任意です。リンクには入力した日付だけが入ります。',
+    xmasLink: 'クリスマスまであと何日か見る →',
+    how: ['D-N = 目標日 − 基準日。目標日を過ぎるとD+Nと表示します。', '記念日は始めた日を1日目として数えます。100日目 = 始めた日 + 99日です。', '1周年は翌年の同じ日付です。'],
+    ex: ['2026年11月11日時点で、クリスマス（12月25日）はD-44です。', '2026年1月1日に付き合い始めたなら、100日目は4月10日です。', '同じ日に始めた場合、1000日目は2028年9月26日です。'],
+    faq: [['100日目は始めた日を含みますか？', 'はい。韓国で一般的な数え方に合わせ、始めた日を1日目として数えます。'], ['当日はどう表示されますか？', '目標日が今日ならD-dayと表示します。'], ['結果を保存できますか？', '日付がページのアドレスに入るので、ブックマークやリンク送信で同じ結果を見られます。']],
+    h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '韓国時間（KST）の日付で計算します。参考用です。',
+    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/dday/', '한국어 (ko)'], ['/en/calc/dday/', 'English (en)'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
+    foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
+    app: 'D-day計算機',
+  },
+};
+function ddayLocPage(lang) {
+  const t = DDAY_LOC[lang], canon = DDAY_URL[lang];
+  const r = compute('dday', {}, asOf, lang);
+  const res = `<section class="card" id="calc-result" aria-live="polite"><span class="muted" style="font-size:13px">${esc(t.result)}</span><div id="calc-main">${esc(r?.main ?? '')}</div><p id="calc-formula">${esc(r?.formula ?? '')}</p><dl id="calc-lines">${(r?.lines ?? []).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
+<div class="acts"><button type="button" class="btn" id="calc-copy">${esc(t.copy)}</button><button type="button" class="btn pri" id="calc-share">${esc(t.share)}</button></div><p class="note" style="margin:8px 0 0">${esc(t.shareNote)}</p><p class="note" style="margin:8px 0 0" data-xmas-calc-link hidden><a href="/${lang}/christmas/">${esc(t.xmasLink)}</a></p><script>try{var n=Date.now();if(n>=1796050800000&&n<1798210800000)document.querySelector("[data-xmas-calc-link]").hidden=false}catch(e){}</script></section>`;
+  const form = seg('dday', t.modes).replace('aria-label="계산 방식"', `aria-label="${esc(t.modeLabel)}"`) + dateF('s', t.start, '') + dateF('e', t.target, 'dday', 'xmas');
+  const body = `<h1>${esc(t.name)}</h1><p class="muted">${esc(t.lead)} ${esc(t.leadNote)}</p>
+<div class="calc"><form class="card" id="calc-form" autocomplete="off" novalidate>${form}</form>${res}</div>
+<h2>${esc(t.h2.how)}</h2><ul class="how">${t.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<h2>${esc(t.h2.ex)}</h2><ul class="how">${t.ex.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<section class="faq"><h2>${esc(t.h2.faq)}</h2>${t.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>
+<p class="note">${esc(asOf)} · ${esc(t.note)}</p>`;
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebApplication', name: t.app, url: canon, description: t.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: lang, browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: canon }, { '@type': 'ListItem', position: 2, name: t.name, item: canon }] },
+    FAQ_LD(t.faq)] };
+  const nav = `<nav class="more" aria-label="${esc(t.navLabel)}">${t.nav.map(([h, x]) => `<a href="${h}">${esc(x)}</a>`).join('')}</nav>`;
+  return doc({ title: t.title, desc: t.desc, canon, ld, body, page: 'dday', lang, og: t.og, alts: DDAY_ALTS, brand: t.brand, top: `<a href="${t.topHome}" class="muted">${esc(t.topText)}</a>`, nav, foot: t.foot, siteImg: lang, script: '<script type="module" src="/js/calc-ui.js"></script>' });
 }
 
 const HUB = {
@@ -219,6 +278,7 @@ export function buildCalc() {
   writeFileSync(`${ROOT}public/calc/index.html`, hubPage()); out.push(url(''));
   for (const s of SLUGS) { mkdirSync(`${ROOT}public/calc/${s}`, { recursive: true }); writeFileSync(`${ROOT}public/calc/${s}/index.html`, calcPage(s)); out.push(url(s)); }
   writeFileSync(`${ROOT}public/calc/rates.json`, JSON.stringify(RATES, null, 2) + '\n');
+  for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); }
   return out;
 }
 

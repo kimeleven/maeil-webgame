@@ -17,9 +17,9 @@ export function kstToday(now = Date.now()) { return new Date(now + 9 * 3600e3).t
 const D = /^(\d{4})-(\d{2})-(\d{2})$/;
 export function parseDate(s) { const m = D.exec(String(s || '')); if (!m) return null; const t = Date.UTC(+m[1], +m[2] - 1, +m[3]); const d = new Date(t); return d.getUTCDate() === +m[3] && d.getUTCMonth() === +m[2] - 1 ? t : null; }
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
-const WD = ['일', '월', '화', '수', '목', '금', '토'];
-export const weekday = (s) => { const t = parseDate(s); return t == null ? '' : WD[new Date(t).getUTCDay()]; };
-export const withWd = (s) => `${s} (${weekday(s)})`;
+const WD = { ko: ['일', '월', '화', '수', '목', '금', '토'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ja: ['日', '月', '火', '水', '木', '金', '土'] };
+export const weekday = (s, lang = 'ko') => { const t = parseDate(s); return t == null ? '' : (WD[lang] || WD.ko)[new Date(t).getUTCDay()]; };
+export const withWd = (s, lang = 'ko') => `${s} (${weekday(s, lang)})`;
 export const daysBetween = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 86400e3);
 export const addDays = (s, n) => iso(parseDate(s) + n * 86400e3);
 const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
@@ -107,9 +107,10 @@ export function fmtDate(iso, X, withYear) {
 }
 // 기념일: 시작일을 1일로 센다 (사귄 날 = 1일 → 100일 = 시작일 + 99일)
 export const ANNIV = [100, 200, 300, 365, 500, 1000, 2000, 3000];
-export function anniversaries(start, today) {
+export function anniversaries(start, today, lang = 'ko') {
   if (parseDate(start) == null) return null;
-  return ANNIV.map((d) => { const date = d === 365 ? addMonths(start, 12) : addDays(start, d - 1); return { label: d === 365 ? '1주년' : `${d}일`, date, wd: weekday(date), left: today ? daysBetween(today, date) : null }; });
+  const [dl, yl] = { en: [(d) => `Day ${d}`, '1st anniversary'], ja: [(d) => `${d}日`, '1周年'] }[lang] || [(d) => `${d}일`, '1주년'];
+  return ANNIV.map((d) => { const date = d === 365 ? addMonths(start, 12) : addDays(start, d - 1); return { label: d === 365 ? yl : dl(d), date, wd: weekday(date, lang), left: today ? daysBetween(today, date) : null }; });
 }
 export const dayCount = (start, today) => (parseDate(start) == null || parseDate(today) == null ? null : daysBetween(start, today) + 1);
 
@@ -192,7 +193,13 @@ export function interest(kind, amount, months, ratePct, method = 'simple', tax =
 
 // ---------- 페이지 공통: slug + 입력값(문자열 맵) → 결과 줄 ----------
 // 반환 { main, lines:[[라벨,값]], formula, mode } | null. UI·빌드(SSR 미리보기)·시험이 함께 쓴다.
-export function compute(slug, v, today = kstToday()) {
+// D-day 계산기 en·ja 문구 (1204-09). 계산은 ko 와 같고 글자만 다르다.
+export const DDAY_TX = {
+  ko: { base: '기준일', target: '목표일', days: (n) => `${n}일`, today: (n) => `오늘 ${n.toLocaleString('ko-KR')}일째`, until: (n) => `시작까지 ${n}일`, past: '지남', one: (s) => `${s}을 1일로 세요` },
+  en: { base: 'Start date', target: 'Target date', days: (n) => `${n} day${Math.abs(n) === 1 ? '' : 's'}`, today: (n) => `Day ${n.toLocaleString('en-US')} today`, until: (n) => `Starts in ${n} day${n === 1 ? '' : 's'}`, past: 'Passed', one: (s) => `${s} counts as day 1` },
+  ja: { base: '基準日', target: '目標日', days: (n) => `${n}日`, today: (n) => `今日で${n.toLocaleString('ja-JP')}日目`, until: (n) => `開始まであと${n}日`, past: '経過', one: (s) => `${s}を1日目として数えます` },
+};
+export function compute(slug, v, today = kstToday(), lang = 'ko') {
   const g = (k, d = '') => (v[k] == null || v[k] === '' ? d : String(v[k]));
   switch (slug) {
     case 'percent': {
@@ -208,9 +215,10 @@ export function compute(slug, v, today = kstToday()) {
     }
     case 'dday': {
       const mode = g('m', 'dday');
-      if (mode === 'anniv') { const s = g('s', today), list = anniversaries(s, today); if (!list) return null; const n = dayCount(s, today); return { mode, main: n > 0 ? `오늘 ${n.toLocaleString('ko-KR')}일째` : `시작까지 ${1 - n}일`, lines: list.map((x) => [x.label, `${withWd(x.date)} ${x.left > 0 ? `D-${x.left}` : x.left === 0 ? 'D-day' : '지남'}`]), formula: `${s}을 1일로 세요` }; }
+      const X = DDAY_TX[lang] || DDAY_TX.ko;
+      if (mode === 'anniv') { const s = g('s', today), list = anniversaries(s, today, lang); if (!list) return null; const n = dayCount(s, today); return { mode, main: n > 0 ? X.today(n) : X.until(1 - n), lines: list.map((x) => [x.label, `${withWd(x.date, lang)} ${x.left > 0 ? `D-${x.left}` : x.left === 0 ? 'D-day' : X.past}`]), formula: X.one(s) }; }
       const base = g('s', today), t = g('e', `${today.slice(0, 4)}-12-25`), r = dday(base, t); if (!r) return null;
-      return { mode, main: r.label, lines: [['기준일', withWd(base)], ['목표일', withWd(t)]], formula: `${t} - ${base} = ${r.n}일` };
+      return { mode, main: r.label, lines: [[X.base, withWd(base, lang)], [X.target, withWd(t, lang)]], formula: `${t} - ${base} = ${X.days(r.n)}` };
     }
     case 'pyeong': {
       const mode = g('m', 'py');

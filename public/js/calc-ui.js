@@ -37,10 +37,11 @@ if (form && slug) {
   const values = () => { const v = {}; for (const el of form.elements) if (el.name) v[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim(); return v; };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   let last = null;
+  const PL = (document.documentElement.lang || 'ko').toLowerCase(), BAD = { en: 'Please check the values', ja: '値を確認してください' }[PL] || '값을 확인해 주세요';
   function run(user) {
-    const v = values(), r = compute(slug, v, today);
+    const v = values(), r = compute(slug, v, today, PL);
     last = r;
-    $('#calc-main').textContent = r ? r.main : '값을 확인해 주세요';
+    $('#calc-main').textContent = r ? r.main : BAD;
     $('#calc-formula').textContent = r ? r.formula : '';
     $('#calc-lines').innerHTML = r ? r.lines.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('') : '';
     $('#calc-result').classList.toggle('bad', !r);
