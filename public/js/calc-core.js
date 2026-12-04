@@ -199,6 +199,13 @@ export const DDAY_TX = {
   en: { base: 'Start date', target: 'Target date', days: (n) => `${n} day${Math.abs(n) === 1 ? '' : 's'}`, today: (n) => `Day ${n.toLocaleString('en-US')} today`, until: (n) => `Starts in ${n} day${n === 1 ? '' : 's'}`, past: 'Passed', one: (s) => `${s} counts as day 1` },
   ja: { base: '基準日', target: '目標日', days: (n) => `${n}日`, today: (n) => `今日で${n.toLocaleString('ja-JP')}日目`, until: (n) => `開始まであと${n}日`, past: '経過', one: (s) => `${s}を1日目として数えます` },
 };
+// 만 나이 계산기 en·ja 문구 (1204-21). 계산은 ko 와 같고 글자만 다르다. 띠는 zodiac() 의 ko 이름을 키로 매핑.
+const ZEN = { 쥐: 'Rat', 소: 'Ox', 호랑이: 'Tiger', 토끼: 'Rabbit', 용: 'Dragon', 뱀: 'Snake', 말: 'Horse', 양: 'Goat', 원숭이: 'Monkey', 닭: 'Rooster', 개: 'Dog', 돼지: 'Pig' };
+const ZJA = { 쥐: '子', 소: '丑', 호랑이: '寅', 토끼: '卯', 용: '辰', 뱀: '巳', 말: '午', 양: '未', 원숭이: '申', 닭: '酉', 개: '戌', 돼지: '亥' };
+export const AGE_TX = {
+  en: { main: (n) => `Age ${n}`, year: 'Korean year-age', yr: (n) => `${n}`, zodiac: 'Zodiac animal', zd: (z) => `Year of the ${ZEN[z]}`, next: 'Next birthday', formula: (ref, passed) => `As of ${ref}, birthday this year ${passed ? 'passed' : 'not yet'}` },
+  ja: { main: (n) => `満${n}歳`, year: '数え年', yr: (n) => `${n}歳`, zodiac: '干支', zd: (z) => `${ZJA[z]}年`, next: '次の誕生日', formula: (ref, passed) => `${ref}時点、今年の誕生日は${passed ? '経過済み' : 'まだ'}` },
+};
 export function compute(slug, v, today = kstToday(), lang = 'ko') {
   const g = (k, d = '') => (v[k] == null || v[k] === '' ? d : String(v[k]));
   switch (slug) {
@@ -227,6 +234,8 @@ export function compute(slug, v, today = kstToday(), lang = 'ko') {
     }
     case 'age': {
       const b = g('b', '2000-01-01'), ref = g('r', today), r = age(b, ref); if (!r) return null;
+      const A = AGE_TX[lang];
+      if (A) return { mode: 'age', main: A.main(r.man), lines: [[A.year, A.yr(r.year)], [A.zodiac, A.zd(r.zodiac)], [A.next, `${withWd(r.next, lang)} D-${r.toNext}`]], formula: A.formula(ref, r.man === r.year) };
       return { mode: 'age', main: `만 ${r.man}세`, lines: [['연 나이', `${r.year}세`], ['띠', `${r.zodiac}띠`], ['다음 생일', `${withWd(r.next)} D-${r.toNext}`]], formula: `${ref} 기준, 올해 생일 ${r.man === r.year ? '지남' : '전'}` };
     }
     case 'wage': {

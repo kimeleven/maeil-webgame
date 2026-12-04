@@ -193,7 +193,7 @@ ${t.extra ? t.extra() : ''}<h2>계산 방법</h2><ul class="how">${t.how.map((x)
     { '@type': 'WebApplication', name: t.name, url: url(slug), description: t.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: 'ko', browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: url('') }, { '@type': 'ListItem', position: 2, name: t.name, item: url(slug) }] },
     FAQ_LD(t.faq)] };
-  return doc({ title: t.title, desc: t.desc, canon: url(slug), ld, body, page: slug, alts: slug === 'dday' ? DDAY_ALTS : '', script: '<script type="module" src="/js/calc-ui.js"></script>' });
+  return doc({ title: t.title, desc: t.desc, canon: url(slug), ld, body, page: slug, alts: slug === 'dday' ? DDAY_ALTS : slug === 'age' ? AGE_ALTS : '', script: '<script type="module" src="/js/calc-ui.js"></script>' });
 }
 
 // ---------- 1204-09: D-day 계산기 en·ja (dday 1종만, 계산은 ko 와 같은 calc-core·calc-ui) ----------
@@ -213,7 +213,7 @@ export const DDAY_LOC = {
     ex: ['On 2026-11-11, Christmas (Dec 25) is D-44.', 'If you started dating on 2026-01-01, your 100th day is April 10.', 'Starting the same day, your 1000th day is 2028-09-26.'],
     faq: [['Does day 100 include the start date?', 'Yes. The start date counts as day 1, the way anniversaries are usually counted in Korea.'], ['What is shown on the day itself?', 'If the target date is today, it shows D-day.'], ['Can I save the result?', 'The dates are kept in the page address, so bookmarking or sending the link shows the same result.']],
     h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'Calculated in Korea time (KST). For reference only.',
-    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/dday/', '한국어 (ko)'], ['/ja/calc/dday/', '日本語 (ja)'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
+    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/dday/', '한국어 (ko)'], ['/ja/calc/dday/', '日本語 (ja)'], ['/en/calc/age/', 'Korean age calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
     foot: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.',
     app: 'D-day calculator',
   },
@@ -230,7 +230,7 @@ export const DDAY_LOC = {
     ex: ['2026年11月11日時点で、クリスマス（12月25日）はD-44です。', '2026年1月1日に付き合い始めたなら、100日目は4月10日です。', '同じ日に始めた場合、1000日目は2028年9月26日です。'],
     faq: [['100日目は始めた日を含みますか？', 'はい。韓国で一般的な数え方に合わせ、始めた日を1日目として数えます。'], ['当日はどう表示されますか？', '目標日が今日ならD-dayと表示します。'], ['結果を保存できますか？', '日付がページのアドレスに入るので、ブックマークやリンク送信で同じ結果を見られます。']],
     h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '韓国時間（KST）の日付で計算します。参考用です。',
-    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/dday/', '한국어 (ko)'], ['/en/calc/dday/', 'English (en)'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
+    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/dday/', '한국어 (ko)'], ['/en/calc/dday/', 'English (en)'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: 'D-day計算機',
   },
@@ -253,6 +253,63 @@ function ddayLocPage(lang) {
     FAQ_LD(t.faq)] };
   const nav = `<nav class="more" aria-label="${esc(t.navLabel)}">${t.nav.map(([h, x]) => `<a href="${h}">${esc(x)}</a>`).join('')}</nav>`;
   return doc({ title: t.title, desc: t.desc, canon, ld, body, page: 'dday', lang, og: t.og, alts: DDAY_ALTS, brand: t.brand, top: `<a href="${t.topHome}" class="muted">${esc(t.topText)}</a>`, nav, foot: t.foot, siteImg: lang, script: '<script type="module" src="/js/calc-ui.js"></script>' });
+}
+
+// ---------- 1204-21: 만 나이 계산기 en·ja (age 1종만, 계산은 ko 와 같은 calc-core·calc-ui) ----------
+const AGE_URL = { ko: url('age'), en: `${SITE}/en/calc/age/`, ja: `${SITE}/ja/calc/age/` };
+const AGE_ALTS = `\n<link rel="alternate" hreflang="ko" href="${AGE_URL.ko}"><link rel="alternate" hreflang="en" href="${AGE_URL.en}"><link rel="alternate" hreflang="ja" href="${AGE_URL.ja}"><link rel="alternate" hreflang="x-default" href="${AGE_URL.ko}">`;
+export const AGE_LOC = {
+  en: {
+    og: 'en_US', brand: 'Daily Calculators', name: 'Korean age calculator',
+    title: 'Korean Age Calculator – International Age, Korean Age & Next Birthday | Daily Web Game',
+    desc: 'Enter your birth date to see your international (man) age, the traditional Korean year-age, your zodiac animal and days until your next birthday. Free, no sign-up.',
+    lead: 'Enter your birth date to see your international (man) age, the traditional Korean year-age, your zodiac animal and days until your next birthday. Free, no sign-up.',
+    leadNote: 'The reference date is today in Korea time. You can change it.',
+    birth: 'Birth date', ref: 'Reference date',
+    result: 'Result', copy: 'Copy result', share: 'Share result', shareNote: 'Sharing is optional. The link only contains the dates you entered.',
+    how: ['International (man) age = reference year minus birth year, minus 1 if your birthday has not come yet this year.', 'Korean year-age = reference year minus birth year, regardless of birthday.', 'People born on Feb 29 are treated as having their birthday on Mar 1 in non-leap years.'],
+    ex: ['Born on 2000-02-29, on 2026-11-11 you are 26 in international age.', 'Born on 1990-12-01, on 2026-11-11 you are 35 (international), 36 (Korean year-age) and the Year of the Horse.', 'The next birthday of that person is 20 days away.'],
+    faq: [['Which age does Korea use now?', 'Since June 2023, Korean law and administration use the international (man) age by default.'], ['Is the zodiac animal based on the solar calendar?', 'Here it is based on the birth year in the solar calendar. If you were born before Lunar New Year, your lunar zodiac animal can differ.'], ['When is the birthday for someone born on Feb 29?', 'In non-leap years the age increases on Mar 1, following the usual Korean civil-law practice.']],
+    h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'Calculated in Korea time (KST). For reference only.',
+    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/age/', '한국어 (ko)'], ['/ja/calc/age/', '日本語 (ja)'], ['/en/calc/dday/', 'D-day calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
+    foot: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.',
+    app: 'Korean age calculator',
+  },
+  ja: {
+    og: 'ja_JP', brand: '今日の計算機', name: '満年齢計算機',
+    title: '韓国の満年齢計算機 – 生年月日から満年齢・数え年・干支 | 毎日ウェブゲーム',
+    desc: '生年月日を入れると、今日時点の満年齢と韓国式の数え年、干支、次の誕生日までの日数が分かります。登録不要で無料です。',
+    lead: '生年月日を入れると、今日時点の満年齢と韓国式の数え年、干支、次の誕生日までの日数が分かります。登録不要で無料です。',
+    leadNote: '基準日は韓国時間の今日です。変更もできます。',
+    birth: '生年月日', ref: '基準日',
+    result: '結果', copy: '結果をコピー', share: '結果を共有', shareNote: '共有は任意です。リンクには入力した日付だけが入ります。',
+    how: ['満年齢 = 基準年 − 生まれた年。今年の誕生日がまだなら1を引きます。', '数え年（韓国の年齢）= 基準年 − 生まれた年。誕生日とは関係ありません。', '2月29日生まれは、平年には3月1日に年を取るものとして扱います。'],
+    ex: ['2000年2月29日生まれは、2026年11月11日時点で満26歳です。', '1990年12月1日生まれは、2026年11月11日時点で満35歳、数え年36歳、午年です。', 'その人の次の誕生日は20日後です。'],
+    faq: [['韓国では今どちらの年齢を使いますか？', '2023年6月から、韓国の法律と行政では満年齢が基本です。'], ['干支は西暦の年で決まりますか？', 'ここでは西暦の生まれ年で表示します。旧正月より前の生まれだと、旧暦の干支と違うことがあります。'], ['2月29日生まれの誕生日はいつですか？', '平年には3月1日に年を取るとみなすのが、韓国民法の慣行です。']],
+    h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '韓国時間（KST）の日付で計算します。参考用です。',
+    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/age/', '한국어 (ko)'], ['/en/calc/age/', 'English (en)'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
+    foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
+    app: '満年齢計算機',
+  },
+};
+function ageLocPage(lang) {
+  const t = AGE_LOC[lang], canon = AGE_URL[lang];
+  const r = compute('age', {}, asOf, lang);
+  const res = `<section class="card" id="calc-result" aria-live="polite"><span class="muted" style="font-size:13px">${esc(t.result)}</span><div id="calc-main">${esc(r?.main ?? '')}</div><p id="calc-formula">${esc(r?.formula ?? '')}</p><dl id="calc-lines">${(r?.lines ?? []).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
+<div class="acts"><button type="button" class="btn" id="calc-copy">${esc(t.copy)}</button><button type="button" class="btn pri" id="calc-share">${esc(t.share)}</button></div><p class="note" style="margin:8px 0 0">${esc(t.shareNote)}</p></section>`;
+  const form = dateV('b', t.birth, '2000-01-01', '') + dateF('r', t.ref, '');
+  const body = `<h1>${esc(t.name)}</h1><p class="muted">${esc(t.lead)} ${esc(t.leadNote)}</p>
+<div class="calc"><form class="card" id="calc-form" autocomplete="off" novalidate>${form}</form>${res}</div>
+<h2>${esc(t.h2.how)}</h2><ul class="how">${t.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<h2>${esc(t.h2.ex)}</h2><ul class="how">${t.ex.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<section class="faq"><h2>${esc(t.h2.faq)}</h2>${t.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>
+<p class="note">${esc(asOf)} · ${esc(t.note)}</p>`;
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebApplication', name: t.app, url: canon, description: t.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: lang, browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: canon }, { '@type': 'ListItem', position: 2, name: t.name, item: canon }] },
+    FAQ_LD(t.faq)] };
+  const nav = `<nav class="more" aria-label="${esc(t.navLabel)}">${t.nav.map(([h, x]) => `<a href="${h}">${esc(x)}</a>`).join('')}</nav>`;
+  return doc({ title: t.title, desc: t.desc, canon, ld, body, page: 'age', lang, og: t.og, alts: AGE_ALTS, brand: t.brand, top: `<a href="${t.topHome}" class="muted">${esc(t.topText)}</a>`, nav, foot: t.foot, siteImg: lang, script: '<script type="module" src="/js/calc-ui.js"></script>' });
 }
 
 const HUB = {
@@ -278,7 +335,7 @@ export function buildCalc() {
   writeFileSync(`${ROOT}public/calc/index.html`, hubPage()); out.push(url(''));
   for (const s of SLUGS) { mkdirSync(`${ROOT}public/calc/${s}`, { recursive: true }); writeFileSync(`${ROOT}public/calc/${s}/index.html`, calcPage(s)); out.push(url(s)); }
   writeFileSync(`${ROOT}public/calc/rates.json`, JSON.stringify(RATES, null, 2) + '\n');
-  for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); }
+  for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/age`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/age/index.html`, ageLocPage(l)); out.push(AGE_URL[l]); }
   return out;
 }
 
