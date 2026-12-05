@@ -206,6 +206,12 @@ export const AGE_TX = {
   en: { main: (n) => `Age ${n}`, year: 'Korean year-age', yr: (n) => `${n}`, zodiac: 'Zodiac animal', zd: (z) => `Year of the ${ZEN[z]}`, next: 'Next birthday', formula: (ref, passed) => `As of ${ref}, birthday this year ${passed ? 'passed' : 'not yet'}` },
   ja: { main: (n) => `満${n}歳`, year: '数え年', yr: (n) => `${n}歳`, zodiac: '干支', zd: (z) => `${ZJA[z]}年`, next: '次の誕生日', formula: (ref, passed) => `${ref}時点、今年の誕生日は${passed ? '経過済み' : 'まだ'}` },
 };
+// 날짜 계산기 en·ja 문구 (1205-09). 계산은 ko 와 같고 글자만 다르다.
+const pl = (n, w) => `${n.toLocaleString('en-US')} ${w}${Math.abs(n) === 1 ? '' : 's'}`;
+export const DATE_TX = {
+  en: { days: (n) => pl(n, 'day'), wk: 'Weeks + days', wkv: (w, r) => `${pl(w, 'week')} ${pl(r, 'day')}`, mo: 'Months + days', mov: (m, d) => `${pl(m, 'month')} ${pl(d, 'day')}`, start: 'Start', end: 'End', inc: ' (first day included)', base: 'Base date', unit: (u, n) => ` ${u}${Math.abs(n) === 1 ? '' : 's'}` },
+  ja: { days: (n) => `${n.toLocaleString('ja-JP')}日`, wk: '週＋日', wkv: (w, r) => `${w}週間${r}日`, mo: 'か月＋日', mov: (m, d) => `${m}か月${d}日`, start: '開始', end: '終了', inc: '（初日を含む）', base: '基準日', unit: (u) => ({ day: '日', week: '週間', month: 'か月', year: '年' }[u] || '日') },
+};
 export function compute(slug, v, today = kstToday(), lang = 'ko') {
   const g = (k, d = '') => (v[k] == null || v[k] === '' ? d : String(v[k]));
   switch (slug) {
@@ -215,9 +221,14 @@ export function compute(slug, v, today = kstToday(), lang = 'ko') {
       return { mode, main, lines: mode === 'apply' ? [['증가', fmt(r.value, 4)], ['감소', fmt(r.down, 4)]] : [], formula: r.text };
     }
     case 'date': {
-      const mode = g('m', 'diff');
-      if (mode === 'add') { const base = g('s', today), r = dateAdd(base, g('n', '100'), g('u', 'day')); if (!r) return null; return { mode, main: withWd(r.date), lines: [['기준일', withWd(base)]], formula: `${base} ${num(g('n', '100')) >= 0 ? '+' : ''}${g('n', '100')}${{ day: '일', week: '주', month: '개월', year: '년' }[g('u', 'day')] || '일'} = ${r.date}` }; }
+      const mode = g('m', 'diff'), X = DATE_TX[lang];
+      if (mode === 'add') {
+        const base = g('s', today), r = dateAdd(base, g('n', '100'), g('u', 'day')); if (!r) return null;
+        if (X) { const n = num(g('n', '100')), u = g('u', 'day'); return { mode, main: withWd(r.date, lang), lines: [[X.base, withWd(base, lang)]], formula: `${base} ${n >= 0 ? '+' : ''}${n}${X.unit(u, n)} = ${r.date}` }; }
+        return { mode, main: withWd(r.date), lines: [['기준일', withWd(base)]], formula: `${base} ${num(g('n', '100')) >= 0 ? '+' : ''}${g('n', '100')}${{ day: '일', week: '주', month: '개월', year: '년' }[g('u', 'day')] || '일'} = ${r.date}` };
+      }
       const a = g('s', today), b = g('e', today), inc = g('i') === '1', r = dateDiff(a, b, inc); if (!r) return null;
+      if (X) return { mode, main: X.days(r.days), lines: [[X.wk, X.wkv(r.weeks, r.rest)], [X.mo, X.mov(r.months, r.mdays)], [X.start, withWd(a, lang)], [X.end, withWd(b, lang)]], formula: `${a} ~ ${b}${inc ? X.inc : ''}` };
       return { mode, main: `${r.days.toLocaleString('ko-KR')}일`, lines: [['주+일', `${r.weeks}주 ${r.rest}일`], ['개월+일', `${r.months}개월 ${r.mdays}일`], ['시작', withWd(a)], ['끝', withWd(b)]], formula: `${a} ~ ${b}${inc ? ' (첫날 포함)' : ''}` };
     }
     case 'dday': {

@@ -136,3 +136,64 @@ test('1204-21 age 숫자는 ko 와 같고 글자만 en·ja, 2/29생 포함', () 
   assert.equal(compute('age', { b: '2000-02-29' }, T, 'en').main, 'Age 26');
   assert.equal(compute('age', { b: '1990-12-01' }, T).main, '만 35세');
 });
+
+// 1205-09: 날짜 계산기 en·ja 2페이지 + 정적 예시 날짜 갱신
+import { DATE_LOC } from '../scripts/build-calc.mjs';
+import { compute as cmp, kstToday as kt, age as ageFn, dday as ddayFn, xmasCountdown as xc, dateDiff as dd2 } from '../public/js/calc-core.js';
+test('1205-09 en·ja date: title·H1·FAQ JSON-LD 일치, lang·canonical·og:locale, 한글 없음, 연락처 칸 없음', () => {
+  for (const [l, og] of [['en', 'en_US'], ['ja', 'ja_JP']]) {
+    const h = rd(`${l}/calc/date/index.html`), t = DATE_LOC[l];
+    assert.match(h, new RegExp(`<html lang="${l}">`));
+    assert.equal(/<title>([^<]+)<\/title>/.exec(h)[1].replace(/&amp;/g, '&'), t.title);
+    assert.equal(/<h1>([^<]+)<\/h1>/.exec(h)[1], t.name);
+    assert.ok(h.includes(`<link rel="canonical" href="https://www.playtoday.cloud/${l}/calc/date/">`));
+    assert.ok(h.includes(`<meta property="og:locale" content="${og}">`));
+    const faq = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(h)[1])['@graph'].find((x) => x['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, 3);
+    for (const q of faq.mainEntity) { assert.ok(h.includes(`<h3>${q.name}</h3>`)); assert.ok(h.includes(`<p>${q.acceptedAnswer.text}</p>`)); }
+    assert.doesNotMatch(h, /type="email"|type="tel"/);
+    assert.doesNotMatch(h.replace(/한국어 \(ko\)/g, ''), /[가-힣]/);
+  }
+  assert.equal(DATE_LOC.en.title, 'Days Between Dates Calculator – Date Difference & Add/Subtract Days | Daily Web Game');
+  assert.equal(DATE_LOC.ja.title, '日付計算機 – 日数の差・○日後の日付を計算 | 毎日ウェブゲーム');
+});
+test('1205-09 date hreflang 3방향 + x-default=ko, ko date title·desc 불변, 교차 내부링크', () => {
+  for (const p of ['calc/date', 'en/calc/date', 'ja/calc/date']) {
+    const h = rd(`${p}/index.html`);
+    for (const [hl, href] of [['ko', '/calc/date/'], ['en', '/en/calc/date/'], ['ja', '/ja/calc/date/'], ['x-default', '/calc/date/']]) assert.ok(h.includes(`<link rel="alternate" hreflang="${hl}" href="https://www.playtoday.cloud${href}">`), `${p} ${hl}`);
+  }
+  const ko = rd('calc/date/index.html');
+  assert.ok(ko.includes('<title>날짜 계산기 - 두 날짜 사이 일수·며칠 뒤 날짜 | 오늘 계산기</title>'));
+  assert.ok(ko.includes('두 날짜 사이가 며칠인지 첫날 포함 여부까지 골라 계산하고, 몇 주·몇 개월인지도 보여 줘요.'));
+  for (const l of ['en', 'ja']) {
+    const d = rd(`${l}/calc/date/index.html`);
+    assert.ok(d.includes(`href="/${l}/calc/dday/"`) && d.includes(`href="/${l}/calc/age/"`));
+    assert.ok(rd(`${l}/calc/dday/index.html`).includes(`href="/${l}/calc/date/"`));
+    assert.ok(rd(`${l}/calc/age/index.html`).includes(`href="/${l}/calc/date/"`));
+  }
+});
+test('1205-09 sitemap 166, en·ja date 포함', () => {
+  const sm = rd('sitemap.xml');
+  for (const u of ['en/calc/date/', 'ja/calc/date/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
+});
+test('1205-09 date en·ja 일수가 ko 와 같은 숫자, 월말·윤년 경계', () => {
+  const v = { s: '2026-01-31', e: '2027-03-01', i: '0' };
+  const k = cmp('date', v, '2026-12-05', 'ko'), e = cmp('date', v, '2026-12-05', 'en'), j = cmp('date', v, '2026-12-05', 'ja');
+  const n = (r) => r.main.replace(/\D/g, '');
+  assert.equal(n(e), n(k)); assert.equal(n(j), n(k)); assert.equal(n(k), String(dd2('2026-01-31', '2027-03-01', false).days));
+  assert.equal(cmp('date', { m: 'add', s: '2024-01-31', n: '1', u: 'month' }, '2026-12-05', 'en').main.slice(0, 10), '2024-02-29');
+  assert.equal(cmp('date', { m: 'add', s: '2026-01-31', n: '1', u: 'month' }, '2026-12-05', 'ja').main.slice(0, 10), '2026-02-28');
+  assert.equal(cmp('date', { s: '2024-02-28', e: '2024-03-01' }, '2026-12-05', 'en').main, '2 days');
+  assert.equal(cmp('date', { s: '2024-02-28', e: '2024-02-29' }, '2026-12-05', 'en').main, '1 day');
+  assert.equal(cmp('date', { s: '2024-02-28', e: '2024-03-01' }, '2026-12-05', 'ko').main, '2일');
+  assert.doesNotMatch(JSON.stringify(cmp('date', { m: 'add', s: '2026-01-31', n: '10', u: 'week' }, '2026-12-05', 'en')), /[가-힣]/);
+});
+test('1205-09 정적 예시에 옛 날짜 2026-11-11 0건, 예시 숫자가 compute 결과와 일치', () => {
+  for (const f of ['calc/date', 'calc/dday', 'calc/age', 'en/calc/dday', 'ja/calc/dday', 'en/calc/age', 'ja/calc/age', 'en/calc/date', 'ja/calc/date']) assert.doesNotMatch(rd(`${f}/index.html`), /2026-11-11|2026年11月11日|2026년 11월 11일/, f);
+  const today = kt(), x = xc(today), lbl = ddayFn(today, x.target).label, a = ageFn('1990-12-01', today);
+  assert.ok(rd('en/calc/dday/index.html').includes(`Christmas (Dec 25) is ${lbl}.`));
+  assert.ok(rd('calc/dday/index.html').includes(`크리스마스(12월 25일)는 ${lbl}예요.`));
+  assert.ok(rd('en/calc/age/index.html').includes(`you are ${a.man} (international), ${a.year} (Korean year-age)`));
+  assert.ok(rd('ja/calc/age/index.html').includes(`満${a.man}歳、数え年${a.year}歳`));
+  assert.ok(rd('sitemap.xml').includes(`<lastmod>${today}</lastmod>`));
+});
