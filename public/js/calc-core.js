@@ -148,12 +148,18 @@ export function wage(hourly, weekly = 40, holiday = true) {
 }
 
 // ---------- 7. 부가세 ----------
-export function vat(mode, amount) {
-  const a = num(amount); if (!ok(a) || a < 0) return null; const r = RATES.vat.rate;
-  if (mode === 'supply') { const supply = Math.trunc(a), tax = Math.floor(supply * r); return { supply, tax, total: supply + tax }; }
-  const total = Math.trunc(a), supply = Math.round(total / (1 + r)); return { supply, tax: total - supply, total };
+export function vat(mode, amount, ratePct = RATES.vat.rate * 100, dec = 0) {
+  const a = num(amount), rp = num(ratePct); if (!ok(a, rp) || a < 0 || rp < 0 || rp > 100) return null;
+  const r = ratePct === RATES.vat.rate * 100 ? RATES.vat.rate : rp / 100, k = 10 ** dec, A = dec ? Math.round(a * k) : Math.trunc(a);
+  if (mode === 'supply') { const tax = Math.floor(A * r + 1e-9); return { supply: A / k, tax: tax / k, total: (A + tax) / k }; }
+  const supply = Math.round(A / (1 + r)); return { supply: supply / k, tax: (A - supply) / k, total: A / k };
 }
-
+// 부가세 계산기 en·ja 문구 (1205-21). 계산은 ko 와 같은 vat(): en 은 소수 2자리(센트), ja 는 정수(엔).
+const nf = (lang, dec) => (n) => n.toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+export const VAT_TX = {
+  en: { dec: 2, defX: '110', fmt: nf('en', 2), net: 'Net price (excl. VAT)', tax: (r) => `VAT (${r}%)`, gross: 'Gross price (incl. VAT)', main: { total: 'net', supply: 'gross' }, f1: (a, r, t, s) => `${a} ÷ (1 + ${r}%) = ${s} (rounded), VAT = gross − net = ${t}`, f2: (a, r, t) => `${a} × ${r}% = ${t} (rounded down)` },
+  ja: { dec: 0, defX: '1100', fmt: nf('ja', 0), net: '税抜金額', tax: (r) => `消費税（${r}%）`, gross: '税込金額', main: { total: 'net', supply: 'gross' }, f1: (a, r, t, s) => `${a} ÷ (1 + ${r}%) = ${s}（四捨五入）、消費税 = 税込 − 税抜 = ${t}`, f2: (a, r, t) => `${a} × ${r}% = ${t}（切り捨て）` },
+};
 // ---------- 8. 할인율 ----------
 export function discount(price, rates) {
   price = num(price); const rs = (Array.isArray(rates) ? rates : [rates]).map(num).filter((x) => Number.isFinite(x));
@@ -254,7 +260,12 @@ export function compute(slug, v, today = kstToday(), lang = 'ko') {
       return { mode: hol ? 'holiday' : 'plain', main: won(r.monthly), lines: [['월 환산 시간', `${r.hours}시간`], ['연봉(×12)', won(r.annual)], ...(r.belowMin ? [['주의', `${RATES.minWage.year} 최저시급 ${won(RATES.minWage.hourly)}보다 낮아요`]] : [])], formula: `${won(num(h))} × ${r.hours}시간 = ${won(r.monthly)}` };
     }
     case 'vat': {
-      const mode = g('m', 'total'), r = vat(mode, g('x', '11000')); if (!r) return null;
+      const mode = g('m', 'total'), X = VAT_TX[lang], rp = g('r', '10');
+      if (X) {
+        const r = vat(mode, g('x', X.defX), rp, X.dec), f = X.fmt; if (!r) return null;
+        return { mode, main: mode === 'supply' ? f(r.total) : f(r.supply), lines: [[X.net, f(r.supply)], [X.tax(rp), f(r.tax)], [X.gross, f(r.total)]], formula: mode === 'supply' ? X.f2(f(r.supply), rp, f(r.tax)) : X.f1(f(r.total), rp, f(r.tax), f(r.supply)) };
+      }
+      const r = vat(mode, g('x', '11000')); if (!r) return null;
       return { mode, main: mode === 'supply' ? won(r.total) : won(r.supply), lines: [['공급가액', won(r.supply)], ['부가세(10%)', won(r.tax)], ['합계', won(r.total)]], formula: mode === 'supply' ? `${won(r.supply)} × 10% = ${won(r.tax)} (원 미만 버림)` : `${won(r.total)} ÷ 1.1 = ${won(r.supply)} (반올림), 부가세 = 합계 - 공급가` };
     }
     case 'discount': {
