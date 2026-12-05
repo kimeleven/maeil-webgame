@@ -197,3 +197,54 @@ test('1205-09 정적 예시에 옛 날짜 2026-11-11 0건, 예시 숫자가 comp
   assert.ok(rd('ja/calc/age/index.html').includes(`満${a.man}歳、数え年${a.year}歳`));
   assert.ok(rd('sitemap.xml').includes(`<lastmod>${today}</lastmod>`));
 });
+
+// 1205-21: 부가세 계산기 en·ja 2페이지
+import { VAT_LOC } from '../scripts/build-calc.mjs';
+import { vat as vatFn } from '../public/js/calc-core.js';
+test('1205-21 en·ja vat: title·H1·FAQ JSON-LD 일치, lang·canonical·og:locale, 한글 없음, 연락처 칸 없음', () => {
+  for (const [l, og] of [['en', 'en_US'], ['ja', 'ja_JP']]) {
+    const h = rd(`${l}/calc/vat/index.html`), t = VAT_LOC[l];
+    assert.match(h, new RegExp(`<html lang="${l}">`));
+    assert.equal(/<title>([^<]+)<\/title>/.exec(h)[1].replace(/&amp;/g, '&'), t.title);
+    assert.equal(/<h1>([^<]+)<\/h1>/.exec(h)[1], t.name);
+    assert.ok(h.includes(`<link rel="canonical" href="https://www.playtoday.cloud/${l}/calc/vat/">`));
+    assert.ok(h.includes(`<meta property="og:locale" content="${og}">`));
+    const faq = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(h)[1])['@graph'].find((x) => x['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, 3);
+    for (const q of faq.mainEntity) { assert.ok(h.includes(`<h3>${q.name}</h3>`)); assert.ok(h.includes(`<p>${q.acceptedAnswer.text}</p>`)); }
+    assert.doesNotMatch(h, /type="email"|type="tel"/);
+    assert.doesNotMatch(h.replace(/한국어 \(ko\)/g, ''), /[가-힣]/);
+  }
+  assert.equal(VAT_LOC.en.title, 'VAT Calculator – Add or Remove VAT from a Price | Daily Web Game');
+  assert.equal(VAT_LOC.ja.title, '消費税計算機 – 税込・税抜をすぐ計算 | 毎日ウェブゲーム');
+  assert.equal(VAT_LOC.en.name, 'VAT calculator'); assert.equal(VAT_LOC.ja.name, '消費税計算機');
+});
+test('1205-21 vat hreflang 3방향 + x-default=ko, ko vat title·desc 불변, 교차 내부링크', () => {
+  for (const p of ['calc/vat', 'en/calc/vat', 'ja/calc/vat']) {
+    const h = rd(`${p}/index.html`);
+    for (const [hl, href] of [['ko', '/calc/vat/'], ['en', '/en/calc/vat/'], ['ja', '/ja/calc/vat/'], ['x-default', '/calc/vat/']]) assert.ok(h.includes(`<link rel="alternate" hreflang="${hl}" href="https://www.playtoday.cloud${href}">`), `${p} ${hl}`);
+  }
+  const ko = rd('calc/vat/index.html');
+  assert.ok(ko.includes('<title>부가세 계산기 - 공급가액·부가세 10% 역산 | 오늘 계산기</title>'));
+  for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/vat/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/vat/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
+});
+test('1205-21 sitemap 168, en·ja vat 포함', () => {
+  const sm = rd('sitemap.xml');
+  for (const u of ['en/calc/vat/', 'ja/calc/vat/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
+  assert.equal((sm.match(/<url>/g) || []).length, 168);
+});
+test('1205-21 vat en·ja 숫자가 ko 와 같음, 세율 8%·소수, 한글 없음', () => {
+  for (const [m, x] of [['total', '11000'], ['total', '10000'], ['supply', '12345'], ['supply', '10000']]) {
+    const k = cmp('vat', { m, x }, '2026-12-05', 'ko'), n = (s) => s.replace(/\D/g, '');
+    const nn = (s) => s.replace(/\.00$/, '').replace(/\D/g, '');
+    for (const l of (['11000', '10000'].includes(x) && (m === 'total') === (x === '11000') || x === '10000' && m === 'supply' ? ['en', 'ja'] : ['ja'])) { const r = cmp('vat', { m, x, r: '10' }, '2026-12-05', l); assert.deepEqual(r.lines.map((q) => nn(q[1])), k.lines.map((q) => n(q[1]))); assert.doesNotMatch(JSON.stringify(r), /[가-힣]/); }
+  }
+  assert.deepEqual(vatFn('total', 1080, 8), { supply: 1000, tax: 80, total: 1080 });
+  assert.deepEqual(vatFn('supply', 1000, 8), { supply: 1000, tax: 80, total: 1080 });
+  assert.deepEqual(vatFn('supply', 19.99, 20, 2), { supply: 19.99, tax: 3.99, total: 23.98 });
+  assert.deepEqual(vatFn('total', 100, 10, 2), { supply: 90.91, tax: 9.09, total: 100 });
+  assert.equal(vatFn('total', 100, 101), null); assert.equal(vatFn('total', 100, -1), null);
+  assert.equal(cmp('vat', { m: 'total', x: '110' }, '2026-12-05', 'en').main, '100.00');
+  assert.equal(cmp('vat', {}, '2026-12-05', 'ja').main, '1,000');
+  assert.equal(cmp('vat', { m: 'total', x: '1080', r: '8' }, '2026-12-05', 'ja').lines[1][1], '80');
+});
