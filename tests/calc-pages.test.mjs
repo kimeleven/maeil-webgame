@@ -228,10 +228,10 @@ test('1205-21 vat hreflang 3방향 + x-default=ko, ko vat title·desc 불변, �
   assert.ok(ko.includes('<title>부가세 계산기 - 공급가액·부가세 10% 역산 | 오늘 계산기</title>'));
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/vat/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/vat/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
 });
-test('1205-21 sitemap 168, en·ja vat 포함', () => {
+test('1205-21 sitemap 170(1206-09 +2), en·ja vat 포함', () => {
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/vat/', 'ja/calc/vat/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 168);
+  assert.equal((sm.match(/<url>/g) || []).length, 170);
 });
 test('1205-21 vat en·ja 숫자가 ko 와 같음, 세율 8%·소수, 한글 없음', () => {
   for (const [m, x] of [['total', '11000'], ['total', '10000'], ['supply', '12345'], ['supply', '10000']]) {
@@ -247,4 +247,44 @@ test('1205-21 vat en·ja 숫자가 ko 와 같음, 세율 8%·소수, 한글 없�
   assert.equal(cmp('vat', { m: 'total', x: '110' }, '2026-12-05', 'en').main, '100.00');
   assert.equal(cmp('vat', {}, '2026-12-05', 'ja').main, '1,000');
   assert.equal(cmp('vat', { m: 'total', x: '1080', r: '8' }, '2026-12-05', 'ja').lines[1][1], '80');
+});
+
+// 1206-09: 퍼센트 계산기 en·ja 2페이지
+import { PERCENT_LOC } from '../scripts/build-calc.mjs';
+test('1206-09 en·ja percent: title·H1·FAQ 일치, lang·canonical, 한글 없음, 연락처 칸 없음', () => {
+  for (const [l, og] of [['en', 'en_US'], ['ja', 'ja_JP']]) {
+    const h = rd(`${l}/calc/percent/index.html`), t = PERCENT_LOC[l];
+    assert.match(h, new RegExp(`<html lang="${l}">`));
+    assert.equal(/<title>([^<]+)<\/title>/.exec(h)[1].replace(/&amp;/g, '&'), t.title);
+    assert.equal(/<h1>([^<]+)<\/h1>/.exec(h)[1], t.name);
+    assert.ok(h.includes(`<link rel="canonical" href="https://www.playtoday.cloud/${l}/calc/percent/">`));
+    assert.ok(h.includes(`<meta property="og:locale" content="${og}">`));
+    const faq = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(h)[1])['@graph'].find((x) => x['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, 3);
+    for (const q of faq.mainEntity) { assert.ok(h.includes(`<h3>${q.name}</h3>`)); assert.ok(h.includes(`<p>${q.acceptedAnswer.text}</p>`)); }
+    assert.doesNotMatch(h, /type="email"|type="tel"/);
+    assert.doesNotMatch(h.replace(/한국어 \(ko\)/g, ''), /[가-힣]/);
+  }
+  assert.equal(PERCENT_LOC.en.title, 'Percentage Calculator – % of, Increase, Decrease | Daily Web Game');
+  assert.equal(PERCENT_LOC.ja.title, 'パーセント計算機 – 割合・増減率をすぐ計算 | 毎日ウェブゲーム');
+});
+test('1206-09 percent hreflang 3방향 + x-default=ko, ko title 불변, 교차 링크, sitemap', () => {
+  for (const p of ['calc/percent', 'en/calc/percent', 'ja/calc/percent']) {
+    const h = rd(`${p}/index.html`);
+    for (const [hl, href] of [['ko', '/calc/percent/'], ['en', '/en/calc/percent/'], ['ja', '/ja/calc/percent/'], ['x-default', '/calc/percent/']]) assert.ok(h.includes(`<link rel="alternate" hreflang="${hl}" href="https://www.playtoday.cloud${href}">`), `${p} ${hl}`);
+  }
+  assert.ok(rd('calc/percent/index.html').includes('<title>퍼센트 계산기 - 증감률·비율 바로 계산 | 오늘 계산기</title>'));
+  for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/percent/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/percent/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
+  const sm = rd('sitemap.xml');
+  for (const u of ['en/calc/percent/', 'ja/calc/percent/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
+  assert.equal((sm.match(/<url>/g) || []).length, 170);
+});
+test('1206-09 percent en·ja 숫자가 ko 와 같음, 한글 없음', () => {
+  const nn = (s) => s.replace(/[^\d-]/g, '');
+  for (const m of ['of', 'ratio', 'change', 'apply']) for (const [a, b] of [['200', '15'], ['80', '100'], ['300', '5']]) {
+    const k = cmp('percent', { m, a, b }, '2026-12-06', 'ko');
+    for (const l of ['en', 'ja']) { const r = cmp('percent', { m, a, b }, '2026-12-06', l); assert.equal(nn(r.main), nn(k.main), `${l} ${m} ${a} ${b}`); assert.deepEqual(r.lines.map((q) => nn(q[1])), k.lines.map((q) => nn(q[1]))); assert.doesNotMatch(JSON.stringify(r), /[가-힣]/); }
+  }
+  assert.equal(cmp('percent', { m: 'of', a: '200', b: '15' }, '2026-12-06', 'en').formula, '15% of 200 = 30');
+  assert.equal(cmp('percent', { m: 'change', a: '80', b: '100' }, '2026-12-06', 'ja').main, '+25%');
 });

@@ -218,11 +218,24 @@ export const DATE_TX = {
   en: { days: (n) => pl(n, 'day'), wk: 'Weeks + days', wkv: (w, r) => `${pl(w, 'week')} ${pl(r, 'day')}`, mo: 'Months + days', mov: (m, d) => `${pl(m, 'month')} ${pl(d, 'day')}`, start: 'Start', end: 'End', inc: ' (first day included)', base: 'Base date', unit: (u, n) => ` ${u}${Math.abs(n) === 1 ? '' : 's'}` },
   ja: { days: (n) => `${n.toLocaleString('ja-JP')}日`, wk: '週＋日', wkv: (w, r) => `${w}週間${r}日`, mo: 'か月＋日', mov: (m, d) => `${m}か月${d}日`, start: '開始', end: '終了', inc: '（初日を含む）', base: '基準日', unit: (u) => ({ day: '日', week: '週間', month: 'か月', year: '年' }[u] || '日') },
 };
+// 퍼센트 계산기 en·ja 문구 (1206-09). 계산은 ko 와 같은 percent(), 글자만 다르다.
+const pf = (lang) => (n) => (Number.isFinite(n) ? Math.round(n * 1e4) / 1e4 : NaN).toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US', { maximumFractionDigits: 4 });
+export const PCT_TX = {
+  en: { fmt: pf('en'), of: (a, b, v) => `${b}% of ${a} = ${v}`, ratio: (a, b, v) => `${a} is ${v}% of ${b}`, change: (a, b, v, up) => `${a} → ${b}: ${up ? '+' : ''}${v}% ${up ? 'increase' : 'decrease'}`, apply: (a, b, u, d) => `${a} +${b}% = ${u} / −${b}% = ${d}`, inc: 'Increase', dec: 'Decrease' },
+  ja: { fmt: pf('ja'), of: (a, b, v) => `${a}の${b}％ = ${v}`, ratio: (a, b, v) => `${a}は${b}の${v}％`, change: (a, b, v, up) => `${a} → ${b}：${up ? '+' : ''}${v}％ ${up ? '増加' : '減少'}`, apply: (a, b, u, d) => `${a}を${b}％増やすと${u}、減らすと${d}`, inc: '増加', dec: '減少' },
+};
 export function compute(slug, v, today = kstToday(), lang = 'ko') {
   const g = (k, d = '') => (v[k] == null || v[k] === '' ? d : String(v[k]));
   switch (slug) {
     case 'percent': {
       const mode = g('m', 'of'), r = percent(mode, g('a', '200'), g('b', '15')); if (!r) return null;
+      const P = PCT_TX[lang];
+      if (P) {
+        const f = P.fmt, A = f(num(g('a', '200'))), B = f(num(g('b', '15')));
+        if (mode === 'apply') return { mode, main: f(r.value), lines: [[P.inc, f(r.value)], [P.dec, f(r.down)]], formula: P.apply(A, B, f(r.value), f(r.down)) };
+        const v = f(r.value);
+        return { mode, main: mode === 'ratio' || mode === 'change' ? `${mode === 'change' && r.value >= 0 ? '+' : ''}${v}%` : v, lines: [], formula: mode === 'of' ? P.of(A, B, v) : mode === 'ratio' ? P.ratio(A, B, v) : P.change(A, B, f(r.value), r.value >= 0) };
+      }
       const main = mode === 'ratio' || mode === 'change' ? `${r.value >= 0 && mode === 'change' ? '+' : ''}${fmt(r.value, 4)}%` : fmt(r.value, 4);
       return { mode, main, lines: mode === 'apply' ? [['증가', fmt(r.value, 4)], ['감소', fmt(r.down, 4)]] : [], formula: r.text };
     }
