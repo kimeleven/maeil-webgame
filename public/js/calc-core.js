@@ -224,6 +224,13 @@ export const PCT_TX = {
   en: { fmt: pf('en'), of: (a, b, v) => `${b}% of ${a} = ${v}`, ratio: (a, b, v) => `${a} is ${v}% of ${b}`, change: (a, b, v, up) => `${a} → ${b}: ${up ? '+' : ''}${v}% ${up ? 'increase' : 'decrease'}`, apply: (a, b, u, d) => `${a} +${b}% = ${u} / −${b}% = ${d}`, inc: 'Increase', dec: 'Decrease' },
   ja: { fmt: pf('ja'), of: (a, b, v) => `${a}の${b}％ = ${v}`, ratio: (a, b, v) => `${a}は${b}の${v}％`, change: (a, b, v, up) => `${a} → ${b}：${up ? '+' : ''}${v}％ ${up ? '増加' : '減少'}`, apply: (a, b, u, d) => `${a}を${b}％増やすと${u}、減らすと${d}`, inc: '増加', dec: '減少' },
 };
+// 할인 계산기 en·ja 문구 (1206-21). 계산은 ko 와 같은 discount()·discountRate(), 글자만 다르다(원 단위 반올림 동일).
+const df = (lang) => (n) => Math.round(n).toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US');
+const dp = (lang) => (n) => (Math.round(n * 100) / 100).toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US', { maximumFractionDigits: 2 });
+export const DISC_TX = {
+  en: { defP: '100', defS: '75', fmt: df('en'), pct: dp('en'), off: 'You save', real: 'Effective discount', sale: (r) => `${r} off`, f1: (p, rs, s) => `${p} × ${rs.map((x) => `(1 − ${x}%)`).join(' × ')} = ${s}`, f2: (p, s) => `(${p} − ${s}) ÷ ${p}` },
+  ja: { defP: '10000', defS: '7500', fmt: df('ja'), pct: dp('ja'), off: '割引額', real: '実質の割引率', sale: (r) => `${r}％引き`, f1: (p, rs, s) => `${p} × ${rs.map((x) => `(1 − ${x}％)`).join(' × ')} = ${s}`, f2: (p, s) => `(${p} − ${s}) ÷ ${p}` },
+};
 export function compute(slug, v, today = kstToday(), lang = 'ko') {
   const g = (k, d = '') => (v[k] == null || v[k] === '' ? d : String(v[k]));
   switch (slug) {
@@ -282,7 +289,13 @@ export function compute(slug, v, today = kstToday(), lang = 'ko') {
       return { mode, main: mode === 'supply' ? won(r.total) : won(r.supply), lines: [['공급가액', won(r.supply)], ['부가세(10%)', won(r.tax)], ['합계', won(r.total)]], formula: mode === 'supply' ? `${won(r.supply)} × 10% = ${won(r.tax)} (원 미만 버림)` : `${won(r.total)} ÷ 1.1 = ${won(r.supply)} (반올림), 부가세 = 합계 - 공급가` };
     }
     case 'discount': {
-      const mode = g('m', 'rate'), p = g('p', '10000');
+      const D = DISC_TX[lang], mode = g('m', 'rate'), p = g('p', D ? D.defP : '10000');
+      if (D) {
+        const f = D.fmt;
+        if (mode === 'sale') { const sv = g('s', D.defS), r = discountRate(p, sv); if (!r) return null; return { mode, main: D.sale(`${D.pct(r.rate)}${lang === 'ja' ? '' : '%'}`), lines: [[D.off, f(r.off)]], formula: D.f2(f(num(p)), f(num(sv))) }; }
+        const rs = [g('r', '20'), g('r2', '')].filter((x) => x !== ''), r = discount(p, rs); if (!r) return null;
+        return { mode, main: f(r.sale), lines: [[D.off, f(r.off)], [D.real, `${D.pct(r.rate)}${lang === 'ja' ? '％' : '%'}`]], formula: D.f1(f(num(p)), rs, f(r.sale)) };
+      }
       if (mode === 'sale') { const r = discountRate(p, g('s', '7500')); if (!r) return null; return { mode, main: `${fmt(r.rate)}% 할인`, lines: [['할인액', won(r.off)]], formula: `(${won(num(p))} - ${won(num(g('s', '7500')))}) ÷ ${won(num(p))}` }; }
       const rs = [g('r', '20'), g('r2', '')].filter((x) => x !== ''), r = discount(p, rs); if (!r) return null;
       return { mode, main: won(r.sale), lines: [['할인액', won(r.off)], ['실제 할인율', `${fmt(r.rate)}%`]], formula: `${won(num(p))} × ${rs.map((x) => `(1 - ${x}%)`).join(' × ')} = ${won(r.sale)}` };

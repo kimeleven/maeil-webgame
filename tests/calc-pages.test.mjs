@@ -228,10 +228,10 @@ test('1205-21 vat hreflang 3방향 + x-default=ko, ko vat title·desc 불변, �
   assert.ok(ko.includes('<title>부가세 계산기 - 공급가액·부가세 10% 역산 | 오늘 계산기</title>'));
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/vat/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/vat/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
 });
-test('1205-21 sitemap 170(1206-09 +2), en·ja vat 포함', () => {
+test('1205-21 sitemap 172(1206-21 +2), en·ja vat 포함', () => {
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/vat/', 'ja/calc/vat/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 170);
+  assert.equal((sm.match(/<url>/g) || []).length, 172);
 });
 test('1205-21 vat en·ja 숫자가 ko 와 같음, 세율 8%·소수, 한글 없음', () => {
   for (const [m, x] of [['total', '11000'], ['total', '10000'], ['supply', '12345'], ['supply', '10000']]) {
@@ -277,7 +277,7 @@ test('1206-09 percent hreflang 3방향 + x-default=ko, ko title 불변, 교차 �
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/percent/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/percent/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/percent/', 'ja/calc/percent/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 170);
+  assert.equal((sm.match(/<url>/g) || []).length, 172);
 });
 test('1206-09 percent en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   const nn = (s) => s.replace(/[^\d-]/g, '');
@@ -287,4 +287,52 @@ test('1206-09 percent en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   }
   assert.equal(cmp('percent', { m: 'of', a: '200', b: '15' }, '2026-12-06', 'en').formula, '15% of 200 = 30');
   assert.equal(cmp('percent', { m: 'change', a: '80', b: '100' }, '2026-12-06', 'ja').main, '+25%');
+});
+
+// 1206-21: 할인 계산기 en·ja 2페이지
+import { DISCOUNT_LOC } from '../scripts/build-calc.mjs';
+test('1206-21 en·ja discount: title·H1·FAQ 일치, lang·canonical, 한글 없음, 연락처 칸 없음', () => {
+  for (const [l, og] of [['en', 'en_US'], ['ja', 'ja_JP']]) {
+    const h = rd(`${l}/calc/discount/index.html`), t = DISCOUNT_LOC[l];
+    assert.match(h, new RegExp(`<html lang="${l}">`));
+    assert.equal(/<title>([^<]+)<\/title>/.exec(h)[1].replace(/&amp;/g, '&'), t.title);
+    assert.equal(/<h1>([^<]+)<\/h1>/.exec(h)[1], t.name);
+    assert.ok(h.includes(`<link rel="canonical" href="https://www.playtoday.cloud/${l}/calc/discount/">`));
+    assert.ok(h.includes(`<meta property="og:locale" content="${og}">`));
+    const faq = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(h)[1])['@graph'].find((x) => x['@type'] === 'FAQPage');
+    assert.equal(faq.mainEntity.length, 3);
+    for (const q of faq.mainEntity) { assert.ok(h.includes(`<h3>${q.name}</h3>`)); assert.ok(h.includes(`<p>${q.acceptedAnswer.text}</p>`)); }
+    assert.doesNotMatch(h, /type="email"|type="tel"/);
+    assert.doesNotMatch(h.replace(/한국어 \(ko\)/g, ''), /[가-힣]/);
+  }
+  assert.equal(DISCOUNT_LOC.en.title, 'Discount Calculator – Sale Price & Savings | Daily Web Game');
+  assert.equal(DISCOUNT_LOC.ja.title, '割引計算機 – セール価格と割引額をすぐ計算 | 毎日ウェブゲーム');
+  assert.equal(DISCOUNT_LOC.en.name, 'Discount calculator');
+  assert.equal(DISCOUNT_LOC.ja.name, '割引計算機');
+});
+test('1206-21 discount hreflang 3방향 + x-default=ko, ko title·desc 불변, 교차 링크, sitemap 172', () => {
+  for (const p of ['calc/discount', 'en/calc/discount', 'ja/calc/discount']) {
+    const h = rd(`${p}/index.html`);
+    for (const [hl, href] of [['ko', '/calc/discount/'], ['en', '/en/calc/discount/'], ['ja', '/ja/calc/discount/'], ['x-default', '/calc/discount/']]) assert.ok(h.includes(`<link rel="alternate" hreflang="${hl}" href="https://www.playtoday.cloud${href}">`), `${p} ${hl}`);
+  }
+  const ko = rd('calc/discount/index.html');
+  assert.ok(ko.includes('<title>할인율 계산기 - 할인가·중복 할인·할인율 역산 | 오늘 계산기</title>'));
+  assert.ok(ko.includes('정가와 할인율로 판매가를 구하고, 20%에 10%를 더 깎는 중복 할인이 실제 몇 %인지 계산해요. 정가와 판매가만 알면 할인율을 거꾸로 구하는 것도 무료로 바로 돼요.'));
+  for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat', 'percent']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/discount/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/discount/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
+  const sm = rd('sitemap.xml');
+  for (const u of ['en/calc/discount/', 'ja/calc/discount/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
+  assert.equal((sm.match(/<url>/g) || []).length, 172);
+});
+test('1206-21 discount en·ja 숫자가 ko 와 같음, 한글 없음', () => {
+  const nn = (s) => s.replace(/[^\d-]/g, '');
+  const cases = [{ m: 'rate', p: '10000', r: '20', r2: '10' }, { m: 'rate', p: '39900', r: '30', r2: '' }, { m: 'rate', p: '12345', r: '15', r2: '5' }, { m: 'sale', p: '10000', s: '7500' }, { m: 'sale', p: '39900', s: '27930' }];
+  for (const v of cases) {
+    const k = cmp('discount', v, '2026-12-06', 'ko');
+    for (const l of ['en', 'ja']) { const r = cmp('discount', v, '2026-12-06', l); assert.equal(nn(r.main), nn(k.main), `${l} ${JSON.stringify(v)}`); assert.deepEqual(r.lines.map((q) => nn(q[1])), k.lines.map((q) => nn(q[1]))); assert.doesNotMatch(JSON.stringify(r), /[가-힣]/); }
+  }
+  assert.equal(cmp('discount', { m: 'rate', p: '10000', r: '20', r2: '10' }, '2026-12-06', 'en').main, '7,200');
+  assert.equal(cmp('discount', { m: 'rate', p: '10000', r: '20', r2: '10' }, '2026-12-06', 'ja').lines[1][1], '28％');
+  assert.equal(cmp('discount', { m: 'sale', p: '10000', s: '7500' }, '2026-12-06', 'en').main, '25% off');
+  assert.equal(cmp('discount', { m: 'sale', p: '10000', s: '7500' }, '2026-12-06', 'ja').main, '25％引き');
+  assert.equal(cmp('discount', { m: 'rate', p: '0', r: '20' }, '2026-12-06', 'en').main, '0');
 });

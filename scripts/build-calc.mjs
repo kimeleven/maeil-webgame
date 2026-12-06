@@ -2,7 +2,7 @@
 // 서버 렌더 HTML 에 title·description·H1·설명·FAQ·JSON-LD(WebApplication+FAQPage+BreadcrumbList)가 다 들어 있어 JS 없이도 읽힌다.
 // 계산은 public/js/calc-core.js 하나(브라우저·빌드·시험 공용). 해마다 바뀌는 값(RATES)은 /calc/rates.json 으로도 내보낸다.
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { compute, VAT_TX, RATES, SLUGS, UNITS, kstToday, dateAdd, age as calcAge, xmasCountdown, dday as calcDday, zodiac } from '../public/js/calc-core.js';
+import { compute, VAT_TX, DISC_TX, RATES, SLUGS, UNITS, kstToday, dateAdd, age as calcAge, xmasCountdown, dday as calcDday, zodiac } from '../public/js/calc-core.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SITE = 'https://www.playtoday.cloud';
@@ -201,7 +201,7 @@ ${t.extra ? t.extra() : ''}<h2>계산 방법</h2><ul class="how">${t.how.map((x)
     { '@type': 'WebApplication', name: t.name, url: url(slug), description: t.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: 'ko', browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: url('') }, { '@type': 'ListItem', position: 2, name: t.name, item: url(slug) }] },
     FAQ_LD(t.faq)] };
-  return doc({ title: t.title, desc: t.desc, canon: url(slug), ld, body, page: slug, alts: slug === 'percent' ? PERCENT_ALTS : slug === 'vat' ? VAT_ALTS : slug === 'dday' ? DDAY_ALTS : slug === 'age' ? AGE_ALTS : slug === 'date' ? DATE_ALTS : '', script: '<script type="module" src="/js/calc-ui.js"></script>' });
+  return doc({ title: t.title, desc: t.desc, canon: url(slug), ld, body, page: slug, alts: slug === 'discount' ? DISCOUNT_ALTS : slug === 'percent' ? PERCENT_ALTS : slug === 'vat' ? VAT_ALTS : slug === 'dday' ? DDAY_ALTS : slug === 'age' ? AGE_ALTS : slug === 'date' ? DATE_ALTS : '', script: '<script type="module" src="/js/calc-ui.js"></script>' });
 }
 
 // ---------- 1204-09: D-day 계산기 en·ja (dday 1종만, 계산은 ko 와 같은 calc-core·calc-ui) ----------
@@ -221,7 +221,7 @@ export const DDAY_LOC = {
     ex: [`On ${asOf}, Christmas (Dec 25) is ${XLBL}.`, 'If you started dating on 2026-01-01, your 100th day is April 10.', 'Starting the same day, your 1000th day is 2028-09-26.'],
     faq: [['Does day 100 include the start date?', 'Yes. The start date counts as day 1, the way anniversaries are usually counted in Korea.'], ['What is shown on the day itself?', 'If the target date is today, it shows D-day.'], ['Can I save the result?', 'The dates are kept in the page address, so bookmarking or sending the link shows the same result.']],
     h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'Calculated in Korea time (KST). For reference only.',
-    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/dday/', '한국어 (ko)'], ['/ja/calc/dday/', '日本語 (ja)'], ['/en/calc/age/', 'Korean age calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/percent/', 'Percentage calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
+    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/dday/', '한국어 (ko)'], ['/ja/calc/dday/', '日本語 (ja)'], ['/en/calc/age/', 'Korean age calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/percent/', 'Percentage calculator'], ['/en/calc/discount/', 'Discount calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
     foot: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.',
     app: 'D-day calculator',
   },
@@ -238,7 +238,7 @@ export const DDAY_LOC = {
     ex: [`${JA_D(asOf)}時点で、クリスマス（12月25日）は${XLBL}です。`, '2026年1月1日に付き合い始めたなら、100日目は4月10日です。', '同じ日に始めた場合、1000日目は2028年9月26日です。'],
     faq: [['100日目は始めた日を含みますか？', 'はい。韓国で一般的な数え方に合わせ、始めた日を1日目として数えます。'], ['当日はどう表示されますか？', '目標日が今日ならD-dayと表示します。'], ['結果を保存できますか？', '日付がページのアドレスに入るので、ブックマークやリンク送信で同じ結果を見られます。']],
     h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '韓国時間（KST）の日付で計算します。参考用です。',
-    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/dday/', '한국어 (ko)'], ['/en/calc/dday/', 'English (en)'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
+    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/dday/', '한국어 (ko)'], ['/en/calc/dday/', 'English (en)'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/discount/', '割引計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: 'D-day計算機',
   },
@@ -279,7 +279,7 @@ export const AGE_LOC = {
     ex: [`Born on 2000-02-29, on ${asOf} you are ${A1.man} in international age.`, `Born on 1990-12-01, on ${asOf} you are ${A2.man} (international), ${A2.year} (Korean year-age) and the Year of the ${A2.zodiac === '말' ? 'Horse' : '?'}.`, `The next birthday of that person is ${A2.toNext} days away.`],
     faq: [['Which age does Korea use now?', 'Since June 2023, Korean law and administration use the international (man) age by default.'], ['Is the zodiac animal based on the solar calendar?', 'Here it is based on the birth year in the solar calendar. If you were born before Lunar New Year, your lunar zodiac animal can differ.'], ['When is the birthday for someone born on Feb 29?', 'In non-leap years the age increases on Mar 1, following the usual Korean civil-law practice.']],
     h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'Calculated in Korea time (KST). For reference only.',
-    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/age/', '한국어 (ko)'], ['/ja/calc/age/', '日本語 (ja)'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/percent/', 'Percentage calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
+    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/age/', '한국어 (ko)'], ['/ja/calc/age/', '日本語 (ja)'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/percent/', 'Percentage calculator'], ['/en/calc/discount/', 'Discount calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
     foot: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.',
     app: 'Korean age calculator',
   },
@@ -295,7 +295,7 @@ export const AGE_LOC = {
     ex: [`2000年2月29日生まれは、${JA_D(asOf)}時点で満${A1.man}歳です。`, `1990年12月1日生まれは、${JA_D(asOf)}時点で満${A2.man}歳、数え年${A2.year}歳、${A2.zodiac === '말' ? '午' : '?'}年です。`, `その人の次の誕生日は${A2.toNext}日後です。`],
     faq: [['韓国では今どちらの年齢を使いますか？', '2023年6月から、韓国の法律と行政では満年齢が基本です。'], ['干支は西暦の年で決まりますか？', 'ここでは西暦の生まれ年で表示します。旧正月より前の生まれだと、旧暦の干支と違うことがあります。'], ['2月29日生まれの誕生日はいつですか？', '平年には3月1日に年を取るとみなすのが、韓国民法の慣行です。']],
     h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '韓国時間（KST）の日付で計算します。参考用です。',
-    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/age/', '한국어 (ko)'], ['/en/calc/age/', 'English (en)'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
+    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/age/', '한국어 (ko)'], ['/en/calc/age/', 'English (en)'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/discount/', '割引計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: '満年齢計算機',
   },
@@ -337,7 +337,7 @@ export const DATE_LOC = {
     ex: ['Jan 1 to Dec 31, 2026 is 365 days when the first day is counted.', `100 days after ${asOf} is ${P100.date} (${EN_WD[wdi(P100.date)]}).`, 'Jan 15 to Mar 20 is 2 months 5 days.'],
     faq: [['When should I include the first day?', 'Turn it on when the day you start also counts as a day, for example working days or medication days. Turn it off to see only the gap between two dates.'], ['How do I find the date 100 days from now?', 'Choose ‘Add / subtract days’, enter 100 with the unit set to days, and the date and weekday appear. Use a negative number to go back.'], ['How are months counted?', 'Months are whole calendar months from the start date, and the days left over are shown after them. A short month uses its last day, so Jan 31 + 1 month is Feb 28.']],
     h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'Calculated in Korea time (KST). For reference only.',
-    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/date/', '한국어 (ko)'], ['/ja/calc/date/', '日本語 (ja)'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/percent/', 'Percentage calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
+    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/date/', '한국어 (ko)'], ['/ja/calc/date/', '日本語 (ja)'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/percent/', 'Percentage calculator'], ['/en/calc/discount/', 'Discount calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
     foot: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.',
     app: 'Date calculator',
   },
@@ -354,7 +354,7 @@ export const DATE_LOC = {
     ex: ['2026年1月1日から12月31日までは、初日を含めて365日です。', `${JA_D(asOf)}の100日後は${JA_D(P100.date)}（${JA_WD[wdi(P100.date)]}）です。`, '1月15日から3月20日までは2か月5日です。'],
     faq: [['初日を含めるのはどんなときですか？', '勤務日や服薬日のように、始めた日も1日と数えるときはオンにします。2つの日付の間隔だけを見るならオフのままにします。'], ['100日後の日付はどう調べますか？', '「○日後・○日前」を選び、数に100、単位を日にすると日付と曜日が出ます。過去にさかのぼるときはマイナスの数を入れます。'], ['か月はどう数えますか？', '開始日からの暦の上のか月数を数え、余った日数をその後ろに表示します。月末が足りない月は末日に合わせるので、1月31日＋1か月は2月28日です。']],
     h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '韓国時間（KST）の日付で計算します。参考用です。',
-    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/date/', '한국어 (ko)'], ['/en/calc/date/', 'English (en)'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
+    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/date/', '한국어 (ko)'], ['/en/calc/date/', 'English (en)'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/discount/', '割引計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: '日付計算機',
   },
@@ -396,7 +396,7 @@ export const VAT_LOC = {
     ex: ['Gross 110.00 at 10% is net 100.00 + VAT 10.00.', 'Gross 100.00 at 10% is net 90.91 + VAT 9.09.', 'Net 123.45 at 10% is VAT 12.34, gross 135.79.'],
     faq: [['What VAT rate does the calculator use by default?', 'It starts at 10%. Change the rate field to any figure from 0 to 100 to match your country or product.'], ['How do I take VAT out of a price that already includes it?', 'Choose ‘Gross → net + VAT’, enter the price you paid, and the net amount and the VAT inside it are shown. The calculator divides by 1 plus the rate.'], ['How are the amounts rounded?', 'VAT added to a net price is rounded down to the cent. When you work backwards from a gross price, the net amount is rounded to the nearest cent. Invoicing software may round differently, so check your own rules.']],
     h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'For reference only. Check your local tax rules.',
-    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/vat/', '한국어 (ko)'], ['/ja/calc/vat/', '日本語 (ja)'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator'], ['/en/calc/percent/', 'Percentage calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
+    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/vat/', '한국어 (ko)'], ['/ja/calc/vat/', '日本語 (ja)'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator'], ['/en/calc/percent/', 'Percentage calculator'], ['/en/calc/discount/', 'Discount calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
     foot: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.',
     app: 'VAT calculator',
   },
@@ -413,7 +413,7 @@ export const VAT_LOC = {
     ex: ['税込1,100円は、税抜1,000円＋消費税100円です（10%）。', '税込1,000円は、税抜909円＋消費税91円です（10%）。', '税抜12,345円なら、消費税1,234円、税込13,579円です（10%）。'],
     faq: [['税率は10%と8%のどちらを選びますか？', '標準税率は10%です。飲食料品（外食・酒類を除く）などの軽減税率は8%です。税率の欄で切り替えられます。'], ['税込金額から税抜金額を出すには？', '「税込 → 税抜＋消費税」を選び、支払った金額を入れると、税抜金額と中に含まれる消費税が出ます。税込金額を(1＋税率)で割って計算します。'], ['端数はどう処理しますか？', '税抜金額に掛ける消費税は1円未満を切り捨て、税込から逆算する税抜金額は四捨五入します。請求書の発行方法により端数処理が異なる場合があります。']],
     h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '参考用の計算です。',
-    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/vat/', '한국어 (ko)'], ['/en/calc/vat/', 'English (en)'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
+    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/vat/', '한국어 (ko)'], ['/en/calc/vat/', 'English (en)'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/discount/', '割引計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: '消費税計算機',
   },
@@ -455,7 +455,7 @@ export const PERCENT_LOC = {
     ex: ['15% of 200 is 30.', 'Going from 80 to 100 is +25%. Going back from 100 to 80 is −20%.', 'A 3,000 salary raised by 5% becomes 3,150.'],
     faq: [['How do I find X% of Y?', 'Choose ‘B% of A’, enter Y as A and X as B. The result is A × B ÷ 100, so 15% of 200 is 30.'], ['What is the formula for percent increase or decrease?', 'Percent change = (new − old) ÷ old × 100. A positive result is an increase and a negative one is a decrease. Use the ‘Percent change’ mode with the old value as A.'], ['How are decimals rounded?', 'Results are shown to four decimal places and rounded after that. Round the figure again yourself if you need fewer digits.']],
     h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'For reference only. Check important figures yourself.',
-    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/percent/', '한국어 (ko)'], ['/ja/calc/percent/', '日本語 (ja)'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
+    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/percent/', '한국어 (ko)'], ['/ja/calc/percent/', '日本語 (ja)'], ['/en/calc/discount/', 'Discount calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
     foot: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.',
     app: 'Percentage calculator',
   },
@@ -471,7 +471,7 @@ export const PERCENT_LOC = {
     ex: ['200の15％は30です。', '80から100への増減率は+25％、100から80に戻ると−20％です。', '月給30万円が5％上がると31万5,000円です。'],
     faq: [['AのB％の求め方は？', '「AのB％」を選び、Aに元の数、Bにパーセントを入れます。A × B ÷ 100 で、200の15％は30です。'], ['増減率の公式は？', '増減率 = (変化後 − 元の値) ÷ 元の値 × 100 です。プラスなら増加、マイナスなら減少です。「増減率」を選び、Aに元の値を入れてください。'], ['小数点の扱いは？', '結果は小数第4位まで表示し、それ以下は四捨五入します。桁数を減らしたいときは、ご自身で丸めてください。']],
     h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '参考用の計算です。',
-    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/percent/', '한국어 (ko)'], ['/en/calc/percent/', 'English (en)'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
+    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/percent/', '한국어 (ko)'], ['/en/calc/percent/', 'English (en)'], ['/ja/calc/discount/', '割引計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: 'パーセント計算機',
   },
@@ -494,6 +494,65 @@ function percentLocPage(lang) {
     FAQ_LD(t.faq)] };
   const nav = `<nav class="more" aria-label="${esc(t.navLabel)}">${t.nav.map(([h, x]) => `<a href="${h}">${esc(x)}</a>`).join('')}</nav>`;
   return doc({ title: t.title, desc: t.desc, canon, ld, body, page: 'percent', lang, og: t.og, alts: PERCENT_ALTS, brand: t.brand, top: `<a href="${t.topHome}" class="muted">${esc(t.topText)}</a>`, nav, foot: t.foot, siteImg: lang, script: '<script type="module" src="/js/calc-ui.js"></script>' });
+}
+
+// ---------- 1206-21: 할인 계산기 en·ja (discount 1종, 계산은 ko 와 같은 calc-core discount()·calc-ui) ----------
+const DISCOUNT_URL = { ko: url('discount'), en: `${SITE}/en/calc/discount/`, ja: `${SITE}/ja/calc/discount/` };
+var DISCOUNT_ALTS = `\n<link rel="alternate" hreflang="ko" href="${DISCOUNT_URL.ko}"><link rel="alternate" hreflang="en" href="${DISCOUNT_URL.en}"><link rel="alternate" hreflang="ja" href="${DISCOUNT_URL.ja}"><link rel="alternate" hreflang="x-default" href="${DISCOUNT_URL.ko}">`;
+export const DISCOUNT_LOC = {
+  en: {
+    og: 'en_US', brand: 'Daily Calculators', name: 'Discount calculator',
+    title: 'Discount Calculator – Sale Price & Savings | Daily Web Game',
+    desc: 'Enter the original price and discount to see the sale price and how much you save. Free, no sign-up.',
+    lead: 'Enter the original price and discount to see the sale price and how much you save. Free, no sign-up.',
+    leadNote: 'Add a second discount to see the real combined rate.',
+    modes: [['rate', 'Find sale price'], ['sale', 'Find discount %']], modeLabel: 'Calculation mode',
+    labels: { p: 'Original price', r: 'Discount (%)', r2: 'Extra discount (%, optional)', s: 'Sale price' },
+    result: 'Result', copy: 'Copy result', share: 'Share result', shareNote: 'Sharing is optional. The link only contains the numbers you entered.',
+    how: ['Sale price = original price × (1 − discount), rounded to a whole number.', 'Stacked discounts multiply: (1 − 20%) × (1 − 10%) = 0.72, so 28% off in total.', 'Discount % = (original − sale price) ÷ original × 100.'],
+    ex: ['A price of 100 with 20% off then 10% off is 72 (28% off in total).', '39.90 with 30% off is 27.93, shown as 28 when rounded to a whole number.', 'Buying something listed at 100 for 75 is 25% off.'],
+    faq: [['How do I work out the sale price after a discount?', 'Multiply the original price by (1 − discount ÷ 100). For example, 20% off 100 is 100 × 0.8 = 80, so you save 20.'], ['How do I calculate two discounts in a row?', 'Enter the first discount and the optional extra discount. The second one applies to the already reduced price, so 20% then 10% is 28% off, not 30%.'], ['How is the result rounded?', 'The sale price is rounded to a whole number. Stores may round down instead, so check the price at checkout.']],
+    h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'For reference only. Check important figures yourself.',
+    topHome: '/en/', topText: 'Daily Web Game →', nav: [['/calc/discount/', '한국어 (ko)'], ['/ja/calc/discount/', '日本語 (ja)'], ['/en/calc/percent/', 'Percentage calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator'], ['/en/', 'Daily Web Game home']], navLabel: 'Languages and home',
+    foot: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.',
+    app: 'Discount calculator',
+  },
+  ja: {
+    og: 'ja_JP', brand: '今日の計算機', name: '割引計算機',
+    title: '割引計算機 – セール価格と割引額をすぐ計算 | 毎日ウェブゲーム',
+    desc: '元の価格と割引率から、セール価格と割引額をすぐ計算できます。登録不要で無料です。',
+    lead: '元の価格と割引率から、セール価格と割引額をすぐ計算できます。登録不要で無料です。',
+    leadNote: '割引を重ねるときは、2つ目の割引率も入れてください。',
+    modes: [['rate', 'セール価格を求める'], ['sale', '割引率を求める']], modeLabel: '計算方法',
+    labels: { p: '元の価格', r: '割引率', r2: '追加の割引率（任意）', s: 'セール価格' },
+    result: '結果', copy: '結果をコピー', share: '結果を共有', shareNote: '共有は任意です。リンクには入力した数字だけが入ります。',
+    how: ['セール価格 = 元の価格 × (1 − 割引率)、小数点以下は四捨五入します。', '割引を重ねると掛け算になります：(1 − 20％) × (1 − 10％) = 0.72 で、合計28％引きです。', '割引率 = (元の価格 − セール価格) ÷ 元の価格 × 100 です。'],
+    ex: ['10,000円を20％引きにさらに10％引きすると7,200円（合計28％引き）です。', '39,900円の30％引きは27,930円です。', '10,000円の品を7,500円で買うと25％引きです。'],
+    faq: [['割引後の価格の求め方は？', '元の価格に (1 − 割引率 ÷ 100) を掛けます。10,000円の20％引きは 10,000 × 0.8 = 8,000円で、2,000円お得です。'], ['割引を2回重ねたときの計算は？', '1つ目の割引率と、任意の追加割引率を入力してください。2つ目は割引後の金額にかかるので、20％と10％は合計30％ではなく28％引きです。'], ['端数はどう処理しますか？', 'セール価格は円単位で四捨五入します。お店によっては切り捨てのこともあるので、会計時の金額を確認してください。']],
+    h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '参考用の計算です。',
+    topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/discount/', '한국어 (ko)'], ['/en/calc/discount/', 'English (en)'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
+    foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
+    app: '割引計算機',
+  },
+};
+function discountLocPage(lang) {
+  const t = DISCOUNT_LOC[lang], canon = DISCOUNT_URL[lang], D = DISC_TX[lang];
+  const r = compute('discount', {}, asOf, lang);
+  const res = `<section class="card" id="calc-result" aria-live="polite"><span class="muted" style="font-size:13px">${esc(t.result)}</span><div id="calc-main">${esc(r?.main ?? '')}</div><p id="calc-formula">${esc(r?.formula ?? '')}</p><dl id="calc-lines">${(r?.lines ?? []).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
+<div class="acts"><button type="button" class="btn" id="calc-copy">${esc(t.copy)}</button><button type="button" class="btn pri" id="calc-share">${esc(t.share)}</button></div><p class="note" style="margin:8px 0 0">${esc(t.shareNote)}</p></section>`;
+  const L = t.labels, form = seg('rate', t.modes).replace('aria-label="계산 방식"', `aria-label="${esc(t.modeLabel)}"`) + numF('p', L.p, D.defP, '') + numF('r', L.r, '20', 'rate', '%') + numF('r2', L.r2, '10', 'rate', '%') + numF('s', L.s, D.defS, 'sale');
+  const body = `<h1>${esc(t.name)}</h1><p class="muted">${esc(t.lead)} ${esc(t.leadNote)}</p>
+<div class="calc"><form class="card" id="calc-form" autocomplete="off" novalidate>${form}</form>${res}</div>
+<h2>${esc(t.h2.how)}</h2><ul class="how">${t.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<h2>${esc(t.h2.ex)}</h2><ul class="how">${t.ex.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<section class="faq"><h2>${esc(t.h2.faq)}</h2>${t.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>
+<p class="note">${esc(t.note)}</p>`;
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebApplication', name: t.app, url: canon, description: t.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: lang, browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: canon }, { '@type': 'ListItem', position: 2, name: t.name, item: canon }] },
+    FAQ_LD(t.faq)] };
+  const nav = `<nav class="more" aria-label="${esc(t.navLabel)}">${t.nav.map(([h, x]) => `<a href="${h}">${esc(x)}</a>`).join('')}</nav>`;
+  return doc({ title: t.title, desc: t.desc, canon, ld, body, page: 'discount', lang, og: t.og, alts: DISCOUNT_ALTS, brand: t.brand, top: `<a href="${t.topHome}" class="muted">${esc(t.topText)}</a>`, nav, foot: t.foot, siteImg: lang, script: '<script type="module" src="/js/calc-ui.js"></script>' });
 }
 
 const HUB = {
@@ -519,7 +578,7 @@ export function buildCalc() {
   writeFileSync(`${ROOT}public/calc/index.html`, hubPage()); out.push(url(''));
   for (const s of SLUGS) { mkdirSync(`${ROOT}public/calc/${s}`, { recursive: true }); writeFileSync(`${ROOT}public/calc/${s}/index.html`, calcPage(s)); out.push(url(s)); }
   writeFileSync(`${ROOT}public/calc/rates.json`, JSON.stringify(RATES, null, 2) + '\n');
-  for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/age`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/age/index.html`, ageLocPage(l)); out.push(AGE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/date`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/date/index.html`, dateLocPage(l)); out.push(DATE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/vat`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/vat/index.html`, vatLocPage(l)); out.push(VAT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/percent`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/percent/index.html`, percentLocPage(l)); out.push(PERCENT_URL[l]); }
+  for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/age`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/age/index.html`, ageLocPage(l)); out.push(AGE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/date`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/date/index.html`, dateLocPage(l)); out.push(DATE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/vat`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/vat/index.html`, vatLocPage(l)); out.push(VAT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/percent`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/percent/index.html`, percentLocPage(l)); out.push(PERCENT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/discount`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/discount/index.html`, discountLocPage(l)); out.push(DISCOUNT_URL[l]); }
   return out;
 }
 
