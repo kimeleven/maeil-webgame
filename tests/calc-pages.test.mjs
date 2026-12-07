@@ -228,10 +228,10 @@ test('1205-21 vat hreflang 3방향 + x-default=ko, ko vat title·desc 불변, �
   assert.ok(ko.includes('<title>부가세 계산기 - 공급가액·부가세 10% 역산 | 오늘 계산기</title>'));
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/vat/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/vat/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
 });
-test('1205-21 sitemap 172(1206-21 +2), en·ja vat 포함', () => {
+test('1205-21 sitemap 176(1207-09 +4), en·ja vat 포함', () => {
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/vat/', 'ja/calc/vat/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 172);
+  assert.equal((sm.match(/<url>/g) || []).length, 176);
 });
 test('1205-21 vat en·ja 숫자가 ko 와 같음, 세율 8%·소수, 한글 없음', () => {
   for (const [m, x] of [['total', '11000'], ['total', '10000'], ['supply', '12345'], ['supply', '10000']]) {
@@ -277,7 +277,7 @@ test('1206-09 percent hreflang 3방향 + x-default=ko, ko title 불변, 교차 �
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/percent/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/percent/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/percent/', 'ja/calc/percent/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 172);
+  assert.equal((sm.match(/<url>/g) || []).length, 176);
 });
 test('1206-09 percent en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   const nn = (s) => s.replace(/[^\d-]/g, '');
@@ -321,7 +321,7 @@ test('1206-21 discount hreflang 3방향 + x-default=ko, ko title·desc 불변, �
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat', 'percent']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/discount/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/discount/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/discount/', 'ja/calc/discount/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 172);
+  assert.equal((sm.match(/<url>/g) || []).length, 176);
 });
 test('1206-21 discount en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   const nn = (s) => s.replace(/[^\d-]/g, '');
@@ -335,4 +335,53 @@ test('1206-21 discount en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   assert.equal(cmp('discount', { m: 'sale', p: '10000', s: '7500' }, '2026-12-06', 'en').main, '25% off');
   assert.equal(cmp('discount', { m: 'sale', p: '10000', s: '7500' }, '2026-12-06', 'ja').main, '25％引き');
   assert.equal(cmp('discount', { m: 'rate', p: '0', r: '20' }, '2026-12-06', 'en').main, '0');
+});
+
+// 1207-09: 단위 변환기·이자 계산기 en·ja 4페이지
+import { UNIT_LOC, INTEREST_LOC } from '../scripts/build-calc.mjs';
+for (const [slug, LOC, kot] of [['unit', UNIT_LOC, '단위 변환기 - 인치·파운드·화씨·평 바로 변환 | 오늘 계산기'], ['interest', INTEREST_LOC, '이자 계산기 - 적금·예금 이자, 세후 수령액 | 오늘 계산기']]) {
+  test(`1207-09 en·ja ${slug}: title·H1·FAQ 일치, lang·canonical, 한글 없음, 연락처 칸 없음`, () => {
+    for (const [l, og] of [['en', 'en_US'], ['ja', 'ja_JP']]) {
+      const h = rd(`${l}/calc/${slug}/index.html`), t = LOC[l];
+      assert.match(h, new RegExp(`<html lang="${l}">`));
+      assert.equal(/<title>([^<]+)<\/title>/.exec(h)[1].replace(/&amp;/g, '&'), t.title);
+      assert.equal(/<h1>([^<]+)<\/h1>/.exec(h)[1], t.name);
+      assert.ok(h.includes(`<link rel="canonical" href="https://www.playtoday.cloud/${l}/calc/${slug}/">`));
+      assert.ok(h.includes(`<meta property="og:locale" content="${og}">`));
+      const faq = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(h)[1])['@graph'].find((x) => x['@type'] === 'FAQPage');
+      assert.equal(faq.mainEntity.length, 3);
+      for (const q of faq.mainEntity) { assert.ok(h.includes(`<h3>${q.name}</h3>`)); assert.ok(h.includes(`<p>${q.acceptedAnswer.text}</p>`)); }
+      assert.doesNotMatch(h, /type="email"|type="tel"/);
+      assert.doesNotMatch(h.replace(/한국어 \(ko\)/g, ''), /[가-힣]/);
+    }
+  });
+  test(`1207-09 ${slug} hreflang 3방향 + x-default=ko, ko title 불변, 교차 링크`, () => {
+    for (const p of [`calc/${slug}`, `en/calc/${slug}`, `ja/calc/${slug}`]) {
+      const h = rd(`${p}/index.html`);
+      for (const [hl, href] of [['ko', `/calc/${slug}/`], ['en', `/en/calc/${slug}/`], ['ja', `/ja/calc/${slug}/`], ['x-default', `/calc/${slug}/`]]) assert.ok(h.includes(`<link rel="alternate" hreflang="${hl}" href="https://www.playtoday.cloud${href}">`), `${p} ${hl}`);
+    }
+    assert.ok(rd(`calc/${slug}/index.html`).includes(`<title>${kot}</title>`));
+    for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat', 'percent', 'discount']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/${slug}/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/${slug}/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
+    const sm = rd('sitemap.xml');
+    for (const u of [`en/calc/${slug}/`, `ja/calc/${slug}/`]) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
+  });
+}
+test('1207-09 unit en·ja 숫자가 ko 와 같음, 한글 없음', () => {
+  const nn = (s) => s.replace(/[^\d.-]/g, '');
+  for (const v of [{ c: 'length', f: 'm', t: 'in', x: '1' }, { c: 'weight', f: 'kg', t: 'lb', x: '70' }, { c: 'temp', f: 'C', t: 'F', x: '100' }, { c: 'area', f: 'py', t: 'm2', x: '30' }, { c: 'volume', f: 'L', t: 'gal', x: '10' }]) {
+    const k = cmp('unit', v, '2026-12-07', 'ko');
+    for (const l of ['en', 'ja']) { const r = cmp('unit', v, '2026-12-07', l); assert.equal(r.main.split(' ')[0], k.main.split(' ')[0], `${l} ${JSON.stringify(v)}`); assert.deepEqual(r.lines.map((q) => q[1]), k.lines.map((q) => q[1])); assert.doesNotMatch(JSON.stringify(r), /[가-힣]/); }
+  }
+  assert.equal(cmp('unit', { c: 'length', f: 'm', t: 'in', x: '1' }, '2026-12-07', 'en').main, '39.3701 Inch');
+  assert.equal(cmp('unit', { c: 'temp', f: 'F', t: 'C', x: '212' }, '2026-12-07', 'ja').main, '100 摂氏（℃）');
+});
+test('1207-09 interest en·ja 세전 숫자가 ko 세전 이자와 같음, 세금 문구 없음', () => {
+  const nn = (s) => s.replace(/[^\d-]/g, '');
+  for (const v of [{ k: 'savings', p: '100000', n: '12', r: '3', q: 'simple' }, { k: 'deposit', p: '10000000', n: '12', r: '3.5', q: 'simple' }, { k: 'deposit', p: '10000000', n: '12', r: '3', q: 'monthly' }, { k: 'savings', p: '300000', n: '24', r: '4', q: 'monthly' }]) {
+    const k = cmp('interest', { ...v, t: 'none' }, '2026-12-07', 'ko');
+    for (const l of ['en', 'ja']) { const r = cmp('interest', v, '2026-12-07', l); assert.equal(nn(r.lines[0][1]), nn(k.lines[0][1])); assert.equal(nn(r.lines[1][1]), nn(k.lines[1][1]), `${l} ${JSON.stringify(v)}`); assert.equal(nn(r.main), nn(k.main)); assert.doesNotMatch(JSON.stringify(r), /[가-힣]|15\.4/); }
+  }
+  assert.equal(cmp('interest', { k: 'savings', p: '100000', n: '12', r: '3', q: 'simple' }, '2026-12-07', 'en').lines[1][1], '19,500');
+  assert.equal(cmp('interest', { k: 'deposit', p: '10000000', n: '12', r: '3', q: 'monthly' }, '2026-12-07', 'ja').lines[1][1], '304,159');
+  for (const l of ['en', 'ja']) assert.doesNotMatch(rd(`${l}/calc/interest/index.html`), /15\.4/);
 });

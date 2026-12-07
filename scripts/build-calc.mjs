@@ -2,7 +2,7 @@
 // 서버 렌더 HTML 에 title·description·H1·설명·FAQ·JSON-LD(WebApplication+FAQPage+BreadcrumbList)가 다 들어 있어 JS 없이도 읽힌다.
 // 계산은 public/js/calc-core.js 하나(브라우저·빌드·시험 공용). 해마다 바뀌는 값(RATES)은 /calc/rates.json 으로도 내보낸다.
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { compute, VAT_TX, DISC_TX, RATES, SLUGS, UNITS, kstToday, dateAdd, age as calcAge, xmasCountdown, dday as calcDday, zodiac } from '../public/js/calc-core.js';
+import { compute, VAT_TX, DISC_TX, UNIT_TX, INT_TX, unitName, unitCat, RATES, SLUGS, UNITS, kstToday, dateAdd, age as calcAge, xmasCountdown, dday as calcDday, zodiac } from '../public/js/calc-core.js';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const SITE = 'https://www.playtoday.cloud';
@@ -175,13 +175,14 @@ const url = (slug) => `${SITE}/calc/${slug ? `${slug}/` : ''}`;
 const FAQ_LD = (faq) => ({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const NAV = `<nav class="more" aria-label="오늘 계산기">${SLUGS.map((s) => `<a href="/calc/${s}/">${C[s].name}</a>`).join('')}<a href="/calc/">전체 계산기</a><a href="/ko/">매일웹겜 홈</a></nav>`;
 
+function injectNav(nav, lang) { if (!EXTRA_NAV[lang]) return nav; const add = EXTRA_NAV[lang].filter(([h]) => !nav.includes(`href="${h}"`)).map(([h, x]) => `<a href="${h}">${esc(x)}</a>`).join(''); const home = `<a href="/${lang}/">`, i = nav.lastIndexOf(home); return add && i >= 0 ? nav.slice(0, i) + add + nav.slice(i) : nav; }
 function doc({ title, desc, canon, ld, body, page, script = '', lang = 'ko', og = 'ko_KR', alts = '', brand = BRAND, top = '<a href="/ko/" class="muted">매일웹겜 →</a>', nav = NAV, foot = '© 매일웹겜 · playtoday.cloud · <a href="/ko/about/">소개</a> · <a href="/ko/privacy/">개인정보</a> · 참고용 계산이에요. 실제 금액은 기관·회사 기준을 따르세요.', siteImg = 'ko' }) {
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07080c">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">${alts}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}/og/site-${siteImg}.png"><meta property="og:url" content="${canon}"><meta property="og:locale" content="${og}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><link rel="modulepreload" href="/js/calc-core.js"><style>${CSS}</style><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>
 <body data-page="calc" data-calc="${page}" data-lang="${lang}"><header class="top"><a class="logo" href="/calc/"><i></i>${brand}</a>${top}</header>
-<main class="wrap">${body}${nav}</main><footer>${foot}</footer>
+<main class="wrap">${body}${injectNav(nav, lang)}</main><footer>${foot}</footer>
 <script src="/js/gev.js" defer></script>${script}</body></html>`;
 }
 
@@ -201,7 +202,7 @@ ${t.extra ? t.extra() : ''}<h2>계산 방법</h2><ul class="how">${t.how.map((x)
     { '@type': 'WebApplication', name: t.name, url: url(slug), description: t.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: 'ko', browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: url('') }, { '@type': 'ListItem', position: 2, name: t.name, item: url(slug) }] },
     FAQ_LD(t.faq)] };
-  return doc({ title: t.title, desc: t.desc, canon: url(slug), ld, body, page: slug, alts: slug === 'discount' ? DISCOUNT_ALTS : slug === 'percent' ? PERCENT_ALTS : slug === 'vat' ? VAT_ALTS : slug === 'dday' ? DDAY_ALTS : slug === 'age' ? AGE_ALTS : slug === 'date' ? DATE_ALTS : '', script: '<script type="module" src="/js/calc-ui.js"></script>' });
+  return doc({ title: t.title, desc: t.desc, canon: url(slug), ld, body, page: slug, alts: slug === 'unit' ? UNIT_ALTS : slug === 'interest' ? INTEREST_ALTS : slug === 'discount' ? DISCOUNT_ALTS : slug === 'percent' ? PERCENT_ALTS : slug === 'vat' ? VAT_ALTS : slug === 'dday' ? DDAY_ALTS : slug === 'age' ? AGE_ALTS : slug === 'date' ? DATE_ALTS : '', script: '<script type="module" src="/js/calc-ui.js"></script>' });
 }
 
 // ---------- 1204-09: D-day 계산기 en·ja (dday 1종만, 계산은 ko 와 같은 calc-core·calc-ui) ----------
@@ -555,6 +556,79 @@ function discountLocPage(lang) {
   return doc({ title: t.title, desc: t.desc, canon, ld, body, page: 'discount', lang, og: t.og, alts: DISCOUNT_ALTS, brand: t.brand, top: `<a href="${t.topHome}" class="muted">${esc(t.topText)}</a>`, nav, foot: t.foot, siteImg: lang, script: '<script type="module" src="/js/calc-ui.js"></script>' });
 }
 
+// ---------- 1207-09: 단위 변환기·이자 계산기 en·ja (unit·interest 2종, 계산은 ko 와 같은 convert()·interest()·calc-ui) ----------
+const U2 = (slug) => ({ ko: url(slug), en: `${SITE}/en/calc/${slug}/`, ja: `${SITE}/ja/calc/${slug}/` });
+const UNIT_URL = U2('unit'), INTEREST_URL = U2('interest');
+const ALTS_OF = (u) => `\n<link rel="alternate" hreflang="ko" href="${u.ko}"><link rel="alternate" hreflang="en" href="${u.en}"><link rel="alternate" hreflang="ja" href="${u.ja}"><link rel="alternate" hreflang="x-default" href="${u.ko}">`;
+const UNIT_ALTS = ALTS_OF(UNIT_URL), INTEREST_ALTS = ALTS_OF(INTEREST_URL);
+const NAV_EN = [['/en/calc/percent/', 'Percentage calculator'], ['/en/calc/discount/', 'Discount calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator']];
+const NAV_JA = [['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/discount/', '割引計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機']];
+const EXTRA_NAV = { en: [['/en/calc/unit/', 'Unit converter'], ['/en/calc/interest/', 'Compound interest calculator']], ja: [['/ja/calc/unit/', '単位変換'], ['/ja/calc/interest/', '複利計算機']] };
+const LOCFOOT = { en: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.', ja: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。' };
+const COMMON_EN = { og: 'en_US', brand: 'Daily Calculators', result: 'Result', copy: 'Copy result', share: 'Share result', shareNote: 'Sharing is optional. The link only contains the numbers you entered.', h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'For reference only. Check important figures yourself.', topHome: '/en/', topText: 'Daily Web Game →', navLabel: 'Languages and home', foot: LOCFOOT.en };
+const COMMON_JA = { og: 'ja_JP', brand: '今日の計算機', result: '結果', copy: '結果をコピー', share: '結果を共有', shareNote: '共有は任意です。リンクには入力した数字だけが入ります。', h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '参考用の計算です。', topHome: '/ja/', topText: '毎日ウェブゲーム →', navLabel: '言語とホーム', foot: LOCFOOT.ja };
+const navFor = (slug, lang) => [[`/calc/${slug}/`, '한국어 (ko)'], [`/${lang === 'en' ? 'ja' : 'en'}/calc/${slug}/`, lang === 'en' ? '日本語 (ja)' : 'English (en)'], ...(lang === 'en' ? NAV_EN : NAV_JA), ...EXTRA_NAV[lang].filter(([h]) => !h.endsWith(`/${slug}/`)), [`/${lang}/`, lang === 'en' ? 'Daily Web Game home' : '毎日ウェブゲーム ホーム']];
+export const UNIT_LOC = {
+  en: { ...COMMON_EN, name: 'Unit converter',
+    title: 'Unit Converter – Length, Weight, Area & More | Daily Web Game',
+    desc: 'Pick a category, enter a value and convert between units instantly. Free, no sign-up.',
+    lead: 'Pick a category, enter a value and convert between units instantly. Free, no sign-up.', leadNote: 'Length, weight, area, temperature and volume, with the other units shown below.',
+    labels: { c: 'Category', x: 'Value', f: 'From unit', t: 'To unit' },
+    how: ['Every unit is converted to a base unit (meter, kilogram, square meter, liter) and then to the unit you chose.', 'Temperature uses formulas, not ratios: °F = °C × 9/5 + 32, K = °C + 273.15.', '1 inch = 2.54 cm, 1 pound = 0.45359237 kg, 1 US gallon = 3.785411784 L.'],
+    ex: ['1 inch is 2.54 cm.', '212 °F is 100 °C.', '1 pound is about 0.4536 kg.'],
+    faq: [['How many centimeters are in an inch?', 'One inch is exactly 2.54 centimeters. Choose Length, enter 1 with From unit set to Inch and To unit set to Centimeter.'], ['How many decimal places are shown?', 'Results are shown to four decimal places and rounded after that. Round again yourself if you need fewer digits.'], ['What are Pyeong, Geun, Don and Doe?', 'They are traditional Korean units: 1 pyeong is about 3.31 m², 1 geun is 600 g of meat, 1 don is 3.75 g and 1 doe is 1.8 L. They are included because Korean sources still use them.']],
+    app: 'Unit converter' },
+  ja: { ...COMMON_JA, name: '単位変換',
+    title: '単位変換 – 長さ・重さ・面積をすぐ換算 | 毎日ウェブゲーム',
+    desc: '分類を選んで数値を入力すると、単位をすぐ換算できます。登録不要で無料です。',
+    lead: '分類を選んで数値を入力すると、単位をすぐ換算できます。登録不要で無料です。', leadNote: '長さ・重さ・面積・温度・体積に対応し、他の単位の値も下に表示します。',
+    labels: { c: '分類', x: '値', f: '換算前の単位', t: '換算後の単位' },
+    how: ['すべての単位をいったん基準単位（メートル・キログラム・平方メートル・リットル）に直してから、選んだ単位に換算します。', '温度は比率ではなく式で換算します：℉ = ℃ × 9/5 + 32、K = ℃ + 273.15。', '1インチ = 2.54cm、1ポンド = 0.45359237kg、1米ガロン = 3.785411784L です。'],
+    ex: ['1インチは2.54cmです。', '華氏212度は摂氏100度です。', '1ポンドは約0.4536kgです。'],
+    faq: [['1インチは何cmですか？', '1インチはちょうど2.54cmです。「長さ」を選び、値に1、換算前をインチ、換算後をセンチメートルにしてください。'], ['小数点は何桁まで表示しますか？', '結果は小数第4位まで表示し、それ以下は四捨五入します。桁数を減らしたいときは、ご自身で丸めてください。'], ['坪・斤・ドン・ドエとは何ですか？', '韓国で使われる伝統的な単位です。1坪は約3.31㎡、1斤は肉の場合600g、1ドンは3.75g、1ドエは1.8Lです。韓国の資料でいまも使われるため含めています。']],
+    app: '単位変換' },
+};
+export const INTEREST_LOC = {
+  en: { ...COMMON_EN, name: 'Compound interest calculator',
+    title: 'Compound Interest Calculator – Savings Growth | Daily Web Game',
+    desc: 'Enter principal, rate and years to see your balance and total interest. Free, no sign-up.',
+    lead: 'Enter principal, rate and years to see your balance and total interest. Free, no sign-up.', leadNote: 'Choose simple interest or monthly compounding. Results are before tax.',
+    how: ['Savings, simple interest = monthly deposit × n(n+1)/2 × annual rate ÷ 12 (n = number of months).', 'Deposit, simple interest = principal × annual rate × months ÷ 12.', 'Monthly compounding grows each month by annual rate ÷ 12: principal × ((1 + rate ÷ 12)^months − 1). Interest is rounded down to a whole unit.'],
+    ex: ['Depositing 100,000 a month for 12 months at 3% simple interest earns 19,500 in interest.', 'A lump-sum deposit of 10,000,000 for 1 year at 3.5% simple interest earns 350,000.', 'The same 10,000,000 at 3% with monthly compounding for 1 year earns 304,159.'],
+    faq: [['What is the difference between simple and compound interest?', 'Simple interest is paid only on the original principal. Compound interest is paid on the principal plus the interest already earned, so the balance grows faster the longer you keep it.'], ['Should I pick annual or monthly compounding?', 'This calculator offers simple interest and monthly compounding. Monthly compounding adds interest every month, so it ends slightly higher than the same annual rate with simple interest.'], ['Are taxes included?', 'No. All results are before tax. Tax rules differ by country and account type, so check the rules that apply to you.']],
+    app: 'Compound interest calculator' },
+  ja: { ...COMMON_JA, name: '複利計算機',
+    title: '複利計算機 – 預金の増え方をすぐ計算 | 毎日ウェブゲーム',
+    desc: '元本・利率・期間から、満期の金額と利息の合計を計算できます。登録不要で無料です。',
+    lead: '元本・利率・期間から、満期の金額と利息の合計を計算できます。登録不要で無料です。', leadNote: '単利と月複利を選べます。結果は税引前です。',
+    how: ['積立の単利 = 毎月の入金額 × n(n+1)/2 × 年利 ÷ 12（nは月数）。', '預金の単利 = 元本 × 年利 × 月数 ÷ 12。', '月複利は毎月、年利 ÷ 12 ずつ増えます：元本 × ((1 + 年利 ÷ 12)^月数 − 1)。利息は1円未満を切り捨てます。'],
+    ex: ['毎月10万円を12か月、年利3％の単利で積み立てると、利息は19,500円です。', '1,000万円を年利3.5％の単利で1年間預けると、利息は35万円です。', '同じ1,000万円を年利3％の月複利で1年間預けると、利息は304,159円です。'],
+    faq: [['単利と複利の違いは？', '単利は元本にだけ利息がつきます。複利は元本に、すでについた利息を足した金額に利息がつくので、預ける期間が長いほど増え方が大きくなります。'], ['年複利と月複利はどちらを選べばよいですか？', 'この計算機では単利と月複利を選べます。月複利は毎月利息が元本に加わるため、同じ年利の単利より満期の金額がわずかに大きくなります。'], ['税金は含まれますか？', 'いいえ。結果はすべて税引前です。税制は国や口座の種類によって異なるので、ご自身の条件を確認してください。']],
+    app: '複利計算機' },
+};
+function locCalc(slug, lang, T, URLS, ALTS, formFn) {
+  const t = T[lang], canon = URLS[lang];
+  const r = compute(slug, {}, asOf, lang);
+  const res = `<section class="card" id="calc-result" aria-live="polite"><span class="muted" style="font-size:13px">${esc(t.result)}</span><div id="calc-main">${esc(r?.main ?? '')}</div><p id="calc-formula">${esc(r?.formula ?? '')}</p><dl id="calc-lines">${(r?.lines ?? []).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
+<div class="acts"><button type="button" class="btn" id="calc-copy">${esc(t.copy)}</button><button type="button" class="btn pri" id="calc-share">${esc(t.share)}</button></div><p class="note" style="margin:8px 0 0">${esc(t.shareNote)}</p></section>`;
+  const body = `<h1>${esc(t.name)}</h1><p class="muted">${esc(t.lead)} ${esc(t.leadNote)}</p>
+<div class="calc"><form class="card" id="calc-form" autocomplete="off" novalidate>${formFn(lang, t)}</form>${res}</div>
+<h2>${esc(t.h2.how)}</h2><ul class="how">${t.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<h2>${esc(t.h2.ex)}</h2><ul class="how">${t.ex.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+<section class="faq"><h2>${esc(t.h2.faq)}</h2>${t.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>
+<p class="note">${esc(t.note)}</p>`;
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebApplication', name: t.app, url: canon, description: t.desc, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', inLanguage: lang, browserRequirements: 'JavaScript', offers: { '@type': 'Offer', price: 0, priceCurrency: 'KRW' } },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: t.brand, item: canon }, { '@type': 'ListItem', position: 2, name: t.name, item: canon }] },
+    FAQ_LD(t.faq)] };
+  const nav = `<nav class="more" aria-label="${esc(t.navLabel)}">${navFor(slug, lang).map(([h, x]) => `<a href="${h}">${esc(x)}</a>`).join('')}</nav>`;
+  return doc({ title: t.title, desc: t.desc, canon, ld, body, page: slug, lang, og: t.og, alts: ALTS, brand: t.brand, top: `<a href="${t.topHome}" class="muted">${esc(t.topText)}</a>`, nav, foot: t.foot, siteImg: lang, script: '<script type="module" src="/js/calc-ui.js"></script>' });
+}
+const unitForm = (lang, t) => { const X = UNIT_TX[lang], L = t.labels, opts = Object.keys(UNITS.length.u).map((k) => [k, unitName('length', k, lang)]); return sel('c', L.c, Object.keys(UNITS).map((k) => [k, unitCat(k, lang)]), 'length', '') + numF('x', L.x, X.defX, '') + sel('f', L.f, opts, 'm', '') + sel('t', L.t, opts, 'in', ''); };
+const interestForm = (lang) => { const X = INT_TX[lang], L = X.lab; return sel('k', L.k, X.kind, 'savings', '') + numF('p', L.p, '300000', '') + numF('n', L.n, '12', '', X.units.n) + numF('r', L.r, '3.5', '', X.units.r) + sel('q', L.q, X.meth, 'simple', ''); };
+const unitLocPage = (lang) => locCalc('unit', lang, UNIT_LOC, UNIT_URL, UNIT_ALTS, unitForm);
+const interestLocPage = (lang) => locCalc('interest', lang, INTEREST_LOC, INTEREST_URL, INTEREST_ALTS, interestForm);
+
 const HUB = {
   title: '오늘 계산기 - 퍼센트·날짜·D-day·만 나이 등 10종 | 오늘 계산기',
   desc: '퍼센트·날짜·D-day·평수·만 나이·시급·부가세·할인율·단위·이자까지 자주 쓰는 계산기 10종을 설치와 가입 없이 바로 써요. 오늘 날짜가 기본값이라 입력도 간단해요.',
@@ -578,7 +652,7 @@ export function buildCalc() {
   writeFileSync(`${ROOT}public/calc/index.html`, hubPage()); out.push(url(''));
   for (const s of SLUGS) { mkdirSync(`${ROOT}public/calc/${s}`, { recursive: true }); writeFileSync(`${ROOT}public/calc/${s}/index.html`, calcPage(s)); out.push(url(s)); }
   writeFileSync(`${ROOT}public/calc/rates.json`, JSON.stringify(RATES, null, 2) + '\n');
-  for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/age`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/age/index.html`, ageLocPage(l)); out.push(AGE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/date`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/date/index.html`, dateLocPage(l)); out.push(DATE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/vat`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/vat/index.html`, vatLocPage(l)); out.push(VAT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/percent`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/percent/index.html`, percentLocPage(l)); out.push(PERCENT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/discount`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/discount/index.html`, discountLocPage(l)); out.push(DISCOUNT_URL[l]); }
+  for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/age`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/age/index.html`, ageLocPage(l)); out.push(AGE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/date`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/date/index.html`, dateLocPage(l)); out.push(DATE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/vat`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/vat/index.html`, vatLocPage(l)); out.push(VAT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/percent`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/percent/index.html`, percentLocPage(l)); out.push(PERCENT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/discount`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/discount/index.html`, discountLocPage(l)); out.push(DISCOUNT_URL[l]); for (const [sl, fn, U] of [['unit', unitLocPage, UNIT_URL], ['interest', interestLocPage, INTEREST_URL]]) { mkdirSync(`${ROOT}public/${l}/calc/${sl}`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/${sl}/index.html`, fn(l)); out.push(U[l]); } }
   return out;
 }
 

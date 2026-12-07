@@ -1,5 +1,5 @@
 // 오늘 계산기 공통 화면 (t_61344aaa). 입력 즉시 계산(버튼 없음), 입력값 ↔ URL 쿼리, 복사·공유(선택), 익명 이벤트.
-import { compute, kstToday, UNITS } from '/js/calc-core.js';
+import { compute, kstToday, UNITS, unitName } from '/js/calc-core.js';
 const $ = (s, r = document) => r.querySelector(s);
 const slug = document.body.dataset.calc;
 const form = $('#calc-form');
@@ -11,7 +11,7 @@ if (form && slug) {
 
   const fillUnits = (keepF, keepT) => {
     const c = form.elements.c; if (!c) return;
-    const u = UNITS[c.value].u, keys = Object.keys(u), opts = keys.map((k) => `<option value="${k}">${u[k][0]}</option>`).join('');
+    const u = UNITS[c.value].u, keys = Object.keys(u), opts = keys.map((k) => `<option value="${k}">${unitName(c.value, k, document.documentElement.lang)}</option>`).join('');
     for (const [n, keep, def] of [['f', keepF, keys[c.value === 'temp' ? 0 : 2]], ['t', keepT, keys[c.value === 'temp' ? 1 : 4]]]) {
       const el = form.elements[n]; el.innerHTML = opts; el.value = keep && u[keep] ? keep : def;
     }

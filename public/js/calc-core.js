@@ -231,6 +231,27 @@ export const DISC_TX = {
   en: { defP: '100', defS: '75', fmt: df('en'), pct: dp('en'), off: 'You save', real: 'Effective discount', sale: (r) => `${r} off`, f1: (p, rs, s) => `${p} × ${rs.map((x) => `(1 − ${x}%)`).join(' × ')} = ${s}`, f2: (p, s) => `(${p} − ${s}) ÷ ${p}` },
   ja: { defP: '10000', defS: '7500', fmt: df('ja'), pct: dp('ja'), off: '割引額', real: '実質の割引率', sale: (r) => `${r}％引き`, f1: (p, rs, s) => `${p} × ${rs.map((x) => `(1 − ${x}％)`).join(' × ')} = ${s}`, f2: (p, s) => `(${p} − ${s}) ÷ ${p}` },
 };
+
+// 단위·이자 계산기 en·ja 문구 (1207-09). 계산은 ko 와 같은 convert()·interest(), 이름·문구만 다르다. 이자는 세전만(한국 이자 과세 15.4% 문구 제외).
+export const UNIT_TX = {
+  en: {
+    defX: '1', conv: 'Converted to other units',
+    cat: { length: 'Length', weight: 'Weight', area: 'Area', temp: 'Temperature', volume: 'Volume' },
+    u: { mm: 'Millimeter', cm: 'Centimeter', m: 'Meter', km: 'Kilometer', in: 'Inch', ft: 'Foot', yd: 'Yard', mi: 'Mile', ja: 'Shaku (Japanese, ≈30.3 cm)', g: 'Gram', kg: 'Kilogram', t: 'Metric ton', oz: 'Ounce', lb: 'Pound', geun: 'Geun (Korean, 600 g)', don: 'Don (Korean, 3.75 g)', m2: 'Square meter (m²)', py: 'Pyeong (Korean, ≈3.31 m²)', km2: 'Square kilometer', ha: 'Hectare', a: 'Are', ft2: 'Square foot', ac: 'Acre', C: 'Celsius (°C)', F: 'Fahrenheit (°F)', K: 'Kelvin (K)', ml: 'Milliliter', L: 'Liter', m3: 'Cubic meter', gal: 'US gallon', floz: 'US fluid ounce', cup: 'Cup (200 ml)', doe: 'Doe (Korean, 1.8 L)' },
+  },
+  ja: {
+    defX: '1', conv: '他の単位に換算',
+    cat: { length: '長さ', weight: '重さ', area: '面積', temp: '温度', volume: '体積' },
+    u: { mm: 'ミリメートル', cm: 'センチメートル', m: 'メートル', km: 'キロメートル', in: 'インチ', ft: 'フィート', yd: 'ヤード', mi: 'マイル', ja: '尺（約30.3cm）', g: 'グラム', kg: 'キログラム', t: 'トン', oz: 'オンス', lb: 'ポンド', geun: '斤（韓国, 600g）', don: 'ドン（韓国, 3.75g）', m2: '平方メートル（㎡）', py: '坪（約3.31㎡）', km2: '平方キロメートル', ha: 'ヘクタール', a: 'アール', ft2: '平方フィート', ac: 'エーカー', C: '摂氏（℃）', F: '華氏（℉）', K: 'ケルビン（K）', ml: 'ミリリットル', L: 'リットル', m3: '立方メートル', gal: '米ガロン', floz: '米液量オンス', cup: 'カップ（200ml）', doe: 'ドエ（韓国, 1.8L）' },
+  },
+};
+export const unitName = (cat, key, lang = 'ko') => (UNIT_TX[lang] ? UNIT_TX[lang].u[key] : UNITS[cat].u[key][0]);
+export const unitCat = (cat, lang = 'ko') => (UNIT_TX[lang] ? UNIT_TX[lang].cat[cat] : UNITS[cat].name);
+const wf = (lang) => (n) => Math.round(n).toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US');
+export const INT_TX = {
+  en: { fmt: wf('en'), kind: [['savings', 'Savings (monthly deposits)'], ['deposit', 'Deposit (lump sum)']], meth: [['simple', 'Simple interest'], ['monthly', 'Monthly compounding']], lab: { k: 'Type', p: 'Monthly deposit / principal', n: 'Term', r: 'Annual rate', q: 'Interest method' }, units: { n: 'months', r: '%' }, principal: 'Total principal', gross: 'Interest earned (before tax)', total: 'Balance at maturity (before tax)', f: (k, q, r, n) => `${k === 'deposit' ? 'Deposit' : 'Savings'}, ${q === 'monthly' ? 'monthly compounding' : 'simple interest'}, ${r}% a year, ${n} months, before tax` },
+  ja: { fmt: wf('ja'), kind: [['savings', '積立（毎月入金）'], ['deposit', '預金（一括）']], meth: [['simple', '単利'], ['monthly', '月複利']], lab: { k: '種類', p: '毎月の入金額・元本', n: '期間', r: '年利', q: '利息の計算方法' }, units: { n: 'か月', r: '％' }, principal: '元本の合計', gross: '利息（税引前）', total: '満期の金額（税引前）', f: (k, q, r, n) => `${k === 'deposit' ? '預金' : '積立'}、${q === 'monthly' ? '月複利' : '単利'}、年利${r}％、${n}か月、税引前` },
+};
 export function compute(slug, v, today = kstToday(), lang = 'ko') {
   const g = (k, d = '') => (v[k] == null || v[k] === '' ? d : String(v[k]));
   switch (slug) {
@@ -303,10 +324,12 @@ export function compute(slug, v, today = kstToday(), lang = 'ko') {
     case 'unit': {
       const c = g('c', 'length'), cat = UNITS[c]; if (!cat) return null; const keys = Object.keys(cat.u);
       const f = cat.u[g('f')] ? g('f') : keys[c === 'temp' ? 0 : 2], t = cat.u[g('t')] ? g('t') : keys[c === 'temp' ? 1 : 4], x = g('x', '1'), r = convert(c, f, t, x); if (r == null) return null;
+      if (UNIT_TX[lang]) { const N = (k) => unitName(c, k, lang); return { mode: c, main: `${fmt(r, 4)} ${N(t)}`, lines: keys.filter((k) => k !== f).map((k) => [N(k), fmt(convert(c, f, k, x), 4)]), formula: `${fmt(num(x), 4)} ${N(f)} = ${fmt(r, 4)} ${N(t)}` }; }
       return { mode: c, main: `${fmt(r, 4)} ${cat.u[t][0]}`, lines: keys.filter((k) => k !== f).map((k) => [cat.u[k][0], fmt(convert(c, f, k, x), 4)]), formula: `${fmt(num(x), 4)} ${cat.u[f][0]} = ${fmt(r, 4)} ${cat.u[t][0]}` };
     }
     case 'interest': {
-      const kind = g('k', 'savings'), meth = g('q', 'simple'), r = interest(kind, g('p', '300000'), g('n', '12'), g('r', '3.5'), meth, g('t', 'normal')); if (!r) return null;
+      const kind = g('k', 'savings'), meth = g('q', 'simple'), r = interest(kind, g('p', '300000'), g('n', '12'), g('r', '3.5'), meth, INT_TX[lang] ? 'none' : g('t', 'normal')); if (!r) return null;
+      if (INT_TX[lang]) { const X = INT_TX[lang], f = X.fmt; return { mode: kind, main: f(r.principal + r.gross), lines: [[X.principal, f(r.principal)], [X.gross, f(r.gross)], [X.total, f(r.principal + r.gross)]], formula: X.f(kind, meth, g('r', '3.5'), g('n', '12')) }; }
       return { mode: kind, main: won(r.total), lines: [['원금 합계', won(r.principal)], ['세전 이자', won(r.gross)], ['이자 과세', won(r.tax)], ['세후 이자', won(r.net)]], formula: `${kind === 'deposit' ? '예금' : '적금'} ${meth === 'monthly' ? '월복리' : '단리'} 연 ${g('r', '3.5')}%, ${g('n', '12')}개월, ${g('t', 'normal') === 'none' ? '비과세' : '일반과세 15.4%'}` };
     }
   }
