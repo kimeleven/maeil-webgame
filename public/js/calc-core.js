@@ -223,6 +223,8 @@ const pf = (lang) => (n) => (Number.isFinite(n) ? Math.round(n * 1e4) / 1e4 : Na
 export const PCT_TX = {
   en: { fmt: pf('en'), of: (a, b, v) => `${b}% of ${a} = ${v}`, ratio: (a, b, v) => `${a} is ${v}% of ${b}`, change: (a, b, v, up) => `${a} → ${b}: ${up ? '+' : ''}${v}% ${up ? 'increase' : 'decrease'}`, apply: (a, b, u, d) => `${a} +${b}% = ${u} / −${b}% = ${d}`, inc: 'Increase', dec: 'Decrease' },
   ja: { fmt: pf('ja'), of: (a, b, v) => `${a}の${b}％ = ${v}`, ratio: (a, b, v) => `${a}は${b}の${v}％`, change: (a, b, v, up) => `${a} → ${b}：${up ? '+' : ''}${v}％ ${up ? '増加' : '減少'}`, apply: (a, b, u, d) => `${a}を${b}％増やすと${u}、減らすと${d}`, inc: '増加', dec: '減少' },
+  es: { fmt: pf('es'), of: (a, b, v) => `${b}% de ${a} = ${v}`, ratio: (a, b, v) => `${a} es el ${v}% de ${b}`, change: (a, b, v, up) => `${a} → ${b}: ${up ? '+' : ''}${v}% ${up ? 'de aumento' : 'de reducción'}`, apply: (a, b, u, d) => `${a} +${b}% = ${u} / −${b}% = ${d}`, inc: 'Aumento', dec: 'Reducción' },
+  'pt-br': { fmt: pf('pt-br'), of: (a, b, v) => `${b}% de ${a} = ${v}`, ratio: (a, b, v) => `${a} é ${v}% de ${b}`, change: (a, b, v, up) => `${a} → ${b}: ${up ? '+' : ''}${v}% de ${up ? 'aumento' : 'redução'}`, apply: (a, b, u, d) => `${a} +${b}% = ${u} / −${b}% = ${d}`, inc: 'Aumento', dec: 'Redução' },
 };
 // 할인 계산기 en·ja 문구 (1206-21). 계산은 ko 와 같은 discount()·discountRate(), 글자만 다르다(원 단위 반올림 동일).
 const df = (lang) => (n) => Math.round(n).toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US');
@@ -243,6 +245,16 @@ export const UNIT_TX = {
     defX: '1', conv: '他の単位に換算',
     cat: { length: '長さ', weight: '重さ', area: '面積', temp: '温度', volume: '体積' },
     u: { mm: 'ミリメートル', cm: 'センチメートル', m: 'メートル', km: 'キロメートル', in: 'インチ', ft: 'フィート', yd: 'ヤード', mi: 'マイル', ja: '尺（約30.3cm）', g: 'グラム', kg: 'キログラム', t: 'トン', oz: 'オンス', lb: 'ポンド', geun: '斤（韓国, 600g）', don: 'ドン（韓国, 3.75g）', m2: '平方メートル（㎡）', py: '坪（約3.31㎡）', km2: '平方キロメートル', ha: 'ヘクタール', a: 'アール', ft2: '平方フィート', ac: 'エーカー', C: '摂氏（℃）', F: '華氏（℉）', K: 'ケルビン（K）', ml: 'ミリリットル', L: 'リットル', m3: '立方メートル', gal: '米ガロン', floz: '米液量オンス', cup: 'カップ（200ml）', doe: 'ドエ（韓国, 1.8L）' },
+  },
+  es: {
+    defX: '1', conv: 'Convertido a otras unidades',
+    cat: { length: 'Longitud', weight: 'Peso', area: 'Área', temp: 'Temperatura', volume: 'Volumen' },
+    u: { mm: 'Milímetro', cm: 'Centímetro', m: 'Metro', km: 'Kilómetro', in: 'Pulgada', ft: 'Pie', yd: 'Yarda', mi: 'Milla', ja: 'Shaku (japonés, ≈30,3 cm)', g: 'Gramo', kg: 'Kilogramo', t: 'Tonelada métrica', oz: 'Onza', lb: 'Libra', geun: 'Geun (coreano, 600 g)', don: 'Don (coreano, 3,75 g)', m2: 'Metro cuadrado (m²)', py: 'Pyeong (coreano, ≈3,31 m²)', km2: 'Kilómetro cuadrado', ha: 'Hectárea', a: 'Área (a)', ft2: 'Pie cuadrado', ac: 'Acre', C: 'Celsius (°C)', F: 'Fahrenheit (°F)', K: 'Kelvin (K)', ml: 'Mililitro', L: 'Litro', m3: 'Metro cúbico', gal: 'Galón estadounidense', floz: 'Onza líquida estadounidense', cup: 'Taza (200 ml)', doe: 'Doe (coreano, 1,8 L)' },
+  },
+  'pt-br': {
+    defX: '1', conv: 'Convertido para outras unidades',
+    cat: { length: 'Comprimento', weight: 'Peso', area: 'Área', temp: 'Temperatura', volume: 'Volume' },
+    u: { mm: 'Milímetro', cm: 'Centímetro', m: 'Metro', km: 'Quilômetro', in: 'Polegada', ft: 'Pé', yd: 'Jarda', mi: 'Milha', ja: 'Shaku (japonês, ≈30,3 cm)', g: 'Grama', kg: 'Quilograma', t: 'Tonelada métrica', oz: 'Onça', lb: 'Libra', geun: 'Geun (coreano, 600 g)', don: 'Don (coreano, 3,75 g)', m2: 'Metro quadrado (m²)', py: 'Pyeong (coreano, ≈3,31 m²)', km2: 'Quilômetro quadrado', ha: 'Hectare', a: 'Are (a)', ft2: 'Pé quadrado', ac: 'Acre', C: 'Celsius (°C)', F: 'Fahrenheit (°F)', K: 'Kelvin (K)', ml: 'Mililitro', L: 'Litro', m3: 'Metro cúbico', gal: 'Galão americano', floz: 'Onça líquida americana', cup: 'Xícara (200 ml)', doe: 'Doe (coreano, 1,8 L)' },
   },
 };
 export const unitName = (cat, key, lang = 'ko') => (UNIT_TX[lang] ? UNIT_TX[lang].u[key] : UNITS[cat].u[key][0]);
