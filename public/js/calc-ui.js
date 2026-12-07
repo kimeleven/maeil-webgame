@@ -37,7 +37,7 @@ if (form && slug) {
   const values = () => { const v = {}; for (const el of form.elements) if (el.name) v[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim(); return v; };
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   let last = null;
-  const PL = (document.documentElement.lang || 'ko').toLowerCase(), BAD = { en: 'Please check the values', ja: '値を確認してください' }[PL] || '값을 확인해 주세요';
+  const PL = (document.documentElement.lang || 'ko').toLowerCase(), BAD = { en: 'Please check the values', ja: '値を確認してください', es: 'Revisa los valores', 'pt-br': 'Confira os valores' }[PL] || '값을 확인해 주세요';
   function run(user) {
     const v = values(), r = compute(slug, v, today, PL);
     last = r;

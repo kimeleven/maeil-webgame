@@ -441,8 +441,8 @@ function vatLocPage(lang) {
 }
 
 // ---------- 1206-09: 퍼센트 계산기 en·ja (percent 1종, 계산은 ko 와 같은 calc-core percent()·calc-ui) ----------
-const PERCENT_URL = { ko: url('percent'), en: `${SITE}/en/calc/percent/`, ja: `${SITE}/ja/calc/percent/` };
-const PERCENT_ALTS = `\n<link rel="alternate" hreflang="ko" href="${PERCENT_URL.ko}"><link rel="alternate" hreflang="en" href="${PERCENT_URL.en}"><link rel="alternate" hreflang="ja" href="${PERCENT_URL.ja}"><link rel="alternate" hreflang="x-default" href="${PERCENT_URL.ko}">`;
+const PERCENT_URL = { ko: url('percent'), en: `${SITE}/en/calc/percent/`, ja: `${SITE}/ja/calc/percent/`, es: `${SITE}/es/calc/percent/`, 'pt-br': `${SITE}/pt-br/calc/percent/` };
+const PERCENT_ALTS = `\n<link rel="alternate" hreflang="ko" href="${PERCENT_URL.ko}"><link rel="alternate" hreflang="en" href="${PERCENT_URL.en}"><link rel="alternate" hreflang="ja" href="${PERCENT_URL.ja}"><link rel="alternate" hreflang="es" href="${PERCENT_URL.es}"><link rel="alternate" hreflang="pt-br" href="${PERCENT_URL['pt-br']}"><link rel="alternate" hreflang="x-default" href="${PERCENT_URL.ko}">`;
 export const PERCENT_LOC = {
   en: {
     og: 'en_US', brand: 'Daily Calculators', name: 'Percentage calculator',
@@ -475,6 +475,38 @@ export const PERCENT_LOC = {
     topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/percent/', '한국어 (ko)'], ['/en/calc/percent/', 'English (en)'], ['/ja/calc/discount/', '割引計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: 'パーセント計算機',
+  },
+  es: {
+    og: 'es_ES', brand: 'Calculadoras diarias', name: 'Calculadora de porcentaje',
+    title: 'Calculadora de porcentaje – Cuánto es el X% | Juego Web Diario',
+    desc: 'Calcula porcentajes al instante: el X% de un número, qué porcentaje es y variación. Gratis, sin registro.',
+    lead: 'Calcula porcentajes al instante: el X% de un número, qué porcentaje es y variación. Gratis, sin registro.',
+    leadNote: 'Elige un modo, escribe dos números y el resultado se actualiza al momento.',
+    modes: [['of', 'B% de A'], ['ratio', 'A es qué % de B'], ['change', 'Variación % de A a B'], ['apply', 'Aumentar o reducir A un B%']], modeLabel: 'Modo de cálculo',
+    result: 'Resultado', copy: 'Copiar resultado', share: 'Compartir resultado', shareNote: 'Compartir es opcional. El enlace solo contiene los números que escribiste.',
+    how: ['B% de A = A × B ÷ 100.', 'A es qué % de B = A ÷ B × 100.', 'Variación % = (B − A) ÷ |A| × 100, donde A es el valor anterior y B el nuevo.', 'A aumentado un B% = A × (1 + B ÷ 100); reducido = A × (1 − B ÷ 100).'],
+    ex: ['El 15% de 200 es 30.', 'Pasar de 80 a 100 es +25%. Volver de 100 a 80 es −20%.', 'Un sueldo de 3.000 con un aumento del 5% pasa a 3.150.'],
+    faq: [['¿Cómo calculo el X% de Y?', 'Elige «B% de A», escribe Y como A y X como B. El resultado es A × B ÷ 100, así que el 15% de 200 es 30.'], ['¿Cómo se redondean los decimales?', 'Los resultados se muestran con hasta cuatro decimales y se redondean a partir de ahí. Si necesitas menos cifras, redondea tú el resultado.'], ['¿Qué pasa con los números de otros países?', 'Escribe los números con punto como separador decimal (por ejemplo 12.5). El cálculo es el mismo en cualquier país; solo cambia cómo se escribe cada región.']],
+    h2: { how: 'Cómo se calcula', ex: 'Ejemplos', faq: 'Preguntas frecuentes' }, note: 'Solo como referencia. Comprueba tú las cifras importantes.',
+    topHome: '/es/', topText: 'Juego Web Diario →', nav: [['/calc/percent/', '한국어 (ko)'], ['/en/calc/percent/', 'English (en)'], ['/ja/calc/percent/', '日本語 (ja)'], ['/pt-br/calc/percent/', 'Português (pt-br)'], ['/es/calc/unit/', 'Conversor de unidades'], ['/es/', 'Inicio de Juego Web Diario']], navLabel: 'Idiomas e inicio',
+    foot: '© Juego Web Diario · playtoday.cloud · <a href="/es/about/">Acerca de</a> · <a href="/es/privacy/">Privacidad</a> · Solo como referencia.',
+    app: 'Calculadora de porcentaje',
+  },
+  'pt-br': {
+    og: 'pt_BR', brand: 'Calculadoras diárias', name: 'Calculadora de porcentagem',
+    title: 'Calculadora de porcentagem – Quanto é X% | Jogo Web Diário',
+    desc: 'Calcule porcentagens na hora: X% de um número, qual porcentagem é e variação. Grátis, sem cadastro.',
+    lead: 'Calcule porcentagens na hora: X% de um número, qual porcentagem é e variação. Grátis, sem cadastro.',
+    leadNote: 'Escolha um modo, digite dois números e o resultado aparece na hora.',
+    modes: [['of', 'B% de A'], ['ratio', 'A é quantos % de B'], ['change', 'Variação % de A para B'], ['apply', 'Aumentar ou reduzir A em B%']], modeLabel: 'Modo de cálculo',
+    result: 'Resultado', copy: 'Copiar resultado', share: 'Compartilhar resultado', shareNote: 'Compartilhar é opcional. O link contém apenas os números que você digitou.',
+    how: ['B% de A = A × B ÷ 100.', 'A é quantos % de B = A ÷ B × 100.', 'Variação % = (B − A) ÷ |A| × 100, em que A é o valor antigo e B o novo.', 'A aumentado em B% = A × (1 + B ÷ 100); reduzido = A × (1 − B ÷ 100).'],
+    ex: ['15% de 200 é 30.', 'Ir de 80 para 100 é +25%. Voltar de 100 para 80 é −20%.', 'Um salário de 3.000 com aumento de 5% passa a 3.150.'],
+    faq: [['Como calculo X% de Y?', 'Escolha «B% de A», digite Y como A e X como B. O resultado é A × B ÷ 100, então 15% de 200 é 30.'], ['Como os decimais são arredondados?', 'Os resultados mostram até quatro casas decimais e são arredondados a partir daí. Se precisar de menos casas, arredonde você mesmo.'], ['E os números de outros países?', 'Digite os números com ponto como separador decimal (por exemplo 12.5). O cálculo é o mesmo em qualquer país; só muda a forma de escrever em cada região.']],
+    h2: { how: 'Como é calculado', ex: 'Exemplos', faq: 'Perguntas frequentes' }, note: 'Apenas para referência. Confira você mesmo os valores importantes.',
+    topHome: '/pt-br/', topText: 'Jogo Web Diário →', nav: [['/calc/percent/', '한국어 (ko)'], ['/en/calc/percent/', 'English (en)'], ['/ja/calc/percent/', '日本語 (ja)'], ['/es/calc/percent/', 'Español (es)'], ['/pt-br/calc/unit/', 'Conversor de unidades'], ['/pt-br/', 'Início do Jogo Web Diário']], navLabel: 'Idiomas e início',
+    foot: '© Jogo Web Diário · playtoday.cloud · <a href="/pt-br/about/">Sobre</a> · <a href="/pt-br/privacy/">Privacidade</a> · Apenas para referência.',
+    app: 'Calculadora de porcentagem',
   },
 };
 function percentLocPage(lang) {
@@ -557,17 +589,17 @@ function discountLocPage(lang) {
 }
 
 // ---------- 1207-09: 단위 변환기·이자 계산기 en·ja (unit·interest 2종, 계산은 ko 와 같은 convert()·interest()·calc-ui) ----------
-const U2 = (slug) => ({ ko: url(slug), en: `${SITE}/en/calc/${slug}/`, ja: `${SITE}/ja/calc/${slug}/` });
+const U2 = (slug) => ({ ko: url(slug), en: `${SITE}/en/calc/${slug}/`, ja: `${SITE}/ja/calc/${slug}/`, es: `${SITE}/es/calc/${slug}/`, 'pt-br': `${SITE}/pt-br/calc/${slug}/` });
 const UNIT_URL = U2('unit'), INTEREST_URL = U2('interest');
-const ALTS_OF = (u) => `\n<link rel="alternate" hreflang="ko" href="${u.ko}"><link rel="alternate" hreflang="en" href="${u.en}"><link rel="alternate" hreflang="ja" href="${u.ja}"><link rel="alternate" hreflang="x-default" href="${u.ko}">`;
-const UNIT_ALTS = ALTS_OF(UNIT_URL), INTEREST_ALTS = ALTS_OF(INTEREST_URL);
+const ALTS_OF = (u) => `\n<link rel="alternate" hreflang="ko" href="${u.ko}"><link rel="alternate" hreflang="en" href="${u.en}"><link rel="alternate" hreflang="ja" href="${u.ja}"><link rel="alternate" hreflang="es" href="${u.es}"><link rel="alternate" hreflang="pt-br" href="${u['pt-br']}"><link rel="alternate" hreflang="x-default" href="${u.ko}">`;
+const UNIT_ALTS = ALTS_OF(UNIT_URL), INTEREST_ALTS = ALTS_OF(INTEREST_URL).replace(/<link rel="alternate" hreflang="(es|pt-br)"[^>]*>/g, '');
 const NAV_EN = [['/en/calc/percent/', 'Percentage calculator'], ['/en/calc/discount/', 'Discount calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator']];
 const NAV_JA = [['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/discount/', '割引計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機']];
-const EXTRA_NAV = { en: [['/en/calc/unit/', 'Unit converter'], ['/en/calc/interest/', 'Compound interest calculator']], ja: [['/ja/calc/unit/', '単位変換'], ['/ja/calc/interest/', '複利計算機']] };
+const EXTRA_NAV = { es: [['/es/calc/percent/', 'Calculadora de porcentaje'], ['/es/calc/unit/', 'Conversor de unidades']], 'pt-br': [['/pt-br/calc/percent/', 'Calculadora de porcentagem'], ['/pt-br/calc/unit/', 'Conversor de unidades']], en: [['/en/calc/unit/', 'Unit converter'], ['/en/calc/interest/', 'Compound interest calculator']], ja: [['/ja/calc/unit/', '単位変換'], ['/ja/calc/interest/', '複利計算機']] };
 const LOCFOOT = { en: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.', ja: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。' };
 const COMMON_EN = { og: 'en_US', brand: 'Daily Calculators', result: 'Result', copy: 'Copy result', share: 'Share result', shareNote: 'Sharing is optional. The link only contains the numbers you entered.', h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'For reference only. Check important figures yourself.', topHome: '/en/', topText: 'Daily Web Game →', navLabel: 'Languages and home', foot: LOCFOOT.en };
 const COMMON_JA = { og: 'ja_JP', brand: '今日の計算機', result: '結果', copy: '結果をコピー', share: '結果を共有', shareNote: '共有は任意です。リンクには入力した数字だけが入ります。', h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '参考用の計算です。', topHome: '/ja/', topText: '毎日ウェブゲーム →', navLabel: '言語とホーム', foot: LOCFOOT.ja };
-const navFor = (slug, lang) => [[`/calc/${slug}/`, '한국어 (ko)'], [`/${lang === 'en' ? 'ja' : 'en'}/calc/${slug}/`, lang === 'en' ? '日本語 (ja)' : 'English (en)'], ...(lang === 'en' ? NAV_EN : NAV_JA), ...EXTRA_NAV[lang].filter(([h]) => !h.endsWith(`/${slug}/`)), [`/${lang}/`, lang === 'en' ? 'Daily Web Game home' : '毎日ウェブゲーム ホーム']];
+const navFor = (slug, lang) => (lang === 'es' || lang === 'pt-br') ? [[`/calc/${slug}/`, '한국어 (ko)'], ...['en', 'ja', 'es', 'pt-br'].filter((l) => l !== lang).map((l) => [`/${l}/calc/${slug}/`, { en: 'English (en)', ja: '日本語 (ja)', es: 'Español (es)', 'pt-br': 'Português (pt-br)' }[l]]), ...EXTRA_NAV[lang].filter(([h]) => !h.endsWith(`/${slug}/`)), [`/${lang}/`, lang === 'es' ? 'Inicio de Juego Web Diario' : 'Início do Jogo Web Diário']] : [[`/calc/${slug}/`, '한국어 (ko)'], [`/${lang === 'en' ? 'ja' : 'en'}/calc/${slug}/`, lang === 'en' ? '日本語 (ja)' : 'English (en)'], ...(lang === 'en' ? NAV_EN : NAV_JA), ...EXTRA_NAV[lang].filter(([h]) => !h.endsWith(`/${slug}/`)), [`/${lang}/`, lang === 'en' ? 'Daily Web Game home' : '毎日ウェブゲーム ホーム']];
 export const UNIT_LOC = {
   en: { ...COMMON_EN, name: 'Unit converter',
     title: 'Unit Converter – Length, Weight, Area & More | Daily Web Game',
@@ -587,6 +619,26 @@ export const UNIT_LOC = {
     ex: ['1インチは2.54cmです。', '華氏212度は摂氏100度です。', '1ポンドは約0.4536kgです。'],
     faq: [['1インチは何cmですか？', '1インチはちょうど2.54cmです。「長さ」を選び、値に1、換算前をインチ、換算後をセンチメートルにしてください。'], ['小数点は何桁まで表示しますか？', '結果は小数第4位まで表示し、それ以下は四捨五入します。桁数を減らしたいときは、ご自身で丸めてください。'], ['坪・斤・ドン・ドエとは何ですか？', '韓国で使われる伝統的な単位です。1坪は約3.31㎡、1斤は肉の場合600g、1ドンは3.75g、1ドエは1.8Lです。韓国の資料でいまも使われるため含めています。']],
     app: '単位変換' },
+  es: { og: 'es_ES', brand: 'Calculadoras diarias', result: 'Resultado', copy: 'Copiar resultado', share: 'Compartir resultado', shareNote: 'Compartir es opcional. El enlace solo contiene los números que escribiste.', h2: { how: 'Cómo se calcula', ex: 'Ejemplos', faq: 'Preguntas frecuentes' }, note: 'Solo como referencia. Comprueba tú las cifras importantes.', topHome: '/es/', topText: 'Juego Web Diario →', navLabel: 'Idiomas e inicio', foot: '© Juego Web Diario · playtoday.cloud · <a href="/es/about/">Acerca de</a> · <a href="/es/privacy/">Privacidad</a> · Solo como referencia.',
+    name: 'Conversor de unidades',
+    title: 'Conversor de unidades – Longitud, peso y área | Juego Web Diario',
+    desc: 'Elige una categoría, escribe un valor y convierte entre unidades al instante. Gratis, sin registro.',
+    lead: 'Elige una categoría, escribe un valor y convierte entre unidades al instante. Gratis, sin registro.', leadNote: 'Longitud, peso, área, temperatura y volumen, con las demás unidades debajo.',
+    labels: { c: 'Categoría', x: 'Valor', f: 'De la unidad', t: 'A la unidad' },
+    how: ['Cada unidad se convierte primero a una unidad base (metro, kilogramo, metro cuadrado, litro) y después a la que elegiste.', 'La temperatura usa fórmulas, no proporciones: °F = °C × 9/5 + 32, K = °C + 273,15.', '1 pulgada = 2,54 cm, 1 libra = 0,45359237 kg, 1 galón estadounidense = 3,785411784 L.'],
+    ex: ['1 pulgada son 2,54 cm.', '212 °F son 100 °C.', '1 libra son unos 0,4536 kg.'],
+    faq: [['¿Cuántos centímetros tiene una pulgada?', 'Una pulgada son exactamente 2,54 centímetros. Elige Longitud, escribe 1 con la unidad de origen en Pulgada y la de destino en Centímetro.'], ['¿Cuántos decimales se muestran?', 'Los resultados muestran hasta cuatro decimales y se redondean a partir de ahí. Si necesitas menos, redondea tú el resultado.'], ['¿Qué son pyeong, geun, don y doe?', 'Son unidades tradicionales coreanas: 1 pyeong son unos 3,31 m², 1 geun son 600 g de carne, 1 don son 3,75 g y 1 doe son 1,8 L. Se incluyen porque las fuentes coreanas aún las usan.']],
+    app: 'Conversor de unidades' },
+  'pt-br': { og: 'pt_BR', brand: 'Calculadoras diárias', result: 'Resultado', copy: 'Copiar resultado', share: 'Compartilhar resultado', shareNote: 'Compartilhar é opcional. O link contém apenas os números que você digitou.', h2: { how: 'Como é calculado', ex: 'Exemplos', faq: 'Perguntas frequentes' }, note: 'Apenas para referência. Confira você mesmo os valores importantes.', topHome: '/pt-br/', topText: 'Jogo Web Diário →', navLabel: 'Idiomas e início', foot: '© Jogo Web Diário · playtoday.cloud · <a href="/pt-br/about/">Sobre</a> · <a href="/pt-br/privacy/">Privacidade</a> · Apenas para referência.',
+    name: 'Conversor de unidades',
+    title: 'Conversor de unidades – Comprimento, peso e área | Jogo Web Diário',
+    desc: 'Escolha uma categoria, digite um valor e converta entre unidades na hora. Grátis, sem cadastro.',
+    lead: 'Escolha uma categoria, digite um valor e converta entre unidades na hora. Grátis, sem cadastro.', leadNote: 'Comprimento, peso, área, temperatura e volume, com as outras unidades logo abaixo.',
+    labels: { c: 'Categoria', x: 'Valor', f: 'Da unidade', t: 'Para a unidade' },
+    how: ['Cada unidade é convertida primeiro para uma unidade base (metro, quilograma, metro quadrado, litro) e depois para a que você escolheu.', 'A temperatura usa fórmulas, não proporções: °F = °C × 9/5 + 32, K = °C + 273,15.', '1 polegada = 2,54 cm, 1 libra = 0,45359237 kg, 1 galão americano = 3,785411784 L.'],
+    ex: ['1 polegada tem 2,54 cm.', '212 °F são 100 °C.', '1 libra tem cerca de 0,4536 kg.'],
+    faq: [['Quantos centímetros tem uma polegada?', 'Uma polegada tem exatamente 2,54 centímetros. Escolha Comprimento, digite 1 com a unidade de origem em Polegada e a de destino em Centímetro.'], ['Quantas casas decimais são mostradas?', 'Os resultados mostram até quatro casas decimais e são arredondados a partir daí. Se precisar de menos, arredonde você mesmo.'], ['O que são pyeong, geun, don e doe?', 'São unidades tradicionais coreanas: 1 pyeong tem cerca de 3,31 m², 1 geun são 600 g de carne, 1 don são 3,75 g e 1 doe são 1,8 L. Estão incluídas porque fontes coreanas ainda as usam.']],
+    app: 'Conversor de unidades' },
 };
 export const INTEREST_LOC = {
   en: { ...COMMON_EN, name: 'Compound interest calculator',
@@ -653,6 +705,7 @@ export function buildCalc() {
   for (const s of SLUGS) { mkdirSync(`${ROOT}public/calc/${s}`, { recursive: true }); writeFileSync(`${ROOT}public/calc/${s}/index.html`, calcPage(s)); out.push(url(s)); }
   writeFileSync(`${ROOT}public/calc/rates.json`, JSON.stringify(RATES, null, 2) + '\n');
   for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/age`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/age/index.html`, ageLocPage(l)); out.push(AGE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/date`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/date/index.html`, dateLocPage(l)); out.push(DATE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/vat`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/vat/index.html`, vatLocPage(l)); out.push(VAT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/percent`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/percent/index.html`, percentLocPage(l)); out.push(PERCENT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/discount`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/discount/index.html`, discountLocPage(l)); out.push(DISCOUNT_URL[l]); for (const [sl, fn, U] of [['unit', unitLocPage, UNIT_URL], ['interest', interestLocPage, INTEREST_URL]]) { mkdirSync(`${ROOT}public/${l}/calc/${sl}`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/${sl}/index.html`, fn(l)); out.push(U[l]); } }
+  for (const l of ['es', 'pt-br']) { for (const [sl, fn, U] of [['percent', percentLocPage, PERCENT_URL], ['unit', unitLocPage, UNIT_URL]]) { mkdirSync(`${ROOT}public/${l}/calc/${sl}`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/${sl}/index.html`, fn(l)); out.push(U[l]); } }
   return out;
 }
 
