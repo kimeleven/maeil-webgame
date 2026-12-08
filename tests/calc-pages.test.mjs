@@ -228,10 +228,10 @@ test('1205-21 vat hreflang 3방향 + x-default=ko, ko vat title·desc 불변, �
   assert.ok(ko.includes('<title>부가세 계산기 - 공급가액·부가세 10% 역산 | 오늘 계산기</title>'));
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/vat/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/vat/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
 });
-test('1205-21 sitemap 180(1207-09 +4), en·ja vat 포함', () => {
+test('1205-21 sitemap 184(1207-09 +4), en·ja vat 포함', () => {
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/vat/', 'ja/calc/vat/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 180);
+  assert.equal((sm.match(/<url>/g) || []).length, 184);
 });
 test('1205-21 vat en·ja 숫자가 ko 와 같음, 세율 8%·소수, 한글 없음', () => {
   for (const [m, x] of [['total', '11000'], ['total', '10000'], ['supply', '12345'], ['supply', '10000']]) {
@@ -277,7 +277,7 @@ test('1206-09 percent hreflang 3방향 + x-default=ko, ko title 불변, 교차 �
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/percent/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/percent/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/percent/', 'ja/calc/percent/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 180);
+  assert.equal((sm.match(/<url>/g) || []).length, 184);
 });
 test('1206-09 percent en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   const nn = (s) => s.replace(/[^\d-]/g, '');
@@ -321,7 +321,7 @@ test('1206-21 discount hreflang 3방향 + x-default=ko, ko title·desc 불변, �
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat', 'percent']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/discount/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/discount/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/discount/', 'ja/calc/discount/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 180);
+  assert.equal((sm.match(/<url>/g) || []).length, 184);
 });
 test('1206-21 discount en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   const nn = (s) => s.replace(/[^\d-]/g, '');
@@ -406,4 +406,32 @@ test('1207-21 es·pt-br percent·unit: 200, title·H1·FAQ 일치, hreflang 양�
   }
   assert.equal(compute('percent', { m: 'of', a: '200', b: '15' }, '2026-12-07', 'es').main, compute('percent', { m: 'of', a: '200', b: '15' }, '2026-12-07', 'ko').main);
   assert.equal(compute('unit', { c: 'length', x: '1', f: 'in', t: 'cm' }, '2026-12-07', 'pt-br').main.split(' ')[0], compute('unit', { c: 'length', x: '1', f: 'in', t: 'cm' }, '2026-12-07', 'ko').main.split(' ')[0]);
+});
+
+// 1208-09: discount·interest es·pt-br 4페이지
+test('1208-09 es·pt-br discount·interest: title·H1·FAQ 일치, hreflang 6언어 양방향, 한글 없음, 숫자 ko와 일치', () => {
+  for (const [l, og] of [['es', 'es_ES'], ['pt-br', 'pt_BR']]) {
+    for (const [sl, T] of [['discount', DISCOUNT_LOC], ['interest', INTEREST_LOC]]) {
+      const h = rd(`${l}/calc/${sl}/index.html`), t = T[l];
+      assert.match(h, new RegExp(`<html lang="${l}">`));
+      assert.equal(/<title>([^<]+)<\/title>/.exec(h)[1].replace(/&amp;/g, '&'), t.title);
+      assert.equal(/<h1>([^<]+)<\/h1>/.exec(h)[1], t.name);
+      assert.ok(h.includes(`<meta property="og:locale" content="${og}">`));
+      assert.ok(!/[가-힣]/.test(h.replace(/한국어 \(ko\)/g, '')), 'no hangul');
+      const faq = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(h)[1])['@graph'].find((x) => x['@type'] === 'FAQPage');
+      assert.equal(faq.mainEntity.length, 3);
+      for (const [i, [q]] of t.faq.entries()) assert.equal(faq.mainEntity[i].name, q);
+      for (const h2 of ['ko', 'en', 'ja', 'es', 'pt-br']) assert.ok(h.includes(`hreflang="${h2}"`), `${l}/${sl} hreflang ${h2}`);
+      for (const o of ['calc', 'en/calc', 'ja/calc', 'es/calc', 'pt-br/calc']) assert.ok(rd(`${o}/${sl}/index.html`).includes(`hreflang="${l}" href="https://www.playtoday.cloud/${l}/calc/${sl}/"`), `${o}/${sl} -> ${l}`);
+    }
+  }
+  const sm = rd('sitemap.xml');
+  for (const l of ['es', 'pt-br']) for (const sl of ['discount', 'interest']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${l}/calc/${sl}/</loc>`));
+  const nn = (s) => s.replace(/[^\d-]/g, '');
+  for (const l of ['es', 'pt-br']) {
+    assert.equal(nn(compute('discount', { m: 'rate', p: '100', r: '20', r2: '10' }, '2026-12-08', l).main), '72');
+    assert.equal(nn(compute('discount', { m: 'rate', p: '39900', r: '30' }, '2026-12-08', l).main), nn(compute('discount', { m: 'rate', p: '39900', r: '30' }, '2026-12-08', 'en').main));
+    assert.equal(compute('interest', { k: 'deposit', p: '10000000', n: '12', r: '3', q: 'monthly' }, '2026-12-08', l).lines[1][1], '304,159');
+    assert.equal(compute('interest', { k: 'savings', p: '100000', n: '12', r: '3', q: 'simple' }, '2026-12-08', l).lines[1][1], '19,500');
+  }
 });
