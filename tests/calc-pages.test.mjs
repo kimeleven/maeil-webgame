@@ -231,7 +231,7 @@ test('1205-21 vat hreflang 3방향 + x-default=ko, ko vat title·desc 불변, �
 test('1205-21 sitemap 184(1207-09 +4), en·ja vat 포함', () => {
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/vat/', 'ja/calc/vat/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 184);
+  assert.equal((sm.match(/<url>/g) || []).length, 188);
 });
 test('1205-21 vat en·ja 숫자가 ko 와 같음, 세율 8%·소수, 한글 없음', () => {
   for (const [m, x] of [['total', '11000'], ['total', '10000'], ['supply', '12345'], ['supply', '10000']]) {
@@ -277,7 +277,7 @@ test('1206-09 percent hreflang 3방향 + x-default=ko, ko title 불변, 교차 �
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/percent/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/percent/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/percent/', 'ja/calc/percent/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 184);
+  assert.equal((sm.match(/<url>/g) || []).length, 188);
 });
 test('1206-09 percent en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   const nn = (s) => s.replace(/[^\d-]/g, '');
@@ -321,7 +321,7 @@ test('1206-21 discount hreflang 3방향 + x-default=ko, ko title·desc 불변, �
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat', 'percent']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/discount/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/discount/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/discount/', 'ja/calc/discount/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 184);
+  assert.equal((sm.match(/<url>/g) || []).length, 188);
 });
 test('1206-21 discount en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   const nn = (s) => s.replace(/[^\d-]/g, '');
@@ -433,5 +433,34 @@ test('1208-09 es·pt-br discount·interest: title·H1·FAQ 일치, hreflang 6언
     assert.equal(nn(compute('discount', { m: 'rate', p: '39900', r: '30' }, '2026-12-08', l).main), nn(compute('discount', { m: 'rate', p: '39900', r: '30' }, '2026-12-08', 'en').main));
     assert.equal(compute('interest', { k: 'deposit', p: '10000000', n: '12', r: '3', q: 'monthly' }, '2026-12-08', l).lines[1][1], '304,159');
     assert.equal(compute('interest', { k: 'savings', p: '100000', n: '12', r: '3', q: 'simple' }, '2026-12-08', l).lines[1][1], '19,500');
+  }
+});
+
+// ---------- 1208-21: date·vat es·pt-br 4페이지 ----------
+import { VAT_LOC as VL21, DATE_LOC as DL21 } from '../scripts/build-calc.mjs';
+test('1208-21 es·pt-br date·vat: lang·canonical, title·H1·FAQ 일치, 한글 없음, hreflang 6언어', () => {
+  for (const l of ['es', 'pt-br']) for (const [s, T] of [['date', DL21], ['vat', VL21]]) {
+    const h = rd(`${l}/calc/${s}/index.html`), t = T[l];
+    assert.ok(h.includes(`<html lang="${l}"`), `${l} ${s} lang`);
+    assert.ok(h.includes(`<link rel="canonical" href="https://www.playtoday.cloud/${l}/calc/${s}/">`));
+    assert.ok(h.includes(`<title>${t.title}</title>`));
+    assert.ok(h.includes(`<h1>${t.name}</h1>`));
+    assert.equal(t.faq.length, 3);
+    for (const [q] of t.faq) { assert.ok(h.includes(`<h3>${q}</h3>`)); assert.ok(h.includes(JSON.stringify(q).slice(1, -1))); }
+    for (const [hl, pre] of [['ko', ''], ['en', 'en/'], ['ja', 'ja/'], ['es', 'es/'], ['pt-br', 'pt-br/'], ['x-default', '']]) assert.ok(h.includes(`hreflang="${hl}" href="https://www.playtoday.cloud/${pre}calc/${s}/">`), `${l} ${s} ${hl}`);
+    assert.doesNotMatch(h.replace(/<a href="[^"]*">[^<]*\(ko\)<\/a>/g, ''), /[가-힣]/, `${l} ${s} 한글`);
+  }
+  for (const s of ['date', 'vat']) for (const p of [`calc/${s}`, `en/calc/${s}`, `ja/calc/${s}`]) assert.ok(rd(`${p}/index.html`).includes(`hreflang="es" href="https://www.playtoday.cloud/es/calc/${s}/"`), `${p} es hreflang`);
+});
+test('1208-21 es·pt-br date·vat 숫자가 ko 와 같음, 한글 없음', () => {
+  const d = (s) => s.replace(/\D/g, '');
+  for (const l of ['es', 'pt-br']) {
+    const k = cmp('date', { s: '2024-02-28', e: '2024-03-01' }, '2026-12-08', 'ko'), r = cmp('date', { s: '2024-02-28', e: '2024-03-01' }, '2026-12-08', l);
+    assert.equal(d(r.main), d(k.main));
+    assert.equal(cmp('date', { m: 'add', s: '2026-01-31', n: '1', u: 'month' }, '2026-12-08', l).main.slice(0, 10), '2026-02-28');
+    assert.doesNotMatch(JSON.stringify(cmp('date', { m: 'add', s: '2026-01-31', n: '10', u: 'week' }, '2026-12-08', l)), /[가-힣]/);
+    const kv = cmp('vat', { m: 'total', x: '11000' }, '2026-12-08', 'ko'), v = cmp('vat', { m: 'total', x: '110', r: '10' }, '2026-12-08', l);
+    assert.equal(d(v.main), d(kv.main).slice(0, 3) + '00'); assert.doesNotMatch(JSON.stringify(v), /[가-힣]/);
+    assert.equal(d(cmp('vat', { m: 'total', x: '100', r: '10' }, '2026-12-08', l).lines[0][1]), '9091');
   }
 });

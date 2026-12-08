@@ -17,7 +17,7 @@ export function kstToday(now = Date.now()) { return new Date(now + 9 * 3600e3).t
 const D = /^(\d{4})-(\d{2})-(\d{2})$/;
 export function parseDate(s) { const m = D.exec(String(s || '')); if (!m) return null; const t = Date.UTC(+m[1], +m[2] - 1, +m[3]); const d = new Date(t); return d.getUTCDate() === +m[3] && d.getUTCMonth() === +m[2] - 1 ? t : null; }
 const iso = (t) => new Date(t).toISOString().slice(0, 10);
-const WD = { ko: ['일', '월', '화', '수', '목', '금', '토'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ja: ['日', '月', '火', '水', '木', '金', '土'] };
+const WD = { ko: ['일', '월', '화', '수', '목', '금', '토'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ja: ['日', '月', '火', '水', '木', '金', '土'], es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], 'pt-br': ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'] };
 export const weekday = (s, lang = 'ko') => { const t = parseDate(s); return t == null ? '' : (WD[lang] || WD.ko)[new Date(t).getUTCDay()]; };
 export const withWd = (s, lang = 'ko') => `${s} (${weekday(s, lang)})`;
 export const daysBetween = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 86400e3);
@@ -155,10 +155,12 @@ export function vat(mode, amount, ratePct = RATES.vat.rate * 100, dec = 0) {
   const supply = Math.round(A / (1 + r)); return { supply: supply / k, tax: (A - supply) / k, total: A / k };
 }
 // 부가세 계산기 en·ja 문구 (1205-21). 계산은 ko 와 같은 vat(): en 은 소수 2자리(센트), ja 는 정수(엔).
-const nf = (lang, dec) => (n) => n.toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const nf = (lang, dec) => (n) => n.toLocaleString({ ja: 'ja-JP', es: 'es-ES', 'pt-br': 'pt-BR' }[lang] || 'en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 export const VAT_TX = {
   en: { dec: 2, defX: '110', fmt: nf('en', 2), net: 'Net price (excl. VAT)', tax: (r) => `VAT (${r}%)`, gross: 'Gross price (incl. VAT)', main: { total: 'net', supply: 'gross' }, f1: (a, r, t, s) => `${a} ÷ (1 + ${r}%) = ${s} (rounded), VAT = gross − net = ${t}`, f2: (a, r, t) => `${a} × ${r}% = ${t} (rounded down)` },
   ja: { dec: 0, defX: '1100', fmt: nf('ja', 0), net: '税抜金額', tax: (r) => `消費税（${r}%）`, gross: '税込金額', main: { total: 'net', supply: 'gross' }, f1: (a, r, t, s) => `${a} ÷ (1 + ${r}%) = ${s}（四捨五入）、消費税 = 税込 − 税抜 = ${t}`, f2: (a, r, t) => `${a} × ${r}% = ${t}（切り捨て）` },
+  es: { dec: 2, defX: '110', fmt: nf('es', 2), net: 'Base (sin IVA)', tax: (r) => `IVA (${r}%)`, gross: 'Precio final (con IVA)', main: { total: 'net', supply: 'gross' }, f1: (a, r, t, s) => `${a} ÷ (1 + ${r}%) = ${s} (redondeado), IVA = final − base = ${t}`, f2: (a, r, t) => `${a} × ${r}% = ${t} (redondeado hacia abajo)` },
+  'pt-br': { dec: 2, defX: '110', fmt: nf('pt-br', 2), net: 'Valor líquido (sem imposto)', tax: (r) => `Imposto (${r}%)`, gross: 'Preço final (com imposto)', main: { total: 'net', supply: 'gross' }, f1: (a, r, t, s) => `${a} ÷ (1 + ${r}%) = ${s} (arredondado), imposto = final − líquido = ${t}`, f2: (a, r, t) => `${a} × ${r}% = ${t} (arredondado para baixo)` },
 };
 // ---------- 8. 할인율 ----------
 export function discount(price, rates) {
@@ -217,6 +219,8 @@ const pl = (n, w) => `${n.toLocaleString('en-US')} ${w}${Math.abs(n) === 1 ? '' 
 export const DATE_TX = {
   en: { days: (n) => pl(n, 'day'), wk: 'Weeks + days', wkv: (w, r) => `${pl(w, 'week')} ${pl(r, 'day')}`, mo: 'Months + days', mov: (m, d) => `${pl(m, 'month')} ${pl(d, 'day')}`, start: 'Start', end: 'End', inc: ' (first day included)', base: 'Base date', unit: (u, n) => ` ${u}${Math.abs(n) === 1 ? '' : 's'}` },
   ja: { days: (n) => `${n.toLocaleString('ja-JP')}日`, wk: '週＋日', wkv: (w, r) => `${w}週間${r}日`, mo: 'か月＋日', mov: (m, d) => `${m}か月${d}日`, start: '開始', end: '終了', inc: '（初日を含む）', base: '基準日', unit: (u) => ({ day: '日', week: '週間', month: 'か月', year: '年' }[u] || '日') },
+  es: { days: (n) => `${n.toLocaleString('es-ES')} ${Math.abs(n) === 1 ? 'día' : 'días'}`, wk: 'Semanas + días', wkv: (w, r) => `${w} ${Math.abs(w) === 1 ? 'semana' : 'semanas'} ${r} ${Math.abs(r) === 1 ? 'día' : 'días'}`, mo: 'Meses + días', mov: (m, d) => `${m} ${Math.abs(m) === 1 ? 'mes' : 'meses'} ${d} ${Math.abs(d) === 1 ? 'día' : 'días'}`, start: 'Inicio', end: 'Fin', inc: ' (primer día incluido)', base: 'Fecha base', unit: (u, n) => ' ' + ({ day: ['día', 'días'], week: ['semana', 'semanas'], month: ['mes', 'meses'], year: ['año', 'años'] }[u] || ['día', 'días'])[Math.abs(n) === 1 ? 0 : 1] },
+  'pt-br': { days: (n) => `${n.toLocaleString('pt-BR')} ${Math.abs(n) === 1 ? 'dia' : 'dias'}`, wk: 'Semanas + dias', wkv: (w, r) => `${w} ${Math.abs(w) === 1 ? 'semana' : 'semanas'} ${r} ${Math.abs(r) === 1 ? 'dia' : 'dias'}`, mo: 'Meses + dias', mov: (m, d) => `${m} ${Math.abs(m) === 1 ? 'mês' : 'meses'} ${d} ${Math.abs(d) === 1 ? 'dia' : 'dias'}`, start: 'Início', end: 'Fim', inc: ' (primeiro dia incluído)', base: 'Data base', unit: (u, n) => ' ' + ({ day: ['dia', 'dias'], week: ['semana', 'semanas'], month: ['mês', 'meses'], year: ['ano', 'anos'] }[u] || ['dia', 'dias'])[Math.abs(n) === 1 ? 0 : 1] },
 };
 // 퍼센트 계산기 en·ja 문구 (1206-09). 계산은 ko 와 같은 percent(), 글자만 다르다.
 const pf = (lang) => (n) => (Number.isFinite(n) ? Math.round(n * 1e4) / 1e4 : NaN).toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US', { maximumFractionDigits: 4 });
