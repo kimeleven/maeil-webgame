@@ -29,7 +29,7 @@ test('홈 christmas 링크 href가 언어별 christmas 경로와 일치, 12/1~12
   }
 });
 test('sitemap 184(1207-09 +4), christmas title·desc 키 불변', () => {
-  assert.equal((read('sitemap.xml').match(/<url>/g) || []).length, 184);
+  assert.equal((read('sitemap.xml').match(/<url>/g) || []).length, 188);
   const base = JSON.parse(require_git('i18n/christmas.json'));
   for (const l of L) { assert.equal(CX[l].title, base[l].title); assert.equal(CX[l].desc, base[l].desc); assert.equal(CX[l].h1, base[l].h1); }
 });

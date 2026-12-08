@@ -80,7 +80,7 @@ test('static: rewrites for r/c/i shells, sitemap, robots', async () => {
   const rb = await (await fetch(U + '/robots.txt')).text();
   for (const d of ['/api/', '/*/r/', '/*/i/', '/*/c/']) assert.ok(rb.includes('Disallow: ' + d));
   const sm = await (await fetch(U + '/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, 184); // 1208-09 +4 es·pt-br discount·interest; 1207-21 +4 es·pt-br percent·unit; 1207-09 +4 en·ja calc/unit·interest; 1206-21 +2 en·ja calc/discount; 1206-09 +2 en·ja calc/percent; 1205-21 +2 en·ja calc/vat; 1205-09 +2 en·ja calc/date; 1204-21 +2 en·ja calc/age; 1204-09 +2 en·ja calc/dday; 1126-21 +6 christmas; 1119-09 +3 zh-hans/es/pt-br webgame; 1119-08 +2 en/ja webgame; +11 /calc (t_61344aaa) assert.equal((sm.match(/play\/magnet-harbor\/<\/loc>/g) || []).length, 6); assert.equal((sm.match(/play\/echo-courier\/<\/loc>/g) || []).length, 6); assert.equal((sm.match(/play\/orbit-switch\/<\/loc>/g) || []).length, 6);
+  assert.equal((sm.match(/<url>/g) || []).length, 188); // 1208-21 +4 es·pt-br date·vat; 1208-09 +4 es·pt-br discount·interest; 1207-21 +4 es·pt-br percent·unit; 1207-09 +4 en·ja calc/unit·interest; 1206-21 +2 en·ja calc/discount; 1206-09 +2 en·ja calc/percent; 1205-21 +2 en·ja calc/vat; 1205-09 +2 en·ja calc/date; 1204-21 +2 en·ja calc/age; 1204-09 +2 en·ja calc/dday; 1126-21 +6 christmas; 1119-09 +3 zh-hans/es/pt-br webgame; 1119-08 +2 en/ja webgame; +11 /calc (t_61344aaa) assert.equal((sm.match(/play\/magnet-harbor\/<\/loc>/g) || []).length, 6); assert.equal((sm.match(/play\/echo-courier\/<\/loc>/g) || []).length, 6); assert.equal((sm.match(/play\/orbit-switch\/<\/loc>/g) || []).length, 6);
 });
 
 test('stats: token required, aggregates only', async () => {

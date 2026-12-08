@@ -15,7 +15,7 @@ const X_ = xmasCountdown(asOf), XLBL = calcDday(asOf, X_.target).label;
 const A1 = calcAge('2000-02-29', asOf), A2 = calcAge('1990-12-01', asOf), P100 = dateAdd(asOf, 100, 'day');
 const EN_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const EN_D = (d) => { const [, m, dd] = d.split('-').map(Number); return `${EN_MON[m - 1]} ${dd}`; };
-const EN_WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], JA_WD = ['日', '月', '火', '水', '木', '金', '土'];
+const EN_WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], JA_WD = ['日', '月', '火', '水', '木', '金', '土'], ES_WD = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], PT_WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const wdi = (d) => new Date(d + 'T00:00:00Z').getUTCDay();
 export const CALC_LASTMOD = asOf;
 
@@ -322,8 +322,10 @@ function ageLocPage(lang) {
 }
 
 // ---------- 1205-09: 날짜 계산기 en·ja (date 1종만, 계산은 ko 와 같은 calc-core·calc-ui) ----------
-const DATE_URL = { ko: url('date'), en: `${SITE}/en/calc/date/`, ja: `${SITE}/ja/calc/date/` };
-const DATE_ALTS = `\n<link rel="alternate" hreflang="ko" href="${DATE_URL.ko}"><link rel="alternate" hreflang="en" href="${DATE_URL.en}"><link rel="alternate" hreflang="ja" href="${DATE_URL.ja}"><link rel="alternate" hreflang="x-default" href="${DATE_URL.ko}">`;
+const DATE_URL = { ko: url('date'), en: `${SITE}/en/calc/date/`, ja: `${SITE}/ja/calc/date/`, es: `${SITE}/es/calc/date/`, 'pt-br': `${SITE}/pt-br/calc/date/` };
+function alts6(u) { return `\n<link rel="alternate" hreflang="ko" href="${u.ko}"><link rel="alternate" hreflang="en" href="${u.en}"><link rel="alternate" hreflang="ja" href="${u.ja}"><link rel="alternate" hreflang="es" href="${u.es}"><link rel="alternate" hreflang="pt-br" href="${u['pt-br']}"><link rel="alternate" hreflang="x-default" href="${u.ko}">`; }
+const DATE_ALTS = alts6(DATE_URL);
+const NAV_DATE_ES = [['/calc/date/', '한국어 (ko)'], ['/en/calc/date/', 'English (en)'], ['/ja/calc/date/', '日本語 (ja)'], ['/pt-br/calc/date/', 'Português (pt-br)'], ['/es/calc/percent/', 'Calculadora de porcentaje'], ['/es/calc/discount/', 'Calculadora de descuento'], ['/es/calc/vat/', 'Calculadora de IVA'], ['/es/', 'Inicio de Juego Web Diario']], NAV_DATE_PT = [['/calc/date/', '한국어 (ko)'], ['/en/calc/date/', 'English (en)'], ['/ja/calc/date/', '日本語 (ja)'], ['/es/calc/date/', 'Español (es)'], ['/pt-br/calc/percent/', 'Calculadora de porcentagem'], ['/pt-br/calc/discount/', 'Calculadora de desconto'], ['/pt-br/calc/vat/', 'Calculadora de IVA/imposto'], ['/pt-br/', 'Início do Jogo Web Diário']], NAV_VAT_ES = [['/calc/vat/', '한국어 (ko)'], ['/en/calc/vat/', 'English (en)'], ['/ja/calc/vat/', '日本語 (ja)'], ['/pt-br/calc/vat/', 'Português (pt-br)'], ['/es/calc/percent/', 'Calculadora de porcentaje'], ['/es/calc/discount/', 'Calculadora de descuento'], ['/es/calc/date/', 'Calculadora de fechas'], ['/es/', 'Inicio de Juego Web Diario']], NAV_VAT_PT = [['/calc/vat/', '한국어 (ko)'], ['/en/calc/vat/', 'English (en)'], ['/ja/calc/vat/', '日本語 (ja)'], ['/es/calc/vat/', 'Español (es)'], ['/pt-br/calc/percent/', 'Calculadora de porcentagem'], ['/pt-br/calc/discount/', 'Calculadora de desconto'], ['/pt-br/calc/date/', 'Calculadora de datas'], ['/pt-br/', 'Início do Jogo Web Diário']];
 export const DATE_LOC = {
   en: {
     og: 'en_US', brand: 'Daily Calculators', name: 'Date calculator',
@@ -359,6 +361,40 @@ export const DATE_LOC = {
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: '日付計算機',
   },
+  es: {
+    og: 'es_ES', brand: 'Calculadoras diarias', name: 'Calculadora de fechas',
+    title: 'Calculadora de fechas – Días entre dos fechas y sumar días | Juego Web Diario',
+    desc: 'Calcula los días entre dos fechas o suma y resta días a una fecha. Gratis, sin registro.',
+    lead: 'Calcula los días entre dos fechas o suma y resta días a una fecha. Gratis, sin registro.',
+    leadNote: 'La fecha por defecto es hoy en hora de Corea. Cambia una fecha y se recalcula al instante.',
+    modes: [['diff', 'Días entre fechas'], ['add', 'Sumar o restar días']], modeLabel: 'Modo de cálculo',
+    start: 'Fecha de inicio (fecha base)', end: 'Fecha final', inc: 'Incluir el primer día (+1 día)', num: 'Cantidad a sumar (negativa para restar)', unit: 'Unidad', units: [['day', 'días'], ['week', 'semanas'], ['month', 'meses'], ['year', 'años']],
+    result: 'Resultado', copy: 'Copiar resultado', share: 'Compartir resultado', shareNote: 'Compartir es opcional. El enlace solo contiene las fechas que escribiste.',
+    how: ['Días = fecha final menos fecha de inicio. Con «Incluir el primer día» activado se suma un día.', 'Se tienen en cuenta los años bisiestos (29 de febrero).', 'Al sumar meses se conserva el día si es posible y, en un mes más corto, se usa su último día. 31 de enero + 1 mes = 28 de febrero (29 en año bisiesto).'],
+    ex: ['Del 1 de enero al 31 de diciembre de 2026 hay 365 días contando el primer día.', `100 días después de ${asOf} es ${P100.date} (${ES_WD[wdi(P100.date)]}).`, 'Del 15 de enero al 20 de marzo hay 2 meses y 5 días.'],
+    faq: [['¿Cuándo debo incluir el primer día?', 'Actívalo cuando el día de inicio también cuenta, por ejemplo en días laborables o de medicación. Desactívalo para ver solo la distancia entre dos fechas.'], ['¿Cómo averiguo la fecha dentro de 100 días?', 'Elige «Sumar o restar días», escribe 100 con la unidad en días y verás la fecha y el día de la semana. Usa un número negativo para ir hacia atrás.'], ['¿Cómo se cuentan los meses?', 'Los meses son meses naturales completos desde la fecha de inicio y los días sobrantes se muestran después. Un mes corto usa su último día, así que 31 de enero + 1 mes es 28 de febrero.']],
+    h2: { how: 'Cómo se calcula', ex: 'Ejemplos', faq: 'Preguntas frecuentes' }, note: 'Calculado en hora de Corea (KST). Solo como referencia.',
+    topHome: '/es/', topText: 'Juego Web Diario →', nav: NAV_DATE_ES, navLabel: 'Idiomas e inicio',
+    foot: '© Juego Web Diario · playtoday.cloud · <a href="/es/about/">Acerca de</a> · <a href="/es/privacy/">Privacidad</a> · Solo como referencia.',
+    app: 'Calculadora de fechas',
+  },
+  'pt-br': {
+    og: 'pt_BR', brand: 'Calculadoras diárias', name: 'Calculadora de datas',
+    title: 'Calculadora de datas – Dias entre duas datas e somar dias | Jogo Web Diário',
+    desc: 'Calcule os dias entre duas datas ou some e subtraia dias de uma data. Grátis, sem cadastro.',
+    lead: 'Calcule os dias entre duas datas ou some e subtraia dias de uma data. Grátis, sem cadastro.',
+    leadNote: 'A data padrão é hoje no horário da Coreia. Mude uma data e o cálculo é refeito na hora.',
+    modes: [['diff', 'Dias entre datas'], ['add', 'Somar ou subtrair dias']], modeLabel: 'Modo de cálculo',
+    start: 'Data inicial (data base)', end: 'Data final', inc: 'Incluir o primeiro dia (+1 dia)', num: 'Quantidade a somar (negativa para subtrair)', unit: 'Unidade', units: [['day', 'dias'], ['week', 'semanas'], ['month', 'meses'], ['year', 'anos']],
+    result: 'Resultado', copy: 'Copiar resultado', share: 'Compartilhar resultado', shareNote: 'Compartilhar é opcional. O link contém apenas as datas que você digitou.',
+    how: ['Dias = data final menos data inicial. Com «Incluir o primeiro dia» ativado, soma-se um dia.', 'Anos bissextos (29 de fevereiro) são considerados.', 'Ao somar meses, o dia é mantido quando possível e, em um mês mais curto, usa-se o último dia. 31 de janeiro + 1 mês = 28 de fevereiro (29 em ano bissexto).'],
+    ex: ['De 1º de janeiro a 31 de dezembro de 2026 são 365 dias contando o primeiro dia.', `100 dias depois de ${asOf} é ${P100.date} (${PT_WD[wdi(P100.date)]}).`, 'De 15 de janeiro a 20 de março são 2 meses e 5 dias.'],
+    faq: [['Quando devo incluir o primeiro dia?', 'Ative quando o dia de início também conta, por exemplo em dias de trabalho ou de medicação. Desative para ver apenas o intervalo entre duas datas.'], ['Como descubro a data daqui a 100 dias?', 'Escolha «Somar ou subtrair dias», digite 100 com a unidade em dias e a data e o dia da semana aparecem. Use um número negativo para voltar no tempo.'], ['Como os meses são contados?', 'Os meses são meses corridos completos a partir da data inicial e os dias restantes aparecem depois. Um mês curto usa o último dia, então 31 de janeiro + 1 mês é 28 de fevereiro.']],
+    h2: { how: 'Como é calculado', ex: 'Exemplos', faq: 'Perguntas frequentes' }, note: 'Calculado no horário da Coreia (KST). Apenas para referência.',
+    topHome: '/pt-br/', topText: 'Jogo Web Diário →', nav: NAV_DATE_PT, navLabel: 'Idiomas e início',
+    foot: '© Jogo Web Diário · playtoday.cloud · <a href="/pt-br/about/">Sobre</a> · <a href="/pt-br/privacy/">Privacidade</a> · Apenas para referência.',
+    app: 'Calculadora de datas',
+  },
 };
 function dateLocPage(lang) {
   const t = DATE_LOC[lang], canon = DATE_URL[lang];
@@ -381,8 +417,8 @@ function dateLocPage(lang) {
 }
 
 // ---------- 1205-21: 부가세 계산기 en·ja (vat 1종, 계산은 ko 와 같은 calc-core vat()·calc-ui) ----------
-const VAT_URL = { ko: url('vat'), en: `${SITE}/en/calc/vat/`, ja: `${SITE}/ja/calc/vat/` };
-const VAT_ALTS = `\n<link rel="alternate" hreflang="ko" href="${VAT_URL.ko}"><link rel="alternate" hreflang="en" href="${VAT_URL.en}"><link rel="alternate" hreflang="ja" href="${VAT_URL.ja}"><link rel="alternate" hreflang="x-default" href="${VAT_URL.ko}">`;
+const VAT_URL = { ko: url('vat'), en: `${SITE}/en/calc/vat/`, ja: `${SITE}/ja/calc/vat/`, es: `${SITE}/es/calc/vat/`, 'pt-br': `${SITE}/pt-br/calc/vat/` };
+const VAT_ALTS = alts6(VAT_URL);
 export const VAT_LOC = {
   en: {
     og: 'en_US', brand: 'Daily Calculators', name: 'VAT calculator',
@@ -417,6 +453,40 @@ export const VAT_LOC = {
     topHome: '/ja/', topText: '毎日ウェブゲーム →', nav: [['/calc/vat/', '한국어 (ko)'], ['/en/calc/vat/', 'English (en)'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機'], ['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/discount/', '割引計算機'], ['/ja/', '毎日ウェブゲーム ホーム']], navLabel: '言語とホーム',
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: '消費税計算機',
+  },
+  es: {
+    og: 'es_ES', brand: 'Calculadoras diarias', name: 'Calculadora de IVA',
+    title: 'Calculadora de IVA – Añadir o quitar IVA de un precio | Juego Web Diario',
+    desc: 'Añade el IVA a un precio sin impuestos o quítalo de un precio final. Gratis, sin registro.',
+    lead: 'Añade el IVA a un precio sin impuestos o quítalo de un precio final. Gratis, sin registro.',
+    leadNote: 'La tasa por defecto es 10 %. Escribe cualquier tasa de 0 a 100 y se recalcula al instante.',
+    modes: [['total', 'Final → base + IVA'], ['supply', 'Base → final']], modeLabel: 'Modo de cálculo',
+    amount: 'Importe', rate: 'Tasa de IVA (%)',
+    result: 'Resultado', copy: 'Copiar resultado', share: 'Compartir resultado', shareNote: 'Compartir es opcional. El enlace solo contiene los números que escribiste.',
+    how: ['Base → IVA = base × tasa, redondeado hacia abajo al céntimo. Final = base + IVA.', 'Final → base = final ÷ (1 + tasa), redondeado al céntimo. IVA = final − base.', 'Así, base + IVA siempre es igual al precio final.'],
+    ex: ['Un precio final de 110,00 al 10 % es base 100,00 + IVA 10,00.', 'Un precio final de 100,00 al 10 % es base 90,91 + IVA 9,09.', 'Una base de 123,45 al 10 % da IVA 12,34 y precio final 135,79.'],
+    faq: [['¿Qué tasa de IVA usa la calculadora por defecto?', 'Empieza en 10 %. Cambia el campo de tasa a cualquier cifra de 0 a 100 para adaptarla a tu país o a tu producto.'], ['¿Cómo quito el IVA de un precio que ya lo incluye?', 'Elige «Final → base + IVA», escribe el precio pagado y verás la base y el IVA incluido. La calculadora divide entre 1 más la tasa.'], ['¿Cómo se redondean los importes?', 'El IVA que se añade a una base se redondea hacia abajo al céntimo. Al calcular desde el precio final, la base se redondea al céntimo más cercano. Tu programa de facturación puede redondear distinto, así que revisa tus propias normas.']],
+    h2: { how: 'Cómo se calcula', ex: 'Ejemplos', faq: 'Preguntas frecuentes' }, note: 'Solo como referencia. Consulta las normas fiscales de tu país.',
+    topHome: '/es/', topText: 'Juego Web Diario →', nav: NAV_VAT_ES, navLabel: 'Idiomas e inicio',
+    foot: '© Juego Web Diario · playtoday.cloud · <a href="/es/about/">Acerca de</a> · <a href="/es/privacy/">Privacidad</a> · Solo como referencia.',
+    app: 'Calculadora de IVA',
+  },
+  'pt-br': {
+    og: 'pt_BR', brand: 'Calculadoras diárias', name: 'Calculadora de imposto sobre o valor (IVA)',
+    title: 'Calculadora de IVA/imposto – Somar ou retirar imposto do preço | Jogo Web Diário',
+    desc: 'Some o imposto a um preço líquido ou retire-o de um preço final. Grátis, sem cadastro.',
+    lead: 'Some o imposto a um preço líquido ou retire-o de um preço final. Grátis, sem cadastro.',
+    leadNote: 'A alíquota padrão é 10%. Digite qualquer alíquota de 0 a 100 e o cálculo é refeito na hora.',
+    modes: [['total', 'Final → líquido + imposto'], ['supply', 'Líquido → final']], modeLabel: 'Modo de cálculo',
+    amount: 'Valor', rate: 'Alíquota (%)',
+    result: 'Resultado', copy: 'Copiar resultado', share: 'Compartilhar resultado', shareNote: 'Compartilhar é opcional. O link contém apenas os números que você digitou.',
+    how: ['Líquido → imposto = líquido × alíquota, arredondado para baixo ao centavo. Final = líquido + imposto.', 'Final → líquido = final ÷ (1 + alíquota), arredondado ao centavo. Imposto = final − líquido.', 'Assim, líquido + imposto é sempre igual ao preço final.'],
+    ex: ['Um preço final de 110,00 a 10% é líquido 100,00 + imposto 10,00.', 'Um preço final de 100,00 a 10% é líquido 90,91 + imposto 9,09.', 'Um líquido de 123,45 a 10% dá imposto 12,34 e preço final 135,79.'],
+    faq: [['Qual alíquota a calculadora usa por padrão?', 'Começa em 10%. Mude o campo de alíquota para qualquer valor de 0 a 100 conforme o seu país ou produto.'], ['Como retiro o imposto de um preço que já o inclui?', 'Escolha «Final → líquido + imposto», digite o preço pago e aparecem o valor líquido e o imposto embutido. A calculadora divide por 1 mais a alíquota.'], ['Como os valores são arredondados?', 'O imposto somado a um valor líquido é arredondado para baixo ao centavo. No cálculo a partir do preço final, o líquido é arredondado ao centavo mais próximo. Seu sistema de notas pode arredondar diferente, então confira suas próprias regras.']],
+    h2: { how: 'Como é calculado', ex: 'Exemplos', faq: 'Perguntas frequentes' }, note: 'Apenas para referência. Consulte as regras fiscais do seu país.',
+    topHome: '/pt-br/', topText: 'Jogo Web Diário →', nav: NAV_VAT_PT, navLabel: 'Idiomas e início',
+    foot: '© Jogo Web Diário · playtoday.cloud · <a href="/pt-br/about/">Sobre</a> · <a href="/pt-br/privacy/">Privacidade</a> · Apenas para referência.',
+    app: 'Calculadora de imposto sobre o valor (IVA)',
   },
 };
 function vatLocPage(lang) {
@@ -629,7 +699,7 @@ const ALTS_OF = (u) => `\n<link rel="alternate" hreflang="ko" href="${u.ko}"><li
 const UNIT_ALTS = ALTS_OF(UNIT_URL), INTEREST_ALTS = ALTS_OF(INTEREST_URL);
 const NAV_EN = [['/en/calc/percent/', 'Percentage calculator'], ['/en/calc/discount/', 'Discount calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator']];
 const NAV_JA = [['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/discount/', '割引計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機']];
-const EXTRA_NAV = { es: [['/es/calc/percent/', 'Calculadora de porcentaje'], ['/es/calc/unit/', 'Conversor de unidades'], ['/es/calc/discount/', 'Calculadora de descuento'], ['/es/calc/interest/', 'Calculadora de interés compuesto']], 'pt-br': [['/pt-br/calc/percent/', 'Calculadora de porcentagem'], ['/pt-br/calc/unit/', 'Conversor de unidades'], ['/pt-br/calc/discount/', 'Calculadora de desconto'], ['/pt-br/calc/interest/', 'Calculadora de juros compostos']], en: [['/en/calc/unit/', 'Unit converter'], ['/en/calc/interest/', 'Compound interest calculator']], ja: [['/ja/calc/unit/', '単位変換'], ['/ja/calc/interest/', '複利計算機']] };
+const EXTRA_NAV = { es: [['/es/calc/percent/', 'Calculadora de porcentaje'], ['/es/calc/unit/', 'Conversor de unidades'], ['/es/calc/discount/', 'Calculadora de descuento'], ['/es/calc/interest/', 'Calculadora de interés compuesto'], ['/es/calc/date/', 'Calculadora de fechas'], ['/es/calc/vat/', 'Calculadora de IVA']], 'pt-br': [['/pt-br/calc/percent/', 'Calculadora de porcentagem'], ['/pt-br/calc/unit/', 'Conversor de unidades'], ['/pt-br/calc/discount/', 'Calculadora de desconto'], ['/pt-br/calc/interest/', 'Calculadora de juros compostos'], ['/pt-br/calc/date/', 'Calculadora de datas'], ['/pt-br/calc/vat/', 'Calculadora de IVA/imposto']], en: [['/en/calc/unit/', 'Unit converter'], ['/en/calc/interest/', 'Compound interest calculator']], ja: [['/ja/calc/unit/', '単位変換'], ['/ja/calc/interest/', '複利計算機']] };
 const LOCFOOT = { en: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.', ja: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。' };
 const COMMON_EN = { og: 'en_US', brand: 'Daily Calculators', result: 'Result', copy: 'Copy result', share: 'Share result', shareNote: 'Sharing is optional. The link only contains the numbers you entered.', h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'For reference only. Check important figures yourself.', topHome: '/en/', topText: 'Daily Web Game →', navLabel: 'Languages and home', foot: LOCFOOT.en };
 const COMMON_JA = { og: 'ja_JP', brand: '今日の計算機', result: '結果', copy: '結果をコピー', share: '結果を共有', shareNote: '共有は任意です。リンクには入力した数字だけが入ります。', h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '参考用の計算です。', topHome: '/ja/', topText: '毎日ウェブゲーム →', navLabel: '言語とホーム', foot: LOCFOOT.ja };
@@ -757,7 +827,7 @@ export function buildCalc() {
   for (const s of SLUGS) { mkdirSync(`${ROOT}public/calc/${s}`, { recursive: true }); writeFileSync(`${ROOT}public/calc/${s}/index.html`, calcPage(s)); out.push(url(s)); }
   writeFileSync(`${ROOT}public/calc/rates.json`, JSON.stringify(RATES, null, 2) + '\n');
   for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/age`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/age/index.html`, ageLocPage(l)); out.push(AGE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/date`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/date/index.html`, dateLocPage(l)); out.push(DATE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/vat`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/vat/index.html`, vatLocPage(l)); out.push(VAT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/percent`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/percent/index.html`, percentLocPage(l)); out.push(PERCENT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/discount`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/discount/index.html`, discountLocPage(l)); out.push(DISCOUNT_URL[l]); for (const [sl, fn, U] of [['unit', unitLocPage, UNIT_URL], ['interest', interestLocPage, INTEREST_URL]]) { mkdirSync(`${ROOT}public/${l}/calc/${sl}`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/${sl}/index.html`, fn(l)); out.push(U[l]); } }
-  for (const l of ['es', 'pt-br']) { for (const [sl, fn, U] of [['percent', percentLocPage, PERCENT_URL], ['unit', unitLocPage, UNIT_URL], ['discount', discountLocPage, DISCOUNT_URL], ['interest', interestLocPage, INTEREST_URL]]) { mkdirSync(`${ROOT}public/${l}/calc/${sl}`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/${sl}/index.html`, fn(l)); out.push(U[l]); } }
+  for (const l of ['es', 'pt-br']) { for (const [sl, fn, U] of [['percent', percentLocPage, PERCENT_URL], ['unit', unitLocPage, UNIT_URL], ['discount', discountLocPage, DISCOUNT_URL], ['interest', interestLocPage, INTEREST_URL], ['date', dateLocPage, DATE_URL], ['vat', vatLocPage, VAT_URL]]) { mkdirSync(`${ROOT}public/${l}/calc/${sl}`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/${sl}/index.html`, fn(l)); out.push(U[l]); } }
   return out;
 }
 
