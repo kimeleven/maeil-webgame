@@ -530,8 +530,8 @@ function percentLocPage(lang) {
 }
 
 // ---------- 1206-21: 할인 계산기 en·ja (discount 1종, 계산은 ko 와 같은 calc-core discount()·calc-ui) ----------
-const DISCOUNT_URL = { ko: url('discount'), en: `${SITE}/en/calc/discount/`, ja: `${SITE}/ja/calc/discount/` };
-var DISCOUNT_ALTS = `\n<link rel="alternate" hreflang="ko" href="${DISCOUNT_URL.ko}"><link rel="alternate" hreflang="en" href="${DISCOUNT_URL.en}"><link rel="alternate" hreflang="ja" href="${DISCOUNT_URL.ja}"><link rel="alternate" hreflang="x-default" href="${DISCOUNT_URL.ko}">`;
+const DISCOUNT_URL = { ko: url('discount'), en: `${SITE}/en/calc/discount/`, ja: `${SITE}/ja/calc/discount/`, es: `${SITE}/es/calc/discount/`, 'pt-br': `${SITE}/pt-br/calc/discount/` };
+var DISCOUNT_ALTS = `\n<link rel="alternate" hreflang="ko" href="${DISCOUNT_URL.ko}"><link rel="alternate" hreflang="en" href="${DISCOUNT_URL.en}"><link rel="alternate" hreflang="ja" href="${DISCOUNT_URL.ja}"><link rel="alternate" hreflang="es" href="${DISCOUNT_URL.es}"><link rel="alternate" hreflang="pt-br" href="${DISCOUNT_URL['pt-br']}"><link rel="alternate" hreflang="x-default" href="${DISCOUNT_URL.ko}">`;
 export const DISCOUNT_LOC = {
   en: {
     og: 'en_US', brand: 'Daily Calculators', name: 'Discount calculator',
@@ -567,6 +567,40 @@ export const DISCOUNT_LOC = {
     foot: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。',
     app: '割引計算機',
   },
+  es: {
+    og: 'es_ES', brand: 'Calculadoras diarias', name: 'Calculadora de descuento',
+    title: 'Calculadora de descuento – Precio final con X% | Juego Web Diario',
+    desc: 'Calcula el precio final y cuánto ahorras con un descuento. Gratis, sin registro.',
+    lead: 'Calcula el precio final y cuánto ahorras con un descuento. Gratis, sin registro.',
+    leadNote: 'Si hay un segundo descuento, añádelo para ver la tasa real combinada.',
+    modes: [['rate', 'Calcular el precio final'], ['sale', 'Calcular el % de descuento']], modeLabel: 'Modo de cálculo',
+    labels: { p: 'Precio original', r: 'Descuento (%)', r2: 'Descuento extra (%, opcional)', s: 'Precio final' },
+    result: 'Resultado', copy: 'Copiar resultado', share: 'Compartir resultado', shareNote: 'Compartir es opcional. El enlace solo contiene los números que escribiste.',
+    how: ['Precio final = precio original × (1 − descuento), redondeado a un número entero.', 'Los descuentos sucesivos se multiplican: (1 − 20%) × (1 − 10%) = 0,72, es decir, un 28% en total.', '% de descuento = (precio original − precio final) ÷ precio original × 100.'],
+    ex: ['Un precio de 100 con 20% de descuento y luego otro 10% queda en 72 (28% en total).', '39,90 con 30% de descuento son 27,93, que se muestra como 28 al redondear.', 'Comprar por 75 algo que cuesta 100 es un 25% de descuento.'],
+    faq: [['¿Cómo calculo el precio final con descuento?', 'Multiplica el precio original por (1 − descuento ÷ 100). Por ejemplo, 100 con 20% de descuento es 100 × 0,8 = 80, así que ahorras 20.'], ['¿Cómo se redondea el resultado?', 'El precio final se redondea a un número entero. Algunas tiendas redondean hacia abajo, así que comprueba el precio al pagar.'], ['¿Incluye impuestos o comisiones?', 'No. El cálculo no incluye impuestos, envío ni comisiones. Súmalos aparte si los necesitas.']],
+    h2: { how: 'Cómo se calcula', ex: 'Ejemplos', faq: 'Preguntas frecuentes' }, note: 'Solo como referencia. Comprueba tú las cifras importantes.',
+    topHome: '/es/', topText: 'Juego Web Diario →', nav: [['/calc/discount/', '한국어 (ko)'], ['/en/calc/discount/', 'English (en)'], ['/ja/calc/discount/', '日本語 (ja)'], ['/pt-br/calc/discount/', 'Português (pt-br)'], ['/es/calc/percent/', 'Calculadora de porcentaje'], ['/es/calc/unit/', 'Conversor de unidades'], ['/es/calc/interest/', 'Calculadora de interés compuesto'], ['/es/', 'Inicio de Juego Web Diario']], navLabel: 'Idiomas e inicio',
+    foot: '© Juego Web Diario · playtoday.cloud · <a href="/es/about/">Acerca de</a> · <a href="/es/privacy/">Privacidad</a> · Solo como referencia.',
+    app: 'Calculadora de descuento',
+  },
+  'pt-br': {
+    og: 'pt_BR', brand: 'Calculadoras diárias', name: 'Calculadora de desconto',
+    title: 'Calculadora de desconto – Preço final com X% | Jogo Web Diário',
+    desc: 'Calcule o preço final e quanto você economiza com um desconto. Grátis, sem cadastro.',
+    lead: 'Calcule o preço final e quanto você economiza com um desconto. Grátis, sem cadastro.',
+    leadNote: 'Se houver um segundo desconto, adicione-o para ver a taxa real combinada.',
+    modes: [['rate', 'Calcular o preço final'], ['sale', 'Calcular o % de desconto']], modeLabel: 'Modo de cálculo',
+    labels: { p: 'Preço original', r: 'Desconto (%)', r2: 'Desconto extra (%, opcional)', s: 'Preço final' },
+    result: 'Resultado', copy: 'Copiar resultado', share: 'Compartilhar resultado', shareNote: 'Compartilhar é opcional. O link contém apenas os números que você digitou.',
+    how: ['Preço final = preço original × (1 − desconto), arredondado para um número inteiro.', 'Descontos em sequência se multiplicam: (1 − 20%) × (1 − 10%) = 0,72, ou seja, 28% no total.', '% de desconto = (preço original − preço final) ÷ preço original × 100.'],
+    ex: ['Um preço de 100 com 20% de desconto e depois mais 10% fica em 72 (28% no total).', '39,90 com 30% de desconto dá 27,93, exibido como 28 ao arredondar.', 'Comprar por 75 algo que custa 100 é 25% de desconto.'],
+    faq: [['Como calculo o preço final com desconto?', 'Multiplique o preço original por (1 − desconto ÷ 100). Por exemplo, 100 com 20% de desconto é 100 × 0,8 = 80, então você economiza 20.'], ['Como o resultado é arredondado?', 'O preço final é arredondado para um número inteiro. Algumas lojas arredondam para baixo, então confira o valor no pagamento.'], ['Inclui impostos ou taxas?', 'Não. O cálculo não inclui impostos, frete nem taxas. Some-os à parte se precisar.']],
+    h2: { how: 'Como é calculado', ex: 'Exemplos', faq: 'Perguntas frequentes' }, note: 'Apenas para referência. Confira você mesmo os valores importantes.',
+    topHome: '/pt-br/', topText: 'Jogo Web Diário →', nav: [['/calc/discount/', '한국어 (ko)'], ['/en/calc/discount/', 'English (en)'], ['/ja/calc/discount/', '日本語 (ja)'], ['/es/calc/discount/', 'Español (es)'], ['/pt-br/calc/percent/', 'Calculadora de porcentagem'], ['/pt-br/calc/unit/', 'Conversor de unidades'], ['/pt-br/calc/interest/', 'Calculadora de juros compostos'], ['/pt-br/', 'Início do Jogo Web Diário']], navLabel: 'Idiomas e início',
+    foot: '© Jogo Web Diário · playtoday.cloud · <a href="/pt-br/about/">Sobre</a> · <a href="/pt-br/privacy/">Privacidade</a> · Apenas para referência.',
+    app: 'Calculadora de desconto',
+  },
 };
 function discountLocPage(lang) {
   const t = DISCOUNT_LOC[lang], canon = DISCOUNT_URL[lang], D = DISC_TX[lang];
@@ -592,10 +626,10 @@ function discountLocPage(lang) {
 const U2 = (slug) => ({ ko: url(slug), en: `${SITE}/en/calc/${slug}/`, ja: `${SITE}/ja/calc/${slug}/`, es: `${SITE}/es/calc/${slug}/`, 'pt-br': `${SITE}/pt-br/calc/${slug}/` });
 const UNIT_URL = U2('unit'), INTEREST_URL = U2('interest');
 const ALTS_OF = (u) => `\n<link rel="alternate" hreflang="ko" href="${u.ko}"><link rel="alternate" hreflang="en" href="${u.en}"><link rel="alternate" hreflang="ja" href="${u.ja}"><link rel="alternate" hreflang="es" href="${u.es}"><link rel="alternate" hreflang="pt-br" href="${u['pt-br']}"><link rel="alternate" hreflang="x-default" href="${u.ko}">`;
-const UNIT_ALTS = ALTS_OF(UNIT_URL), INTEREST_ALTS = ALTS_OF(INTEREST_URL).replace(/<link rel="alternate" hreflang="(es|pt-br)"[^>]*>/g, '');
+const UNIT_ALTS = ALTS_OF(UNIT_URL), INTEREST_ALTS = ALTS_OF(INTEREST_URL);
 const NAV_EN = [['/en/calc/percent/', 'Percentage calculator'], ['/en/calc/discount/', 'Discount calculator'], ['/en/calc/vat/', 'VAT calculator'], ['/en/calc/date/', 'Date calculator'], ['/en/calc/dday/', 'D-day calculator'], ['/en/calc/age/', 'Korean age calculator']];
 const NAV_JA = [['/ja/calc/percent/', 'パーセント計算機'], ['/ja/calc/discount/', '割引計算機'], ['/ja/calc/vat/', '消費税計算機'], ['/ja/calc/date/', '日付計算機'], ['/ja/calc/dday/', 'D-day計算機'], ['/ja/calc/age/', '満年齢計算機']];
-const EXTRA_NAV = { es: [['/es/calc/percent/', 'Calculadora de porcentaje'], ['/es/calc/unit/', 'Conversor de unidades']], 'pt-br': [['/pt-br/calc/percent/', 'Calculadora de porcentagem'], ['/pt-br/calc/unit/', 'Conversor de unidades']], en: [['/en/calc/unit/', 'Unit converter'], ['/en/calc/interest/', 'Compound interest calculator']], ja: [['/ja/calc/unit/', '単位変換'], ['/ja/calc/interest/', '複利計算機']] };
+const EXTRA_NAV = { es: [['/es/calc/percent/', 'Calculadora de porcentaje'], ['/es/calc/unit/', 'Conversor de unidades'], ['/es/calc/discount/', 'Calculadora de descuento'], ['/es/calc/interest/', 'Calculadora de interés compuesto']], 'pt-br': [['/pt-br/calc/percent/', 'Calculadora de porcentagem'], ['/pt-br/calc/unit/', 'Conversor de unidades'], ['/pt-br/calc/discount/', 'Calculadora de desconto'], ['/pt-br/calc/interest/', 'Calculadora de juros compostos']], en: [['/en/calc/unit/', 'Unit converter'], ['/en/calc/interest/', 'Compound interest calculator']], ja: [['/ja/calc/unit/', '単位変換'], ['/ja/calc/interest/', '複利計算機']] };
 const LOCFOOT = { en: '© Daily Web Game · playtoday.cloud · <a href="/en/about/">About</a> · <a href="/en/privacy/">Privacy</a> · For reference only.', ja: '© 毎日ウェブゲーム · playtoday.cloud · <a href="/ja/about/">概要</a> · <a href="/ja/privacy/">プライバシー</a> · 参考用の計算です。' };
 const COMMON_EN = { og: 'en_US', brand: 'Daily Calculators', result: 'Result', copy: 'Copy result', share: 'Share result', shareNote: 'Sharing is optional. The link only contains the numbers you entered.', h2: { how: 'How it is calculated', ex: 'Examples', faq: 'FAQ' }, note: 'For reference only. Check important figures yourself.', topHome: '/en/', topText: 'Daily Web Game →', navLabel: 'Languages and home', foot: LOCFOOT.en };
 const COMMON_JA = { og: 'ja_JP', brand: '今日の計算機', result: '結果', copy: '結果をコピー', share: '結果を共有', shareNote: '共有は任意です。リンクには入力した数字だけが入ります。', h2: { how: '計算方法', ex: '例', faq: 'よくある質問' }, note: '参考用の計算です。', topHome: '/ja/', topText: '毎日ウェブゲーム →', navLabel: '言語とホーム', foot: LOCFOOT.ja };
@@ -657,6 +691,24 @@ export const INTEREST_LOC = {
     ex: ['毎月10万円を12か月、年利3％の単利で積み立てると、利息は19,500円です。', '1,000万円を年利3.5％の単利で1年間預けると、利息は35万円です。', '同じ1,000万円を年利3％の月複利で1年間預けると、利息は304,159円です。'],
     faq: [['単利と複利の違いは？', '単利は元本にだけ利息がつきます。複利は元本に、すでについた利息を足した金額に利息がつくので、預ける期間が長いほど増え方が大きくなります。'], ['年複利と月複利はどちらを選べばよいですか？', 'この計算機では単利と月複利を選べます。月複利は毎月利息が元本に加わるため、同じ年利の単利より満期の金額がわずかに大きくなります。'], ['税金は含まれますか？', 'いいえ。結果はすべて税引前です。税制は国や口座の種類によって異なるので、ご自身の条件を確認してください。']],
     app: '複利計算機' },
+  es: { og: 'es_ES', brand: 'Calculadoras diarias', result: 'Resultado', copy: 'Copiar resultado', share: 'Compartir resultado', shareNote: 'Compartir es opcional. El enlace solo contiene los números que escribiste.', h2: { how: 'Cómo se calcula', ex: 'Ejemplos', faq: 'Preguntas frecuentes' }, note: 'Solo como referencia. Comprueba tú las cifras importantes.', topHome: '/es/', topText: 'Juego Web Diario →', navLabel: 'Idiomas e inicio', foot: '© Juego Web Diario · playtoday.cloud · <a href="/es/about/">Acerca de</a> · <a href="/es/privacy/">Privacidad</a> · Solo como referencia.',
+    name: 'Calculadora de interés compuesto',
+    title: 'Calculadora de interés compuesto – Capital e intereses | Juego Web Diario',
+    desc: 'Calcula el capital final y los intereses según tasa y plazo. Gratis, sin registro.',
+    lead: 'Calcula el capital final y los intereses según tasa y plazo. Gratis, sin registro.', leadNote: 'Elige interés simple o capitalización mensual. Los resultados son antes de impuestos.',
+    how: ['Ahorro con interés simple = cuota mensual × n(n+1)/2 × tasa anual ÷ 12 (n = número de meses).', 'Depósito con interés simple = capital × tasa anual × meses ÷ 12.', 'La capitalización mensual suma cada mes la tasa anual ÷ 12: capital × ((1 + tasa ÷ 12)^meses − 1). El interés se redondea hacia abajo a una unidad entera.'],
+    ex: ['Ahorrar 100.000 al mes durante 12 meses al 3% de interés simple genera 19.500 de intereses.', 'Un depósito único de 10.000.000 durante 1 año al 3,5% de interés simple genera 350.000.', 'Los mismos 10.000.000 al 3% con capitalización mensual durante 1 año generan 304.159.'],
+    faq: [['¿Cómo se calcula el interés compuesto?', 'Cada mes se suma al capital el interés ganado (tasa anual ÷ 12), y el mes siguiente el interés se calcula sobre el nuevo total. Por eso crece más rápido que el interés simple.'], ['¿Cómo se redondean los resultados?', 'El interés se redondea hacia abajo a una unidad entera y los importes se muestran sin decimales. Tu banco puede redondear de otra forma.'], ['¿Se incluyen impuestos y comisiones?', 'No. Todos los resultados son antes de impuestos y no incluyen comisiones. Las normas varían según el país y el tipo de cuenta, así que consulta las que te apliquen.']],
+    app: 'Calculadora de interés compuesto' },
+  'pt-br': { og: 'pt_BR', brand: 'Calculadoras diárias', result: 'Resultado', copy: 'Copiar resultado', share: 'Compartilhar resultado', shareNote: 'Compartilhar é opcional. O link contém apenas os números que você digitou.', h2: { how: 'Como é calculado', ex: 'Exemplos', faq: 'Perguntas frequentes' }, note: 'Apenas para referência. Confira você mesmo os valores importantes.', topHome: '/pt-br/', topText: 'Jogo Web Diário →', navLabel: 'Idiomas e início', foot: '© Jogo Web Diário · playtoday.cloud · <a href="/pt-br/about/">Sobre</a> · <a href="/pt-br/privacy/">Privacidade</a> · Apenas para referência.',
+    name: 'Calculadora de juros compostos',
+    title: 'Calculadora de juros compostos – Montante e juros | Jogo Web Diário',
+    desc: 'Calcule o montante final e os juros por taxa e prazo. Grátis, sem cadastro.',
+    lead: 'Calcule o montante final e os juros por taxa e prazo. Grátis, sem cadastro.', leadNote: 'Escolha juros simples ou capitalização mensal. Os resultados são antes de impostos.',
+    how: ['Poupança com juros simples = aporte mensal × n(n+1)/2 × taxa anual ÷ 12 (n = número de meses).', 'Depósito com juros simples = capital × taxa anual × meses ÷ 12.', 'A capitalização mensal soma a cada mês a taxa anual ÷ 12: capital × ((1 + taxa ÷ 12)^meses − 1). Os juros são arredondados para baixo para uma unidade inteira.'],
+    ex: ['Poupar 100.000 por mês durante 12 meses a 3% de juros simples rende 19.500 de juros.', 'Um depósito único de 10.000.000 por 1 ano a 3,5% de juros simples rende 350.000.', 'Os mesmos 10.000.000 a 3% com capitalização mensal por 1 ano rendem 304.159.'],
+    faq: [['Como são calculados os juros compostos?', 'A cada mês os juros ganhos (taxa anual ÷ 12) são somados ao capital, e no mês seguinte os juros são calculados sobre o novo total. Por isso cresce mais rápido que os juros simples.'], ['Como os resultados são arredondados?', 'Os juros são arredondados para baixo para uma unidade inteira e os valores aparecem sem casas decimais. Seu banco pode arredondar de outra forma.'], ['Impostos e taxas estão incluídos?', 'Não. Todos os resultados são antes de impostos e não incluem taxas. As regras variam por país e tipo de conta, então confira as que se aplicam a você.']],
+    app: 'Calculadora de juros compostos' },
 };
 function locCalc(slug, lang, T, URLS, ALTS, formFn) {
   const t = T[lang], canon = URLS[lang];
@@ -705,7 +757,7 @@ export function buildCalc() {
   for (const s of SLUGS) { mkdirSync(`${ROOT}public/calc/${s}`, { recursive: true }); writeFileSync(`${ROOT}public/calc/${s}/index.html`, calcPage(s)); out.push(url(s)); }
   writeFileSync(`${ROOT}public/calc/rates.json`, JSON.stringify(RATES, null, 2) + '\n');
   for (const l of ['en', 'ja']) { mkdirSync(`${ROOT}public/${l}/calc/dday`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/dday/index.html`, ddayLocPage(l)); out.push(DDAY_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/age`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/age/index.html`, ageLocPage(l)); out.push(AGE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/date`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/date/index.html`, dateLocPage(l)); out.push(DATE_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/vat`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/vat/index.html`, vatLocPage(l)); out.push(VAT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/percent`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/percent/index.html`, percentLocPage(l)); out.push(PERCENT_URL[l]); mkdirSync(`${ROOT}public/${l}/calc/discount`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/discount/index.html`, discountLocPage(l)); out.push(DISCOUNT_URL[l]); for (const [sl, fn, U] of [['unit', unitLocPage, UNIT_URL], ['interest', interestLocPage, INTEREST_URL]]) { mkdirSync(`${ROOT}public/${l}/calc/${sl}`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/${sl}/index.html`, fn(l)); out.push(U[l]); } }
-  for (const l of ['es', 'pt-br']) { for (const [sl, fn, U] of [['percent', percentLocPage, PERCENT_URL], ['unit', unitLocPage, UNIT_URL]]) { mkdirSync(`${ROOT}public/${l}/calc/${sl}`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/${sl}/index.html`, fn(l)); out.push(U[l]); } }
+  for (const l of ['es', 'pt-br']) { for (const [sl, fn, U] of [['percent', percentLocPage, PERCENT_URL], ['unit', unitLocPage, UNIT_URL], ['discount', discountLocPage, DISCOUNT_URL], ['interest', interestLocPage, INTEREST_URL]]) { mkdirSync(`${ROOT}public/${l}/calc/${sl}`, { recursive: true }); writeFileSync(`${ROOT}public/${l}/calc/${sl}/index.html`, fn(l)); out.push(U[l]); } }
   return out;
 }
 
