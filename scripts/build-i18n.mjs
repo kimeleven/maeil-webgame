@@ -96,6 +96,9 @@ function shell(l, page, suf, main, opts = {}) {
 const hwBanner = (D) => `<aside class="hw-banner" aria-label="Notice"><b>${esc(D.halloween.banner)}</b><span>${esc(D.halloween.sub)}</span></aside>`;
 const charImg = (c, size = 96, alt = '') => `<img src="/img/chars/${c}.svg" width="${size}" height="${size}" alt="${esc(alt)}" loading="lazy">`;
 
+// 1209 노출 쿼리 랜딩 CTA (ko만, t_6578ed06)
+const KO_CTA = { ko: { lobby: '30초 한 판 시작하기', qb: '지금 한 판 하기', qb2: '다른 게임 보기' } };
+
 const faqHtml = (D) => `<div class="prose" data-faq><h2>FAQ</h2><h3>${esc(D.faq.q1)}</h3><p>${esc(D.faq.a1)}</p><h3>${esc(D.faq.q2)}</h3><p>${esc(D.faq.a2)}</p></div>`;
 
 function pageBody(l, key) {
@@ -103,7 +106,7 @@ function pageBody(l, key) {
   const disc = `<p class="disc" data-disclaimer>${esc(q.disclaimer)}</p>`;
   if (key === 'lobby') {
     const c = D.lobby.cards;
-    return `${hwBanner(D)}<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(D.lobby.h1)}</h1><p>${esc(D.lobby.sub)}<span data-from="0" data-until="1794495600000" hidden> ${esc(D.lobby.subSeason)}</span><span data-from="1794495600000" data-until="1796050800000" hidden> ${esc(D.lobby.subSeason2)}</span><span data-from="1796050800000" data-until="1798729200000" hidden> ${esc(D.lobby.subSeason3)}</span></p><p class=\"muted\">${esc(D.lobby.adj)}</p><p data-from="1796050800000" data-until="${XMAS_LINK_UNTIL}"><a href="/${l}/christmas/" data-xmas-link>${esc(D.lobby.xmasLink)}</a></p></section>
+    return `${hwBanner(D)}<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(D.lobby.h1)}</h1>${KO_CTA[l] ? `<div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(KO_CTA[l].lobby)}</a></div>` : ''}<p>${esc(D.lobby.sub)}<span data-from="0" data-until="1794495600000" hidden> ${esc(D.lobby.subSeason)}</span><span data-from="1794495600000" data-until="1796050800000" hidden> ${esc(D.lobby.subSeason2)}</span><span data-from="1796050800000" data-until="1798729200000" hidden> ${esc(D.lobby.subSeason3)}</span></p><p class=\"muted\">${esc(D.lobby.adj)}</p><p data-from="1796050800000" data-until="${XMAS_LINK_UNTIL}"><a href="/${l}/christmas/" data-xmas-link>${esc(D.lobby.xmasLink)}</a></p></section>
 ${l === 'ko' ? PUZZLE_HOME + CALC_HOME + '<section><h2>심심할 때 5분게임, 30초면 시작</h2><p class="muted">5분게임 찾는 중이라면 게이트 러시 한 판부터. <a href="/ko/webgame/">웹겜 모아보기</a></p></section>' : ''}<nav class="grid3" aria-label="${esc(D.brand)}">
 <a class="card cat hl" href="/${l}/play/gate-rush/" aria-label="${esc(c.play.aria)}"><span class="tag">${esc(D.nav.play)}</span><img src="/img/gate-rush.svg" width="150" height="150" alt=""><h3>${esc(c.play.t)}</h3><p>${esc(c.play.d)}</p><span class="btn go">${esc(c.play.cta)}</span></a>
 <a class="card cat" href="/${l}/me/play-character/"><span class="tag">${esc(D.nav.me)}</span>${charImg('SPH', 150)}<h3>${esc(c.me.t)}</h3><p>${esc(c.me.d)}</p><span class="btn ghost go">${esc(c.me.cta)}</span></a>
@@ -138,7 +141,7 @@ ${l === 'ko' ? PUZZLE_HOME + CALC_HOME + '<section><h2>심심할 때 5분게임,
   }
   if (key === 'quickbreak') {
     const Q = D.quickbreak;
-    return `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(Q.h1)}</h1><p>${esc(Q.p1)}</p><p>${esc(Q.p2)}</p><div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(D.lobby.cards.play.cta)}</a><a class="btn ghost" href="/${l}/me/play-character/">${esc(D.lobby.cards.me.cta)}</a><a class="btn ghost" href="/${l}/friends/chemistry/">${esc(D.cta.chem)}</a></div><p class="muted"><a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a> · <a href="/${l}/play/commute/">${esc(D.commute.link)}</a> · <a href="/${l}/play/winter-break/">${esc(D.winter.link)}</a> · <a href="/${l}/play/magnet-harbor/">${esc(MT[l].name)}</a> · <a href="/${l}/play/echo-courier/">${esc(ET[l].name)}</a> · <a href="/${l}/play/orbit-switch/">${esc(OT[l].name)}</a></p>${faqHtml(D)}</section>`;
+    return `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(Q.h1)}</h1>${KO_CTA[l] ? `<div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(KO_CTA[l].qb)}</a><a class="btn ghost" href="/${l}/webgame/">${esc(KO_CTA[l].qb2)}</a></div>` : ''}<p>${esc(Q.p1)}</p><p>${esc(Q.p2)}</p><div class="row"><a class="btn${KO_CTA[l] ? ' ghost' : ''}" href="/${l}/play/gate-rush/">${esc(D.lobby.cards.play.cta)}</a><a class="btn ghost" href="/${l}/me/play-character/">${esc(D.lobby.cards.me.cta)}</a><a class="btn ghost" href="/${l}/friends/chemistry/">${esc(D.cta.chem)}</a></div><p class="muted"><a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a> · <a href="/${l}/play/commute/">${esc(D.commute.link)}</a> · <a href="/${l}/play/winter-break/">${esc(D.winter.link)}</a> · <a href="/${l}/play/magnet-harbor/">${esc(MT[l].name)}</a> · <a href="/${l}/play/echo-courier/">${esc(ET[l].name)}</a> · <a href="/${l}/play/orbit-switch/">${esc(OT[l].name)}</a></p>${faqHtml(D)}</section>`;
   }
   if (key === 'friendplay') {
     const F = D.friendplay;
@@ -377,7 +380,7 @@ export function build() {
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Daily Arcade', url: SITE + '/' })}</script></head>
 <body data-page="root" data-lang="en"><header class="top"><a class="logo" href="/"><i></i>Daily Arcade · 매일웹겜</a></header>
 <div class="banner" id="suggest"></div>
-<main class="wrap"><section class="hero"><h1>${esc(en.lobby.h1)}</h1><p>${esc(en.seo.lobby.desc)}</p></section>
+<main class="wrap"><section class="hero"><p class="tag">Play Today = 오늘 30초 한 판</p><h1>${esc(en.lobby.h1)}</h1><p>${esc(en.seo.lobby.desc)}</p></section>
 <nav class="langs" aria-label="Language">${LANGS.map((x) => `<a class="card" href="/${x}/" hreflang="${dict[x].htmlLang}" lang="${dict[x].htmlLang}">${esc(dict[x].langName)}<br><span class="muted">${esc(dict[x].brand)}</span></a>`).join('')}</nav>
 <section class="card" style="margin-top:20px"><h2 style="margin-top:0">${esc(en.game.name)} · ${esc(en.quiz.title)} · ${esc(en.chem.title)}</h2><p>${esc(en.lobby.sub)}</p></section></main>
 <footer><a href="/en/about/">About</a><a href="/en/privacy/">Privacy</a><span>playtoday.cloud</span></footer>
