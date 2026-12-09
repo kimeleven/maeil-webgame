@@ -244,6 +244,15 @@ test('share_cta_click: POST 202 stored, funnel.quiz.shareCtaClick by lang', asyn
   assert.ok(s.body.funnel.quiz.shareCtaClickByLang.ja >= 1);
 });
 
+// 1209-21: quiz 시작·완료·결과 도달 서버 계측 → funnel.quiz.quizStart·quizDone·resultLand (qa=1은 저장 안 됨).
+test('1209-21 quiz reach events: POST 202 stored, funnel.quiz counts +1 each, qa=1 not counted', async () => {
+  const b = (await stats()).body.funnel.quiz;
+  const r = await post({ v: 1, events: ['quiz_start', 'quiz_done', 'result_land'].map((name) => ({ id: id(), name, g: 'quiz', lang: 'ja' })).concat([{ id: id(), name: 'quiz_start', g: 'quiz', lang: 'ja', qa: '1' }]) });
+  assert.equal(r.status, 202);
+  const q = (await stats()).body.funnel.quiz;
+  assert.equal(q.quizStart - (b.quizStart || 0), 1); assert.equal(q.quizDone - (b.quizDone || 0), 1); assert.equal(q.resultLand - (b.resultLand || 0), 1);
+});
+
 test('t_9242a69d puzzle events: g=puzzle play_start/share_click accepted, others rejected', () => {
   const ev = (name, extra = {}) => ({ id: 'abcdefghijklmnop' + name.length, name, g: 'puzzle', lang: 'ko', from: 'direct', ...extra });
   assert.equal(validateBatch({ v: 1, events: [ev('play_start'), ev('share_click')] }).rows?.length, 2);
