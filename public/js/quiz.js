@@ -36,13 +36,13 @@ export function resultHtml(D, code, pct, topRow = '') {
 }
 
 export function mountQuiz(el, D) {
-  const start = () => { track('quiz_start'); return runQuiz(el, D).then(({ code, pct }) => { track('quiz_done'); showResult(el, D, code, pct, start); }); };
+  const start = () => { track('quiz_start'); gv('quiz_start'); return runQuiz(el, D).then(({ code, pct }) => { track('quiz_done'); gv('quiz_done'); showResult(el, D, code, pct, start); }); };
   el.querySelector('[data-start]')?.addEventListener('click', start);
 }
 
 export function showResult(el, D, code, pct, retry) {
   try { localStorage.setItem('play-character', JSON.stringify({ code, pct, at: Date.now() })); } catch {}
-  track('result_land', { from: 'quiz' });
+  track('result_land', { from: 'quiz' }); gv('result_land');
   el.innerHTML = resultHtml(D, code, pct, `<div class="row" data-top-actions style="margin:10px 0"><button class="btn" data-share>${esc(D.cta.share)}</button><button class="btn ghost" data-retry>${esc(D.cta.retry)}</button></div>`) + `<p class="muted" data-share-hint style="margin:16px 0 6px">${esc(D.quiz.shareHint)}</p>${D.quiz.shareSeason ? `<p class="muted" data-season-share data-from="${SEASON2_END}" data-until="${SEASON3_END}" hidden style="margin:0 0 6px">${esc(D.quiz.shareSeason)}</p>` : ''}<div class="row" style="margin-top:6px"><button class="btn ghost" data-save>${esc(D.cta.save)}</button><a class="btn ghost" href="/${D.lang}/friends/chemistry/">${esc(D.cta.chem)}</a></div><p class="status" role="status"></p>`;
   applySeason(el);
   const st = el.querySelector('.status');
