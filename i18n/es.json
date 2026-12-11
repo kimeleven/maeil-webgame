@@ -263,7 +263,7 @@
     "b": "Tranquilo(a), a solas"
    }
   ],
-  "shareText": "¡Soy '{name}'! ¿Y tú cuál eres? 10 preguntas, compara tu resultado con el mío → {url}",
+  "shareText": "¡Soy '{name}'! ¿Y tú cuál eres? Haz el test y verás nuestra química, 10 preguntas → {url}",
   "shareHint": "Envía el enlace a un amigo para que lo pruebe. Es totalmente opcional.",
   "shareSeason": "El último mes del año: ¿comparas resultados con un amigo?",
   "cardCta": "¿Qué personaje eres tú?",
