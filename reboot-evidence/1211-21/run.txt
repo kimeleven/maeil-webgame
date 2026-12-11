@@ -1,0 +1,14 @@
+ko quiz y=583 bottom=633 inView=true cta_post=true status=202
+ko rush y=296 bottom=346 inView=true cta_post=true status=202
+en quiz y=636 bottom=686 inView=true cta_post=true status=202
+en rush y=296 bottom=346 inView=true cta_post=true status=202
+ja quiz y=583 bottom=633 inView=true cta_post=true status=202
+ja rush y=296 bottom=346 inView=true cta_post=true status=202
+zh-hans quiz y=583 bottom=633 inView=true cta_post=true status=202
+zh-hans rush y=296 bottom=346 inView=true cta_post=true status=202
+es quiz y=636 bottom=686 inView=true cta_post=true status=202
+es rush y=296 bottom=346 inView=true cta_post=true status=202
+pt-br quiz y=636 bottom=686 inView=true cta_post=true status=202
+pt-br rush y=296 bottom=346 inView=true cta_post=true status=202
+readback shareCtaClick [ '"shareCtaClick":6', '"shareCtaClick":6' ]
+ALL PASS
