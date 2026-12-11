@@ -263,7 +263,7 @@
     "b": "Somewhere quiet by myself"
    }
   ],
-  "shareText": "I got '{name}'! Which character are you? 10 questions, compare results with me → {url}",
+  "shareText": "I got '{name}'! Which character are you? Take it too and we can see our chemistry, 10 questions → {url}",
   "shareHint": "Send a friend the link — see if they can beat you. Totally optional.",
   "shareSeason": "The last month of the year — compare results with a friend?",
   "cardCta": "Which character are you?",
