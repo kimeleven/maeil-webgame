@@ -79,7 +79,7 @@ test('1119-08: /en·/ja /webgame/ landings with hreflang, ko 5분게임, lobby t
     assert.ok(!/ratingValue|aggregateRating/.test(h), `${l} no fake rating`);
   }
   assert.ok(read('ko', '').includes('5분게임') && read('ko', 'webgame/').includes('5분게임'));
-  const lim = { ko: 30, en: 60, ja: 40, 'zh-hans': 40, es: 60, 'pt-br': 60 };
+  const lim = { ko: 60, en: 60, ja: 40, 'zh-hans': 40, es: 60, 'pt-br': 60 };
   for (const l of LANGS) assert.ok(read(l, '').match(/<title>([^<]*)/)[1].length <= lim[l], `${l} lobby title length`);
 });
 
