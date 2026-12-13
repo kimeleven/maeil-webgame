@@ -158,7 +158,7 @@
   },
   "start": "Launch",
   "resume": "Keep running",
-  "shareHint": "Send a friend the link — see if they can beat you. Sharing is optional.", "newRun": "New run",
+  "shareHint": "Zone {stage} — can a friend beat it? Sharing is optional.", "newRun": "New run",
   "restart": "Start over",
   "slow": "Slow (0.8×)",
   "assistNote": "Slow mode records get an ASSIST badge and can't create challenge links.",
