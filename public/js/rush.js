@@ -90,8 +90,10 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
   function record() { return { seed: run.seed, stage: run.stage, cleared: run.stage - 1, score: run.score, mods: { ...run.mods }, history: run.history, assist: run.assist, zone: g.zones[G.zoneOf(run.stage) - 1] }; }
   function screenLost() {
     const rec = record();
+    const prevBest = save.best; // 1213-21: 신기록 판정(보조 모드·첫 판 제외)
     if (!run.assist) { save.best = Math.max(save.best, rec.score); save.bestStage = Math.max(save.bestStage, rec.cleared); }
     persist();
+    const newRecord = !run.assist && prevBest > 0 && rec.score > prevBest;
     const beat = challenge && (rec.stage > challenge.stage || (rec.stage === challenge.stage && rec.score > challenge.score));
     const status = document.createElement('p'); status.className = 'status'; status.setAttribute('role', 'status');
     let busy = false;
@@ -106,7 +108,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
       if (rec.assist) return id ? `${location.origin}/${lang}/r/${id}` : location.href;
       return `${location.origin}/${lang}/c/${run.seed}-1${id ? `?vs=${id}` : ''}`;
     };
-    const challengeBtn = btn(g.challenge, '', async () => {
+    const challengeBtn = btn(g.challenge, newRecord ? 'ghost' : '', async () => {
       if (busy) return; busy = true;
       try {
         const url = await shareUrl();
@@ -129,7 +131,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
     });
     const buttons = rec.assist ? [] : [challengeBtn];
     buttons.push(
-      btn(D.cta.share, 'ghost', async () => {
+      btn(D.cta.share, newRecord ? '' : 'ghost', async () => {
         track('share_click', { from: 'rush' }); gv('share_click');
         if (busy) return; busy = true;
         try {
@@ -144,7 +146,8 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
       btn(D.cta.save, 'ghost', async () => saveCanvas(await rushCard(D, rec), `gate-rush-${rec.stage}.png`)),
     );
     buttons.push(btn(g.newRun, 'ghost', () => { run = G.createRun({ seed: run.seed }); run.assist = assist; persist(); screenReady(); }));
-    show(`<span class="tag">${rec.assist ? 'ASSIST' : 'GAME OVER'}</span><h2>${g.lostTitle}</h2><p style="font-size:30px;font-weight:800;margin:6px 0">${g.sector} ${rec.stage}</p><p>${fmt(g.lostDesc, { stage: rec.cleared, score: rec.score.toLocaleString() })}</p>${beat ? `<p class="tag">${g.beat}</p>` : ''}<p class="muted">${g.best}: ${save.bestStage} · ${save.best.toLocaleString()}</p><p class="muted" data-share-hint>${g.shareHint}</p>`, buttons);
+    show(`<span class="tag">${rec.assist ? 'ASSIST' : 'GAME OVER'}</span><h2>${g.lostTitle}</h2><p style="font-size:30px;font-weight:800;margin:6px 0">${g.sector} ${rec.stage}</p><p>${fmt(g.lostDesc, { stage: rec.cleared, score: rec.score.toLocaleString() })}</p>${beat ? `<p class="tag">${g.beat}</p>` : ''}<p class="muted">${g.best}: ${save.bestStage} · ${save.best.toLocaleString()}</p><p data-share-hint style="margin:10px 0 6px">${fmt(g.shareHint, { stage: rec.cleared })}</p>`, buttons);
+    track('result_land', { from: 'rush' }); gv('result_land'); // 1213-21: 결과 노출(공유 클릭률 분모)
     modal.append(status);
     import('./weekly.js').then(async (m) => { const c = await m.weeklyCard(lang); if (c && !ov.hidden && modal.querySelector('[data-share-hint]')) { c.style.marginTop = '12px'; modal.append(c); } }).catch(() => {});
   }

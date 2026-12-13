@@ -10,7 +10,7 @@ test('quiz_start/quiz_done/result_land: quiz만 허용, 다른 필드·게임은
   for (const name of ['quiz_start', 'quiz_done', 'result_land']) {
     assert.equal(ev({ name, g: 'quiz' }).rows.length, 1, name);
     assert.equal(ev({ name, g: 'quiz', qa: '1' }).rows.length, 0, name + ' qa');
-    for (const bad of [{ g: 'rush' }, { g: 'magnet' }, { g: 'calc' }, { g: 'quiz', via: 'shared' }, { g: 'quiz', end: 'time' }, { g: 'quiz', k: 'x' }])
+    for (const bad of [...(name === 'result_land' ? [] : [{ g: 'rush' }]), { g: 'magnet' }, { g: 'calc' }, { g: 'quiz', via: 'shared' }, { g: 'quiz', end: 'time' }, { g: 'quiz', k: 'x' }])
       assert.ok(ev({ name, ...bad }).error, name + JSON.stringify(bad));
   }
 });

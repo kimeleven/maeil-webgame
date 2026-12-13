@@ -158,7 +158,7 @@
   },
   "start": "¡Adelante!",
   "resume": "Seguir corriendo",
-  "shareHint": "Envía el enlace a un amigo y mira si te supera. Compartir es opcional.", "newRun": "Nueva expedición",
+  "shareHint": "Zona {stage}: ¿tu amigo puede superarla? Compartir es opcional.", "newRun": "Nueva expedición",
   "restart": "Empezar de cero",
   "slow": "Lento (0.8×)",
   "assistNote": "Los récords en modo lento llevan la insignia ASSIST y no generan enlaces de reto.",

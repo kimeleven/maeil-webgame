@@ -158,7 +158,7 @@
   },
   "start": "Partiu!",
   "resume": "Continuar correndo",
-  "shareHint": "Envie o link a um amigo e veja se ele te supera. Compartilhar é opcional.", "newRun": "Nova expedição",
+  "shareHint": "Zona {stage}: seu amigo consegue superar? Compartilhar é opcional.", "newRun": "Nova expedição",
   "restart": "Recomeçar do zero",
   "slow": "Devagar (0.8×)",
   "assistNote": "Recordes no modo devagar ganham o selo ASSIST e não geram link de desafio.",
