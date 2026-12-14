@@ -122,6 +122,8 @@ const PAGE_OF = { '단어묶음/': 'wg-hub', '단어묶음/오늘/': 'wg-play', 
 const NAME = { 'wg-hub': '단어 묶음', 'wg-play': '오늘의 단어 묶음', 'wg-yest': '단어 묶음 어제 정답', g2048: '오늘의 2048', sol: '오늘의 솔리테어', nono: '오늘의 노노그램', 'sd-hub': '스도쿠', 'sd-play': '오늘의 스도쿠', 'ms-hub': '지뢰찾기', 'ms-play': '오늘의 지뢰찾기' };
 const OTHER_HUB = { 단어묶음: ['스도쿠/', '스도쿠'], '2048': ['단어묶음/', '단어 묶음'], 솔리테어: ['2048/', '2048'], 노노그램: ['솔리테어/', '솔리테어'], 스도쿠: ['지뢰찾기/', '지뢰찾기'], 지뢰찾기: ['스도쿠/', '스도쿠'] };
 
+// t_755c384e: 검색 랜딩 플레이 카드(h1 바로 아래, 인라인). 문구는 사실만.
+const WG_CARD = '<div class="cta seo-card" data-seo-card="seo-ko-words"><a class="btn pri" data-seo-cta href="/ko/play/gate-rush/?from=seo-ko-words">오늘 단어 풀고, 30초 게임 한 판</a><span class="muted">무료 · 설치 불필요 · 30초</span></div>';
 function page(suf) {
   const key = PAGE_OF[suf], t = T[key], play = key.endsWith('play') || key.endsWith('yest') || ['g2048', 'sol', 'nono'].includes(key), single = ['g2048', 'sol', 'nono'].includes(key), group = suf.split('/')[0];
   const sec = t.sections.map(([h, ps]) => `<h2>${esc(h)}</h2>${ps.map((p) => `<p>${esc(p)}</p>`).join('')}`).join('');
@@ -131,13 +133,13 @@ function page(suf) {
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: '매일웹겜', item: SITE + '/ko/' }, ...(play && !single ? [{ '@type': 'ListItem', position: 2, name: group, item: abs(group + '/') }, { '@type': 'ListItem', position: 3, name: NAME[key], item: abs(suf) }] : [{ '@type': 'ListItem', position: 2, name: group, item: abs(suf) }])] },
     FAQ_LD(t.faq)] };
   const [oh, on] = OTHER_HUB[group];
-  const body = play ? `<h1>${esc(t.h1)}</h1><p class="muted">${esc(t.lead)}</p>${GAMES[key]}${SEEALSO[key]}${sec}${faq}` : `<h1>${esc(t.h1)}</h1><p>${esc(t.lead)}</p>${SEEALSO[key]}${sec}${faq}`;
+  const body = play ? `<h1>${esc(t.h1)}</h1>${key === 'wg-play' ? WG_CARD : ''}<p class="muted">${esc(t.lead)}</p>${GAMES[key]}${SEEALSO[key]}${sec}${faq}` : `<h1>${esc(t.h1)}</h1><p>${esc(t.lead)}</p>${SEEALSO[key]}${sec}${faq}`;
   const html = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07080c">
 <title>${esc(t.title)}</title><meta name="description" content="${esc(t.desc)}"><link rel="canonical" href="${abs(suf)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="매일웹겜"><meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.desc)}"><meta property="og:image" content="${SITE}/og/site-ko.png"><meta property="og:url" content="${abs(suf)}"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><script src="/js/gev.js"></script><style>${CSS}</style><script type="application/ld+json">${JSON.stringify(ld)}</script></head>
 <body data-page="${key}" data-lang="ko"><header class="top"><a class="logo" href="/ko/"><i></i>매일웹겜</a><a href="${href(oh)}" class="muted">${on} →</a></header>
-<main class="wrap">${body}${NAV}</main><footer>© 매일웹겜 · playtoday.cloud · <a href="/ko/about/">소개</a> · <a href="/ko/privacy/">개인정보</a></footer><script src="/js/puzzle-ev.js"></script></body></html>`;
+<main class="wrap">${body}${NAV}</main><footer>© 매일웹겜 · playtoday.cloud · <a href="/ko/about/">소개</a> · <a href="/ko/privacy/">개인정보</a></footer>${key === 'wg-play' ? '<script src="/js/landing.js" defer></script>' : ''}<script src="/js/puzzle-ev.js"></script></body></html>`;
   const dir = `${ROOT}public/ko/${suf}`;
   mkdirSync(dir, { recursive: true });
   writeFileSync(`${dir}index.html`, html);
