@@ -108,7 +108,7 @@ function pageBody(l, key) {
   const disc = `<p class="disc" data-disclaimer>${esc(q.disclaimer)}</p>`;
   if (key === 'lobby') {
     const c = D.lobby.cards;
-    return `${hwBanner(D)}<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(D.lobby.h1)}</h1>${KO_CTA[l] ? `<div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(KO_CTA[l].lobby)}</a></div>` : ''}<p>${esc(D.lobby.sub)}<span data-from="0" data-until="1794495600000" hidden> ${esc(D.lobby.subSeason)}</span><span data-from="1794495600000" data-until="1796050800000" hidden> ${esc(D.lobby.subSeason2)}</span><span data-from="1796050800000" data-until="1798729200000" hidden> ${esc(D.lobby.subSeason3)}</span></p><p class=\"muted\">${esc(D.lobby.adj)}</p><p data-from="1796050800000" data-until="${XMAS_LINK_UNTIL}"><a href="/${l}/christmas/" data-xmas-link>${esc(D.lobby.xmasLink)}</a></p></section>
+    return `${hwBanner(D)}<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(D.lobby.h1)}</h1>${KO_CTA[l] ? `<div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(KO_CTA[l].lobby)}</a></div>` : ''}<p>${esc(D.lobby.sub)}<span data-from="0" data-until="1794495600000" hidden> ${esc(D.lobby.subSeason)}</span><span data-from="1794495600000" data-until="1796050800000" hidden> ${esc(D.lobby.subSeason2)}</span><span data-from="1796050800000" data-until="1798729200000" hidden> ${esc(D.lobby.subSeason3)}</span></p><p class=\"muted\">${esc(D.lobby.adj)}</p><p data-from="1796050800000" data-until="${XMAS_LINK_UNTIL}"><a href="/${l}/christmas/" data-xmas-link>${esc(D.lobby.xmasLink + XMAS_HOME_SUFFIX[l])}</a></p></section>
 ${l === 'ko' ? PUZZLE_HOME + CALC_HOME + '<section><h2>심심할 때 5분게임, 30초면 시작</h2><p class="muted">5분게임 찾는 중이라면 게이트 러시 한 판부터. <a href="/ko/webgame/">웹겜 모아보기</a></p></section>' : ''}<nav class="grid3" aria-label="${esc(D.brand)}">
 <a class="card cat hl" href="/${l}/play/gate-rush/" aria-label="${esc(c.play.aria)}"><span class="tag">${esc(D.nav.play)}</span><img src="/img/gate-rush.svg" width="150" height="150" alt=""><h3>${esc(c.play.t)}</h3><p>${esc(c.play.d)}</p><span class="btn go">${esc(c.play.cta)}</span></a>
 <a class="card cat" href="/${l}/me/play-character/"><span class="tag">${esc(D.nav.me)}</span>${charImg('SPH', 150)}<h3>${esc(c.me.t)}</h3><p>${esc(c.me.d)}</p><span class="btn ghost go">${esc(c.me.cta)}</span></a>
@@ -155,7 +155,7 @@ ${l === 'ko' ? PUZZLE_HOME + CALC_HOME + '<section><h2>심심할 때 5분게임,
   }
   if (key === 'winter') {
     const W = D.winter;
-    return `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(W.h1)}</h1><p>${esc(W.p1)}</p><p>${esc(W.p2)}</p><div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(D.lobby.cards.play.cta)}</a><a class="btn ghost" href="/${l}/me/play-character/">${esc(D.lobby.cards.me.cta)}</a><a class="btn ghost" href="/${l}/friends/chemistry/">${esc(D.cta.chem)}</a></div><p class="muted"><a href="/${l}/play/quick-break/">${esc(D.quickbreak.link)}</a> · <a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a> · <a href="/${l}/play/commute/">${esc(D.commute.link)}</a> · <a href="/${l}/play/magnet-harbor/">${esc(MT[l].name)}</a> · <a href="/${l}/play/echo-courier/">${esc(ET[l].name)}</a> · <a href="/${l}/play/orbit-switch/">${esc(OT[l].name)}</a></p><p data-from="1796050800000" data-until="${XMAS_LINK_UNTIL}"><a href="/${l}/christmas/" data-xmas-link>${esc(D.lobby.xmasLink)}</a></p>${faqHtml(D)}</section>`;
+    return `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(W.h1)}</h1><p>${esc(W.p1)}</p><p>${esc(W.p2)}</p><div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(D.lobby.cards.play.cta)}</a><a class="btn ghost" href="/${l}/me/play-character/">${esc(D.lobby.cards.me.cta)}</a><a class="btn ghost" href="/${l}/friends/chemistry/">${esc(D.cta.chem)}</a></div><p class="muted"><a href="/${l}/play/quick-break/">${esc(D.quickbreak.link)}</a> · <a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a> · <a href="/${l}/play/commute/">${esc(D.commute.link)}</a> · <a href="/${l}/play/magnet-harbor/">${esc(MT[l].name)}</a> · <a href="/${l}/play/echo-courier/">${esc(ET[l].name)}</a> · <a href="/${l}/play/orbit-switch/">${esc(OT[l].name)}</a></p><p data-from="1796050800000" data-until="${XMAS_LINK_UNTIL}"><a href="/${l}/christmas/" data-xmas-link>${esc(D.lobby.xmasLink + XMAS_HOME_SUFFIX[l])}</a></p>${faqHtml(D)}</section>`;
   }
   if (key === 'chem') {
     const C = D.chem;
@@ -327,6 +327,24 @@ function buildWebgameX(l) {
 }
 
 // 크리스마스 D-day 시의성 랜딩 6언어 (t_342fb939). 숫자는 클라이언트가 오늘(KST) 기준으로 채우고, 서버 HTML 은 날짜 규칙·FAQ·JSON-LD 를 담는다.
+// 1214-21 개선 1: 12/25~12/31(KST) 새해 문안 ({n} = 새해까지 남은 일수, season.js 가 치환). 정적 HTML·메타는 그대로.
+const XMAS_AFTER = {
+  ko: '새해까지 {n}일 남았어요 · 연말 30초 게임 한 판',
+  en: '{n} days to New Year — one 30-second game?',
+  ja: '新年まで{n}日 · 年末の30秒ゲームを1回',
+  'zh-hans': '距离新年还有{n}天 · 来玩一局年末30秒小游戏',
+  es: 'Faltan {n} días para Año Nuevo · una partida de 30 segundos',
+  'pt-br': 'Faltam {n} dias para o Ano Novo · uma partida de 30 segundos',
+};
+// 1214-21 개선 2: 홈 시즌 링크 앵커에 연말 무료 웹겜 키워드 (D-n 치환 대상 아님, 본문 문구만)
+const XMAS_HOME_SUFFIX = {
+  ko: ' · 연말 무료 웹겜',
+  en: ' · free holiday browser games',
+  ja: ' · 年末の無料ウェブゲーム',
+  'zh-hans': ' · 年末免费网页游戏',
+  es: ' · juegos web gratis de fin de año',
+  'pt-br': ' · jogos web grátis de fim de ano',
+};
 // 1214-09 개선 2: christmas 랜딩 하단 링크 앵커만 키워드형 (다른 페이지 푸터는 그대로)
 const XMAS_ANCHORS = {
   ko: { commute: '연말 5분 게임 (퇴근길)', webgame: '웹겜 모아보기 · 연말 무료 웹겜' },
@@ -340,10 +358,10 @@ function buildChristmas() {
   const suf = 'christmas/', out = [];
   for (const l of LANGS) {
     const X = CX[l], D = dict[l], self = url(l, suf), DC = X.dayCalc;
-    const main = `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(X.h1)}</h1><p>${esc(X.lead)}</p>
+    const main = `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(X.h1)}</h1><p data-season-after="${esc(XMAS_AFTER[l])}">${esc(X.lead)}</p>
 <div class="card" id="xmas-box" aria-live="polite" style="text-align:center"><p class="muted" id="xmas-today" style="margin:0"></p><div id="xmas-n" style="font-size:clamp(40px,14vw,72px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums">D-?</div><p id="xmas-sub" style="margin:0"></p></div>
 <div class="row" style="margin-top:14px" data-from="${XMAS_FROM}" data-until="${XMAS_LINK_UNTIL}" hidden><button type="button" class="btn" data-xmas-share>${esc(X.share.btn)}</button><span class="muted" data-xmas-copied role="status" aria-live="polite"></span></div>
-<div class="row" style="margin-top:8px"><a class="btn ghost" href="/${l}/play/gate-rush/?from=xmas" data-xmas-cta>${esc(X.cta)}</a></div><p class="muted">${esc(X.ctaNote)}</p></section>
+<div class="row" style="margin-top:8px"><a data-season-after="${esc(XMAS_AFTER[l])}" class="btn ghost" href="/${l}/play/gate-rush/?from=xmas" data-xmas-cta>${esc(X.cta)}</a></div><p class="muted">${esc(X.ctaNote)}</p></section>
 <section><h2>${esc(X.h2a)}</h2><p>${esc(X.pa)}</p></section>
 <p data-xmas-intent>${esc(X.intent)}${l === 'ko' ? ' <a href="/calc/dday/">' + esc(X.calcLink) + '</a>' : ''}</p>
 <section id="daycalc"><h2>${esc(DC.h2)}</h2><p>${esc(DC.p)}</p>
