@@ -86,7 +86,7 @@ function shell(l, page, suf, main, opts = {}) {
 <body data-page="${page}" data-lang="${l}">
 <header class="top"><a class="logo" href="/${l}/"><i></i>${esc(D.brand)}</a>${langMenu(l, suf, opts.dyn)}</header>
 <main class="wrap">${main}</main>
-<footer><a href="/${l}/play/gate-rush/">${esc(D.nav.play)}</a><a href="/${l}/me/play-character/">${esc(D.nav.me)}</a><a href="/${l}/friends/chemistry/">${esc(D.nav.friends)}</a><a href="/${l}/play/commute/">${esc(D.commute.link)}</a><a href="/${l}/play/quick-break/">${esc(D.quickbreak.link)}</a><a href="/${l}/play/winter-break/">${esc(D.winter.link)}</a><a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a><a href="/${l}/play/magnet-harbor/">${esc(MT[l].name)}</a><a href="/${l}/play/echo-courier/">${esc(ET[l].name)}</a><a href="/${l}/play/orbit-switch/">${esc(OT[l].name)}</a>${l === 'ko' ? PUZZLE_FOOTER_LINKS + CALC_FOOTER_LINKS + '<a href="/ko/webgame/">웹겜 모아보기</a>' : WEBGAME_X[l] ? `<a href="/${l}/webgame/">${esc(WEBGAME_X[l].link)}</a>` : ''}<a href="/${l}/christmas/">${esc(CX[l].link)}</a><a href="/${l}/about/">${esc(D.nav.about)}</a><a href="/${l}/privacy/">${esc(D.nav.privacy)}</a><span>© ${esc(D.brand)} · playtoday.cloud</span></footer>
+<footer><a href="/${l}/play/gate-rush/">${esc(D.nav.play)}</a><a href="/${l}/me/play-character/">${esc(D.nav.me)}</a><a href="/${l}/friends/chemistry/">${esc(D.nav.friends)}</a><a href="/${l}/play/commute/">${esc(opts.fa ? opts.fa.commute : D.commute.link)}</a><a href="/${l}/play/quick-break/">${esc(D.quickbreak.link)}</a><a href="/${l}/play/winter-break/">${esc(D.winter.link)}</a><a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a><a href="/${l}/play/magnet-harbor/">${esc(MT[l].name)}</a><a href="/${l}/play/echo-courier/">${esc(ET[l].name)}</a><a href="/${l}/play/orbit-switch/">${esc(OT[l].name)}</a>${l === 'ko' ? PUZZLE_FOOTER_LINKS + CALC_FOOTER_LINKS + `<a href="/ko/webgame/">${opts.fa ? opts.fa.webgame : '웹겜 모아보기'}</a>` : WEBGAME_X[l] ? `<a href="/${l}/webgame/">${esc(opts.fa ? opts.fa.webgame : WEBGAME_X[l].link)}</a>` : ''}<a href="/${l}/christmas/">${esc(CX[l].link)}</a><a href="/${l}/about/">${esc(D.nav.about)}</a><a href="/${l}/privacy/">${esc(D.nav.privacy)}</a><span>© ${esc(D.brand)} · playtoday.cloud</span></footer>
 <script id="i18n" type="application/json">${JSON.stringify(D).replace(/</g, '\\u003c')}</script>
 <script src="/js/gev.js"></script>
 <script type="module" src="/js/season.js"></script>
@@ -327,6 +327,15 @@ function buildWebgameX(l) {
 }
 
 // 크리스마스 D-day 시의성 랜딩 6언어 (t_342fb939). 숫자는 클라이언트가 오늘(KST) 기준으로 채우고, 서버 HTML 은 날짜 규칙·FAQ·JSON-LD 를 담는다.
+// 1214-09 개선 2: christmas 랜딩 하단 링크 앵커만 키워드형 (다른 페이지 푸터는 그대로)
+const XMAS_ANCHORS = {
+  ko: { commute: '연말 5분 게임 (퇴근길)', webgame: '웹겜 모아보기 · 연말 무료 웹겜' },
+  en: { commute: '5-minute year-end game', webgame: 'Free browser games for the holidays' },
+  ja: { commute: '年末の5分ゲーム（通勤・通学）', webgame: 'ウェブゲーム一覧・年末の無料ゲーム' },
+  'zh-hans': { commute: '年末5分钟小游戏（下班路上）', webgame: '网页游戏合集 · 年末免费网页游戏' },
+  es: { commute: 'Juego de 5 minutos de fin de año', webgame: 'Juegos web gratis para las fiestas' },
+  'pt-br': { commute: 'Jogo de 5 minutos de fim de ano', webgame: 'Jogos web grátis para as festas' },
+};
 function buildChristmas() {
   const suf = 'christmas/', out = [];
   for (const l of LANGS) {
@@ -334,7 +343,7 @@ function buildChristmas() {
     const main = `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(X.h1)}</h1><p>${esc(X.lead)}</p>
 <div class="card" id="xmas-box" aria-live="polite" style="text-align:center"><p class="muted" id="xmas-today" style="margin:0"></p><div id="xmas-n" style="font-size:clamp(40px,14vw,72px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums">D-?</div><p id="xmas-sub" style="margin:0"></p></div>
 <div class="row" style="margin-top:14px" data-from="${XMAS_FROM}" data-until="${XMAS_LINK_UNTIL}" hidden><button type="button" class="btn" data-xmas-share>${esc(X.share.btn)}</button><span class="muted" data-xmas-copied role="status" aria-live="polite"></span></div>
-<div class="row" style="margin-top:8px"><a class="btn ghost" href="/${l}/play/gate-rush/" data-xmas-cta>${esc(X.cta)}</a></div><p class="muted">${esc(X.ctaNote)}</p></section>
+<div class="row" style="margin-top:8px"><a class="btn ghost" href="/${l}/play/gate-rush/?from=xmas" data-xmas-cta>${esc(X.cta)}</a></div><p class="muted">${esc(X.ctaNote)}</p></section>
 <section><h2>${esc(X.h2a)}</h2><p>${esc(X.pa)}</p></section>
 <p data-xmas-intent>${esc(X.intent)}${l === 'ko' ? ' <a href="/calc/dday/">' + esc(X.calcLink) + '</a>' : ''}</p>
 <section id="daycalc"><h2>${esc(DC.h2)}</h2><p>${esc(DC.p)}</p>
@@ -343,11 +352,11 @@ function buildChristmas() {
 <h3>${esc(DC.hb)}</h3><ul>${DAYCALC_BEFORE.map((n) => `<li>${esc(DC.before.replace('{n}', n))}: <b>${esc(fmtDate(addDays('2026-12-25', -n), DC, false))}</b></li>`).join('')}</ul></section>
 <section id="near"><h2>${esc(X.near.h2)}</h2><p>${esc(X.near.p)}</p><ul>${nearDays(kstToday()).map((t) => `<li>${esc(X.near[t.k])}: <b>${t.n === 0 ? esc(X.near.day) : esc(X.near.unit.replace('{n}', t.n))}</b> (${esc(fmtDate(t.date, DC, true))})</li>`).join('')}</ul><p id="xmas-weeks">${esc(fmtWeeks(X.near, nearDays(kstToday()).find((t) => t.k === 'xmas').n))}</p><p><a href="#daycustom">${esc(X.near.jump)}</a></p></section>
 <section><h2>FAQ</h2>${X.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
-<p class=\"row\"><a class=\"btn\" href=\"/${l}/play/gate-rush/\" data-xmas-cta2>${esc(D.lobby.cards.play.cta)}</a></p>
+<p class=\"row\"><a class=\"btn\" href=\"/${l}/play/gate-rush/?from=xmas\" data-xmas-cta2>${esc(D.lobby.cards.play.cta)}</a></p>
 <p>${l === 'ko' ? '<a href="/calc/dday/">' + esc(X.calcLink) + '</a> · ' : ''}<a href="/${l}/">${esc(X.home)}</a></p>
 <script type="module">import{xmasCountdown,kstToday,dayCalc,fmtDate,customDays}from"/js/calc-core.js";const SH=${JSON.stringify({u:self,t:X.share.text,c:X.share.copied,ti:X.title}).replace(/</g, '\\\\u003c')};{const sb=document.querySelector("[data-xmas-share]");if(sb)sb.addEventListener("click",async()=>{const n=xmasCountdown(kstToday()).n,tx=SH.t.replace("{n}",n);try{const gv=()=>{try{window.gev&&window.gev("share_click",{g:"calc",k:"dday",via:"xmas"})}catch(e){}};if(navigator.share){gv();await navigator.share({title:SH.ti,text:tx,url:SH.u});return}gv();await navigator.clipboard.writeText(tx+" "+SH.u);const m=document.querySelector("[data-xmas-copied]");if(m)m.textContent=SH.c}catch(e){}})}const NW=${JSON.stringify({weeks:X.near.weeks,weeksW:X.near.weeksW,weeksD:X.near.weeksD,weeksWD:X.near.weeksWD}).replace(/</g, '\\u003c')},DC=${JSON.stringify(DC).replace(/</g, '\\u003c')},T=${JSON.stringify(X.tpl).replace(/</g, '\\u003c')},f=(s,v)=>s.replace(/\\{(\\w+)\\}/g,(_,k)=>v[k]),t=kstToday(),c=xmasCountdown(t),q=(i)=>document.getElementById(i);q("xmas-today").textContent=f(T.today,{d:t});q("xmas-n").textContent=c.n===0?T.day:f(T.n,{n:c.n});{const wk=q("xmas-weeks");if(wk)wk.textContent=f(NW['weeks'+(Math.floor(c.n/7)===1?'W':'')+(c.n%7===1?'D':'')],{w:Math.floor(c.n/7),d:c.n%7})}q("xmas-sub").textContent=c.n===0?T.dayMsg:(c.next?T.next+" ":"")+f(T.unit,{n:c.n});dayCalc(t).plus.forEach(p=>{const e=document.querySelector('[data-plus="'+p.n+'"]');if(e)e.textContent=fmtDate(p.date,DC,true)});const fm=q(\"daycustom\"),inp=q(\"dc-n\"),out=q(\"dc-out\");fm.addEventListener(\"submit\",(ev)=>{ev.preventDefault();const r=customDays(kstToday(),inp.value);if(!r){out.textContent=DC.custom.err;return}let w=\"\";try{w=new Intl.DateTimeFormat(document.documentElement.lang,{weekday:\"long\",timeZone:\"UTC\"}).format(new Date(r.date+\"T00:00:00Z\"))}catch(e){}out.textContent=f(DC.custom.result,{n:r.n,date:fmtDate(r.date,DC,true)+(w?\" (\"+w+\")\":\"\")})+(r.dday!=null?\" · \"+f(DC.custom.dd,{n:r.dday}):\"\")});</script>`;
     const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: X.title, description: X.desc, inLanguage: D.htmlLang, url: self }, { '@type': 'FAQPage', mainEntity: X.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
-    write(`${l}/${suf}index.html`, shell(l, 'christmas', suf, main, { title: X.title, desc: X.desc, og: `/og/site-${l}.png`, jsonld }));
+    write(`${l}/${suf}index.html`, shell(l, 'christmas', suf, main, { fa: XMAS_ANCHORS[l], title: X.title, desc: X.desc, og: `/og/site-${l}.png`, jsonld }));
     out.push(`  <url><loc>${self}</loc>${LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${dict[x].htmlLang}" href="${url(x, suf)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${url('en', suf)}"/></url>`);
   }
   return out;

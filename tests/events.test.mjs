@@ -217,7 +217,7 @@ test('magnet from: reddit-webgames counted, missing/outside → unknown, qa drop
   assert.deepEqual(srcs, ['itch', 'reddit-webgames', 'unknown', 'unknown', 'unknown']);
   const s = await stats('?start=' + t0);
   const mg = s.body.games.byGame.magnet;
-  assert.deepEqual(mg.playStartByFrom, { 'reddit-webgames': 1, itch: 1, direct: 0, unknown: 3, c: 0 });
+  assert.deepEqual(mg.playStartByFrom, { 'reddit-webgames': 1, itch: 1, direct: 0, unknown: 3, c: 0, xmas: 0 });
   assert.equal(mg.plays, 5);
   assert.ok('playStartByFrom' in s.body.games.byGame.orbit); // 1119-09: orbit exposes from too
   assert.ok(!('playStartByFrom' in s.body.games.byGame.echo));
@@ -301,4 +301,18 @@ test('1129-21 shareCtaClickBySeason: in/out 각 1건 readback 일치, unknown �
   assert.equal(r1.status, 202);
   const a = await read();
   assert.equal(a.in - b.in, 1); assert.equal(a.out - b.out, 1); assert.equal(a.unknown - b.unknown, 0);
+});
+
+// 1214-09: 시즌 랜딩 ?from=xmas — rush play_start 허용·집계, 허용 밖 from 은 거절, magnet 은 xmas 집계.
+test('1214-09 xmas from: rush playStartByFrom.xmas counted, outside value rejected, qa dropped', async () => {
+  __resetEventsLimiter();
+  const t0 = new Date().toISOString();
+  const r = await post({ v: 1, events: [ev('play_start', { g: 'rush', from: 'xmas' }), ev('play_start', { g: 'rush', from: 'direct' }), ev('play_start', { g: 'rush', from: 'xmas', qa: '1' })] });
+  assert.equal(r.status, 202); assert.equal(r.body.stored, 2); assert.equal(r.body.qa, 1);
+  assert.equal((await post({ v: 1, events: [ev('play_start', { g: 'rush', from: 'evil' })] })).status, 400);
+  const m = await post({ v: 1, events: [{ ...ev('play_start'), g: 'magnet', lang: 'en', from: 'xmas' }] });
+  assert.equal(m.status, 202);
+  const s = await stats('?start=' + t0);
+  assert.deepEqual(s.body.funnel.rush.playStartByFrom, { c: 0, direct: 1, xmas: 1, unknown: 0 });
+  assert.equal(s.body.games.byGame.magnet.playStartByFrom.xmas, 1);
 });
