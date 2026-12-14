@@ -217,7 +217,7 @@ test('magnet from: reddit-webgames counted, missing/outside → unknown, qa drop
   assert.deepEqual(srcs, ['itch', 'reddit-webgames', 'unknown', 'unknown', 'unknown']);
   const s = await stats('?start=' + t0);
   const mg = s.body.games.byGame.magnet;
-  assert.deepEqual(mg.playStartByFrom, { 'reddit-webgames': 1, itch: 1, direct: 0, unknown: 3, c: 0, xmas: 0 });
+  assert.deepEqual(mg.playStartByFrom, { 'reddit-webgames': 1, itch: 1, direct: 0, unknown: 3, c: 0, xmas: 0, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0 });
   assert.equal(mg.plays, 5);
   assert.ok('playStartByFrom' in s.body.games.byGame.orbit); // 1119-09: orbit exposes from too
   assert.ok(!('playStartByFrom' in s.body.games.byGame.echo));
@@ -313,6 +313,29 @@ test('1214-09 xmas from: rush playStartByFrom.xmas counted, outside value reject
   const m = await post({ v: 1, events: [{ ...ev('play_start'), g: 'magnet', lang: 'en', from: 'xmas' }] });
   assert.equal(m.status, 202);
   const s = await stats('?start=' + t0);
-  assert.deepEqual(s.body.funnel.rush.playStartByFrom, { c: 0, direct: 1, xmas: 1, unknown: 0 });
+  assert.deepEqual(s.body.funnel.rush.playStartByFrom, { c: 0, direct: 1, xmas: 1, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0, unknown: 0 });
   assert.equal(s.body.games.byGame.magnet.playStartByFrom.xmas, 1);
+});
+
+// t_755c384e: 검색 랜딩 카드 — from allowlist, landing_view/landing_cta_click, stats.landing.
+test('t_755c384e landing: seo from allowlist, landing events, qa dropped, outside values rejected/unknown, sample label', async () => {
+  __resetEventsLimiter();
+  const t0 = new Date().toISOString();
+  const L = (name, from, extra = {}) => ({ id: id(), name, g: 'landing', lang: 'ja', from, ...extra });
+  const r = await post({ v: 1, events: [L('landing_view', 'seo-ja-home'), L('landing_view', 'seo-ja-home'), L('landing_cta_click', 'seo-ja-home'), L('landing_view', 'seo-ko-words', { lang: 'ko' }), L('landing_view', 'seo-ja-chem', { qa: '1' }),
+    ev('play_start', { g: 'rush', from: 'seo-ja-home', lang: 'ja' }), ev('play_start', { g: 'rush', from: 'seo-ko-words' })] });
+  assert.equal(r.status, 202); assert.equal(r.body.stored, 6); assert.equal(r.body.qa, 1);
+  for (const bad of [L('landing_view', 'evil'), L('landing_view', 'direct'), { ...L('landing_view', 'seo-ja-home'), from: undefined }, L('landing_view', 'seo-ja-home', { via: 'x' }), { ...L('landing_view', 'seo-ja-home'), g: 'quiz' }, ev('play_start', { g: 'quiz', from: 'seo-ja-home' }), ev('landing_view', { g: 'rush', from: 'seo-ja-home' }), ev('play_start', { g: 'rush', from: 'seo-other' })])
+    assert.equal((await post({ v: 1, events: [bad] })).status, 400, JSON.stringify(bad));
+  const m = await post({ v: 1, events: [{ ...ev('play_start'), g: 'magnet', lang: 'en', from: 'seo-ja-chem' }, { ...ev('play_start'), g: 'magnet', lang: 'en', from: 'seo-nope' }] });
+  assert.equal(m.status, 202);
+  const s = await stats('?start=' + t0);
+  const lg = s.body.funnel.landing;
+  assert.equal(lg.landingView, 3); assert.equal(lg.ctaClick, 1); assert.equal(lg.playStart, 2);
+  assert.deepEqual([lg.by['seo-ja-home'].landingView, lg.by['seo-ja-home'].ctaClick, lg.by['seo-ja-home'].playStart], [2, 1, 1]);
+  assert.equal(lg.by['seo-ja-home'].ctaRate, 0.5); assert.equal(lg.by['seo-ja-home'].playRate, 0.5);
+  assert.equal(lg.by['seo-ja-chem'].ctaRate, 'N/A'); assert.match(lg.sample, /^표본부족/);
+  assert.equal(s.body.games.byGame.magnet.playStartByFrom['seo-ja-chem'], 1);
+  assert.equal(s.body.games.byGame.magnet.playStartByFrom.unknown, 1);
+  assert.ok(!('landing_view' in s.body.games.byGame.orbit.counts));
 });

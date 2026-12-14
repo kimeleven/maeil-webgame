@@ -89,7 +89,7 @@ function shell(l, page, suf, main, opts = {}) {
 <footer><a href="/${l}/play/gate-rush/">${esc(D.nav.play)}</a><a href="/${l}/me/play-character/">${esc(D.nav.me)}</a><a href="/${l}/friends/chemistry/">${esc(D.nav.friends)}</a><a href="/${l}/play/commute/">${esc(opts.fa ? opts.fa.commute : D.commute.link)}</a><a href="/${l}/play/quick-break/">${esc(D.quickbreak.link)}</a><a href="/${l}/play/winter-break/">${esc(D.winter.link)}</a><a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a><a href="/${l}/play/magnet-harbor/">${esc(MT[l].name)}</a><a href="/${l}/play/echo-courier/">${esc(ET[l].name)}</a><a href="/${l}/play/orbit-switch/">${esc(OT[l].name)}</a>${l === 'ko' ? PUZZLE_FOOTER_LINKS + CALC_FOOTER_LINKS + `<a href="/ko/webgame/">${opts.fa ? opts.fa.webgame : '웹겜 모아보기'}</a>` : WEBGAME_X[l] ? `<a href="/${l}/webgame/">${esc(opts.fa ? opts.fa.webgame : WEBGAME_X[l].link)}</a>` : ''}<a href="/${l}/christmas/">${esc(CX[l].link)}</a><a href="/${l}/about/">${esc(D.nav.about)}</a><a href="/${l}/privacy/">${esc(D.nav.privacy)}</a><span>© ${esc(D.brand)} · playtoday.cloud</span></footer>
 <script id="i18n" type="application/json">${JSON.stringify(D).replace(/</g, '\\u003c')}</script>
 <script src="/js/gev.js"></script>
-<script type="module" src="/js/season.js"></script>
+${main.includes('data-seo-card') ? '<script src="/js/landing.js" defer></script>\n' : ''}<script type="module" src="/js/season.js"></script>
 <script type="module" src="/js/track.js"></script>
 <script type="module" src="/js/app.js"></script>
 </body></html>`;
@@ -99,6 +99,12 @@ const hwBanner = (D) => `<aside class="hw-banner" aria-label="Notice"><b>${esc(D
 const charImg = (c, size = 96, alt = '') => `<img src="/img/chars/${c}.svg" width="${size}" height="${size}" alt="${esc(alt)}" loading="lazy">`;
 
 // 1209 노출 쿼리 랜딩 CTA (ko만, t_6578ed06)
+// t_755c384e: 검색 랜딩 첫 화면 플레이 카드(인라인, 팝업·자동 이동 없음). 문구는 사실만(무료·설치 불필요·30초).
+const SEO_CARD = {
+  'ja-home': { from: 'seo-ja-home', btn: '今日の30秒ゲームを1回', note: 'インストール・登録不要' },
+  'ja-chem': { from: 'seo-ja-chem', btn: '30秒だけ遊ぶ', note: '診断の前でも後でもOK。インストール・登録不要' },
+};
+export const seoCard = (l, k) => { const c = SEO_CARD[k]; return `<div class=\"row seo-card\" data-seo-card=\"${c.from}\"><a class=\"btn\" data-seo-cta href=\"/${l}/play/gate-rush/?from=${c.from}\">${esc(c.btn)}</a><span class=\"muted\">${esc(c.note)}</span></div>`; };
 const KO_CTA = { ko: { lobby: '30초 한 판 시작하기', qb: '지금 한 판 하기', qb2: '다른 게임 보기' } };
 
 const faqHtml = (D) => `<div class="prose" data-faq><h2>FAQ</h2><h3>${esc(D.faq.q1)}</h3><p>${esc(D.faq.a1)}</p><h3>${esc(D.faq.q2)}</h3><p>${esc(D.faq.a2)}</p></div>`;
@@ -108,7 +114,7 @@ function pageBody(l, key) {
   const disc = `<p class="disc" data-disclaimer>${esc(q.disclaimer)}</p>`;
   if (key === 'lobby') {
     const c = D.lobby.cards;
-    return `${hwBanner(D)}<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(D.lobby.h1)}</h1>${KO_CTA[l] ? `<div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(KO_CTA[l].lobby)}</a></div>` : ''}<p>${esc(D.lobby.sub)}<span data-from="0" data-until="1794495600000" hidden> ${esc(D.lobby.subSeason)}</span><span data-from="1794495600000" data-until="1796050800000" hidden> ${esc(D.lobby.subSeason2)}</span><span data-from="1796050800000" data-until="1798729200000" hidden> ${esc(D.lobby.subSeason3)}</span></p><p class=\"muted\">${esc(D.lobby.adj)}</p><p data-from="1796050800000" data-until="${XMAS_LINK_UNTIL}"><a href="/${l}/christmas/" data-xmas-link>${esc(D.lobby.xmasLink + XMAS_HOME_SUFFIX[l])}</a></p></section>
+    return `${hwBanner(D)}<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(D.lobby.h1)}</h1>${l === 'ja' ? seoCard(l, 'ja-home') : ''}${KO_CTA[l] ? `<div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(KO_CTA[l].lobby)}</a></div>` : ''}<p>${esc(D.lobby.sub)}<span data-from="0" data-until="1794495600000" hidden> ${esc(D.lobby.subSeason)}</span><span data-from="1794495600000" data-until="1796050800000" hidden> ${esc(D.lobby.subSeason2)}</span><span data-from="1796050800000" data-until="1798729200000" hidden> ${esc(D.lobby.subSeason3)}</span></p><p class=\"muted\">${esc(D.lobby.adj)}</p><p data-from="1796050800000" data-until="${XMAS_LINK_UNTIL}"><a href="/${l}/christmas/" data-xmas-link>${esc(D.lobby.xmasLink + XMAS_HOME_SUFFIX[l])}</a></p></section>
 ${l === 'ko' ? PUZZLE_HOME + CALC_HOME + '<section><h2>심심할 때 5분게임, 30초면 시작</h2><p class="muted">5분게임 찾는 중이라면 게이트 러시 한 판부터. <a href="/ko/webgame/">웹겜 모아보기</a></p></section>' : ''}<nav class="grid3" aria-label="${esc(D.brand)}">
 <a class="card cat hl" href="/${l}/play/gate-rush/" aria-label="${esc(c.play.aria)}"><span class="tag">${esc(D.nav.play)}</span><img src="/img/gate-rush.svg" width="150" height="150" alt=""><h3>${esc(c.play.t)}</h3><p>${esc(c.play.d)}</p><span class="btn go">${esc(c.play.cta)}</span></a>
 <a class="card cat" href="/${l}/me/play-character/"><span class="tag">${esc(D.nav.me)}</span>${charImg('SPH', 150)}<h3>${esc(c.me.t)}</h3><p>${esc(c.me.d)}</p><span class="btn ghost go">${esc(c.me.cta)}</span></a>
@@ -159,7 +165,7 @@ ${l === 'ko' ? PUZZLE_HOME + CALC_HOME + '<section><h2>심심할 때 5분게임,
   }
   if (key === 'chem') {
     const C = D.chem;
-    return `<section class="hero"><span class="tag">${esc(D.nav.friends)}</span><h1>${esc(C.h1)}</h1><p>${esc(C.intro)}</p><ol class="prose">${C.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>
+    return `<section class="hero"><span class="tag">${esc(D.nav.friends)}</span><h1>${esc(C.h1)}</h1>${l === 'ja' ? seoCard(l, 'ja-chem') : ''}<p>${esc(C.intro)}</p><ol class="prose">${C.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>
 <section id="chem" class="card"><p>${esc(D.common.loading)}</p></section>${disc}<p class="muted"><a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a> · <a href="/${l}/play/commute/">${esc(D.commute.link)}</a></p>`;
   }
   if (key === 'about' || key === 'privacy') {

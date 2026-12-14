@@ -1,0 +1,18 @@
+// t_755c384e: 검색 랜딩 카드 계측. 쿠키·ID 없음. 페이지 로드 landing_view 1회, 카드 버튼 클릭 landing_cta_click 1회(sendBeacon).
+// 봇·qa=1 제외는 gev.js 규칙을 그대로 쓴다. src 는 고정 allowlist 값만.
+(function () {
+  var SRC = ['seo-ja-home', 'seo-ja-chem', 'seo-ko-words'];
+  var card = document.querySelector('[data-seo-card]');
+  if (!card || !window.gev) return;
+  var src = card.getAttribute('data-seo-card');
+  if (SRC.indexOf(src) < 0) return;
+  try { if (/[?&]qa=1/.test(location.search)) localStorage.setItem('pt-qa', '1'); else if (/[?&]qa=0/.test(location.search)) localStorage.removeItem('pt-qa'); } catch (e) {}
+  window.gev('landing_view', { g: 'landing', from: src });
+  var sent = false;
+  var cta = card.querySelector('[data-seo-cta]');
+  if (cta) cta.addEventListener('click', function () {
+    if (sent) return; sent = true;
+    window.gev('landing_cta_click', { g: 'landing', from: src });
+    window.gev.flush(true);
+  });
+})();
