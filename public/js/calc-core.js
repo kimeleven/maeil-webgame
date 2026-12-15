@@ -20,6 +20,10 @@ const iso = (t) => new Date(t).toISOString().slice(0, 10);
 const WD = { ko: ['일', '월', '화', '수', '목', '금', '토'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ja: ['日', '月', '火', '水', '木', '金', '土'], es: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], 'pt-br': ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'] };
 export const weekday = (s, lang = 'ko') => { const t = parseDate(s); return t == null ? '' : (WD[lang] || WD.ko)[new Date(t).getUTCDay()]; };
 export const withWd = (s, lang = 'ko') => `${s} (${weekday(s, lang)})`;
+// 1215-09: n=1 단수형 보정. 렌더된 문장에서 "1 days"(en)·"1 días"(es)·"1 dias"(pt-br)와 Faltan/Faltam 1 → Falta 1.
+export const fixOne = (s) => String(s)
+  .replace(/\b([Ff]alta)n 1 días\b/g, '$1 1 día').replace(/\b([Ff]alta)m 1 dias\b/g, '$1 1 dia')
+  .replace(/\b1 days\b/g, '1 day').replace(/\b1 días\b/g, '1 día').replace(/\b1 dias\b/g, '1 dia');
 export const daysBetween = (a, b) => Math.round((parseDate(b) - parseDate(a)) / 86400e3);
 export const addDays = (s, n) => iso(parseDate(s) + n * 86400e3);
 const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
