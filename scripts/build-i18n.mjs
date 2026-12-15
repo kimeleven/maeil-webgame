@@ -103,6 +103,9 @@ const charImg = (c, size = 96, alt = '') => `<img src="/img/chars/${c}.svg" widt
 const SEO_CARD = {
   'ja-home': { from: 'seo-ja-home', btn: '今日の30秒ゲームを1回', note: 'インストール・登録不要' },
   'ja-chem': { from: 'seo-ja-chem', btn: '30秒だけ遊ぶ', note: '診断の前でも後でもOK。インストール・登録不要' },
+  'en-break': { from: 'seo-en-break', btn: 'Play one 30-second round', note: 'Free · no install · no sign-up' },
+  'zh-break': { from: 'seo-zh-break', btn: '玩一局30秒', note: '免费 · 无需安装 · 无需注册' },
+  'ja-break': { from: 'seo-ja-break', btn: '30秒を1回遊ぶ', note: 'インストール・登録不要' },
 };
 export const seoCard = (l, k) => { const c = SEO_CARD[k]; return `<div class=\"row seo-card\" data-seo-card=\"${c.from}\"><a class=\"btn\" data-seo-cta href=\"/${l}/play/gate-rush/?from=${c.from}\">${esc(c.btn)}</a><span class=\"muted\">${esc(c.note)}</span></div>`; };
 const KO_CTA = { ko: { lobby: '30초 한 판 시작하기', qb: '지금 한 판 하기', qb2: '다른 게임 보기' } };
@@ -149,7 +152,7 @@ ${l === 'ko' ? PUZZLE_HOME + CALC_HOME + '<section><h2>심심할 때 5분게임,
   }
   if (key === 'quickbreak') {
     const Q = D.quickbreak;
-    return `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(Q.h1)}</h1>${KO_CTA[l] ? `<div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(KO_CTA[l].qb)}</a><a class="btn ghost" href="/${l}/webgame/">${esc(KO_CTA[l].qb2)}</a></div>` : ''}<p>${esc(Q.p1)}</p><p>${esc(Q.p2)}</p>${QB_X[l] ? `<h2>${esc(QB_X[l].h2)}</h2><p>${esc(QB_X[l].p3)}</p><p>${QB_X[l].links.map(([k, t]) => `<a href="/${l}/${k}">${esc(t)}</a>`).join(' · ')}</p>` : ''}<div class="row"><a class="btn${KO_CTA[l] ? ' ghost' : ''}" href="/${l}/play/gate-rush/">${esc(D.lobby.cards.play.cta)}</a><a class="btn ghost" href="/${l}/me/play-character/">${esc(D.lobby.cards.me.cta)}</a><a class="btn ghost" href="/${l}/friends/chemistry/">${esc(D.cta.chem)}</a></div><p class="muted"><a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a> · <a href="/${l}/play/commute/">${esc(D.commute.link)}</a> · <a href="/${l}/play/winter-break/">${esc(D.winter.link)}</a> · <a href="/${l}/play/magnet-harbor/">${esc(MT[l].name)}</a> · <a href="/${l}/play/echo-courier/">${esc(ET[l].name)}</a> · <a href="/${l}/play/orbit-switch/">${esc(OT[l].name)}</a></p>${faqHtml(D)}</section>`;
+    return `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(Q.h1)}</h1>${{ en: 'en-break', 'zh-hans': 'zh-break', ja: 'ja-break' }[l] ? seoCard(l, { en: 'en-break', 'zh-hans': 'zh-break', ja: 'ja-break' }[l]) : ''}${KO_CTA[l] ? `<div class="row"><a class="btn" href="/${l}/play/gate-rush/">${esc(KO_CTA[l].qb)}</a><a class="btn ghost" href="/${l}/webgame/">${esc(KO_CTA[l].qb2)}</a></div>` : ''}<p>${esc(Q.p1)}</p><p>${esc(Q.p2)}</p>${QB_X[l] ? `<h2>${esc(QB_X[l].h2)}</h2><p>${esc(QB_X[l].p3)}</p><p>${QB_X[l].links.map(([k, t]) => `<a href="/${l}/${k}">${esc(t)}</a>`).join(' · ')}</p>` : ''}<div class="row"><a class="btn${KO_CTA[l] ? ' ghost' : ''}" href="/${l}/play/gate-rush/">${esc(D.lobby.cards.play.cta)}</a><a class="btn ghost" href="/${l}/me/play-character/">${esc(D.lobby.cards.me.cta)}</a><a class="btn ghost" href="/${l}/friends/chemistry/">${esc(D.cta.chem)}</a></div><p class="muted"><a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a> · <a href="/${l}/play/commute/">${esc(D.commute.link)}</a> · <a href="/${l}/play/winter-break/">${esc(D.winter.link)}</a> · <a href="/${l}/play/magnet-harbor/">${esc(MT[l].name)}</a> · <a href="/${l}/play/echo-courier/">${esc(ET[l].name)}</a> · <a href="/${l}/play/orbit-switch/">${esc(OT[l].name)}</a></p>${faqHtml(D)}</section>`;
   }
   if (key === 'friendplay') {
     const F = D.friendplay;
