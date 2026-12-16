@@ -1,7 +1,7 @@
 // t_755c384e: 검색 랜딩 카드 계측. 쿠키·ID 없음. 페이지 로드 landing_view 1회, 카드 버튼 클릭 landing_cta_click 1회(sendBeacon).
 // 봇·qa=1 제외는 gev.js 규칙을 그대로 쓴다. src 는 고정 allowlist 값만.
 (function () {
-  var SRC = ['seo-ja-home', 'seo-ja-chem', 'seo-ko-words', 'seo-en-break', 'seo-zh-break', 'seo-ja-break', 'seo-ko-home'];
+  var SRC = ['seo-ja-home', 'seo-ja-chem', 'seo-ko-words', 'seo-en-break', 'seo-zh-break', 'seo-ja-break', 'seo-ko-home', 'seo-es-home'];
   var card = document.querySelector('[data-seo-card]');
   if (!card || !window.gev) return;
   var src = card.getAttribute('data-seo-card');
