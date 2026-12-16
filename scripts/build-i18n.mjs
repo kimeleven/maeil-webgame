@@ -95,7 +95,9 @@ ${main.includes('data-seo-card') ? '<script src="/js/landing.js" defer></script>
 </body></html>`;
 }
 
-const hwBanner = (D) => `<aside class="hw-banner" aria-label="Notice"><b>${esc(D.halloween.banner)}</b><span>${esc(D.halloween.sub)}</span></aside>`;
+// t_ad5b48b3: hw-banner(11월 문구) 시즌 창 2026-12-01 0시(KST) 종료. 12월 문구가 없어 창 밖에는 서버 렌더도 하지 않는다(HTML 0건).
+const HW_BANNER_UNTIL = 1796050800000;
+const hwBanner = (D) => (Date.now() < HW_BANNER_UNTIL ? `<aside class="hw-banner" aria-label="Notice" data-from="0" data-until="${HW_BANNER_UNTIL}"><b>${esc(D.halloween.banner)}</b><span>${esc(D.halloween.sub)}</span></aside>` : '');
 const charImg = (c, size = 96, alt = '') => `<img src="/img/chars/${c}.svg" width="${size}" height="${size}" alt="${esc(alt)}" loading="lazy">`;
 
 // 1209 노출 쿼리 랜딩 CTA (ko만, t_6578ed06)
