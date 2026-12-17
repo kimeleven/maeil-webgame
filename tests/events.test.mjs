@@ -217,7 +217,7 @@ test('magnet from: reddit-webgames counted, missing/outside → unknown, qa drop
   assert.deepEqual(srcs, ['itch', 'reddit-webgames', 'unknown', 'unknown', 'unknown']);
   const s = await stats('?start=' + t0);
   const mg = s.body.games.byGame.magnet;
-  assert.deepEqual(mg.playStartByFrom, { 'reddit-webgames': 1, itch: 1, direct: 0, unknown: 3, c: 0, xmas: 0, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0, 'seo-en-break': 0, 'seo-zh-break': 0, 'seo-ja-break': 0, 'seo-ko-home': 0, 'seo-es-home': 0, 'seo-en-home': 0 });
+  assert.deepEqual(mg.playStartByFrom, { 'reddit-webgames': 1, itch: 1, direct: 0, unknown: 3, c: 0, xmas: 0, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0, 'seo-en-break': 0, 'seo-zh-break': 0, 'seo-ja-break': 0, 'seo-ko-home': 0, 'seo-es-home': 0, 'seo-en-home': 0, 'seo-zh-home': 0, 'seo-pt-home': 0 });
   assert.equal(mg.plays, 5);
   assert.ok('playStartByFrom' in s.body.games.byGame.orbit); // 1119-09: orbit exposes from too
   assert.ok(!('playStartByFrom' in s.body.games.byGame.echo));
@@ -313,7 +313,7 @@ test('1214-09 xmas from: rush playStartByFrom.xmas counted, outside value reject
   const m = await post({ v: 1, events: [{ ...ev('play_start'), g: 'magnet', lang: 'en', from: 'xmas' }] });
   assert.equal(m.status, 202);
   const s = await stats('?start=' + t0);
-  assert.deepEqual(s.body.funnel.rush.playStartByFrom, { c: 0, direct: 1, xmas: 1, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0, 'seo-en-break': 0, 'seo-zh-break': 0, 'seo-ja-break': 0, 'seo-ko-home': 0, 'seo-es-home': 0, 'seo-en-home': 0, unknown: 0 });
+  assert.deepEqual(s.body.funnel.rush.playStartByFrom, { c: 0, direct: 1, xmas: 1, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0, 'seo-en-break': 0, 'seo-zh-break': 0, 'seo-ja-break': 0, 'seo-ko-home': 0, 'seo-es-home': 0, 'seo-en-home': 0, 'seo-zh-home': 0, 'seo-pt-home': 0, unknown: 0 });
   assert.equal(s.body.games.byGame.magnet.playStartByFrom.xmas, 1);
 });
 
@@ -390,4 +390,23 @@ test('t_f4005593 landing: seo-en-home allowed, landing.by view/cta/play +1', asy
   const b = s.body.funnel.landing.by['seo-en-home'];
   assert.deepEqual([b.landingView, b.ctaClick, b.playStart], [1, 1, 1]);
   assert.equal(s.body.funnel.rush.playStartByFrom['seo-en-home'], 1);
+});
+
+// 20261217-09: zh-hans·pt-br 홈 seoCard from=seo-zh-home|seo-pt-home (t_cfce8a4a)
+test('t_cfce8a4a landing: seo-zh-home·seo-pt-home allowed, landing.by view/cta/play +1', async () => {
+  __resetEventsLimiter();
+  const t0 = new Date().toISOString();
+  const evs = [];
+  for (const [from, lang] of [['seo-zh-home', 'zh-hans'], ['seo-pt-home', 'pt-br']]) {
+    const L = (name) => ({ id: id(), name, g: 'landing', lang, from });
+    evs.push(L('landing_view'), L('landing_cta_click'), ev('play_start', { g: 'rush', from, lang }));
+  }
+  const r = await post({ v: 1, events: evs });
+  assert.equal(r.status, 202); assert.equal(r.body.stored, 6);
+  const s = await stats('?start=' + t0);
+  for (const from of ['seo-zh-home', 'seo-pt-home']) {
+    const b = s.body.funnel.landing.by[from];
+    assert.deepEqual([b.landingView, b.ctaClick, b.playStart], [1, 1, 1]);
+    assert.equal(s.body.funnel.rush.playStartByFrom[from], 1);
+  }
 });
