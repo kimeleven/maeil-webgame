@@ -107,6 +107,7 @@ const SEO_CARD = {
   'ja-chem': { from: 'seo-ja-chem', btn: '30秒だけ遊ぶ', note: '診断の前でも後でもOK。インストール・登録不要' },
   'en-break': { from: 'seo-en-break', btn: 'Play one 30-second round', note: 'Free · no install · no sign-up' },
   'zh-break': { from: 'seo-zh-break', btn: '玩一局30秒', note: '免费 · 无需安装 · 无需注册' },
+  'ja-webgame': { from: 'seo-ja-webgame', btn: '30秒ゲームを1回遊ぶ', note: 'インストール・登録不要' },
   'ja-break': { from: 'seo-ja-break', btn: '30秒を1回遊ぶ', note: 'インストール・登録不要' },
   'ko-home': { from: 'seo-ko-home', btn: '30초 한 판 시작하기', note: '무료 · 설치·가입 없음' },
   'en-home': { from: 'seo-en-home', btn: 'Play one 30-second round', note: 'Free · no install · no sign-up' },
@@ -301,7 +302,7 @@ const WEBGAME_X = {
     h2a: 'How to pick a web game', pa: 'Gate Rush takes about 30 seconds a round. Magnet Harbor, Orbit Switch and Echo Courier take about 90 seconds. Controls are a drag or a tap, so you can start in seconds.',
     h2b: 'What is a no-install web game?', pb: 'A web game runs in your browser: open the link and play. There is nothing to download and no account to create, on phone or desktop. Sharing a challenge link with a friend is always optional.',
     faq: [['Are these web games free?', 'Yes. All four are free, with no purchase or subscription.'], ['Do I need to sign up?', 'No. Open the page and press start. A nickname is only used if you choose to share a score.'], ['Can I play on my phone?', 'Yes. The same address works on phone and desktop browsers.'], ['How long is one round?', 'Gate Rush is about 30 seconds; the other three are about 90 seconds.']], faqH: 'FAQ', home: 'Back to Daily Arcade' },
-  ja: { link: 'ブラウザゲーム一覧', title: '30秒ゲーム無料｜ブラウザゲーム4種 登録なしですぐ', h1: '今すぐ遊べる無料ブラウザゲーム', desc: '30秒ゲームで暇つぶし。ゲートラッシュ・マグネットハーバーなど無料ブラウザゲーム4種、1回30〜90秒、スマホもPCも「登録なし」。',
+  ja: { link: 'ブラウザゲーム一覧', title: '30秒ゲーム無料｜ブラウザゲーム4種 登録なしですぐ', h1: '30秒ゲームが今すぐ遊べる無料ブラウザゲーム', desc: '30秒ゲームで暇つぶし。ゲートラッシュ・マグネットハーバーなど無料ブラウザゲーム4種、1回30〜90秒、スマホもPCも「登録なし」。',
     cards: [['gate-rush', 'ゲートを選んで軍団を育て、30秒でボスを突破するランゲーム。'], ['magnet-harbor', '磁石クレーンで揺れる荷物を積み、90秒で船を出港させる。'], ['orbit-switch', 'タップで軌道を切り替えて障害物を避ける90秒ゲーム。'], ['echo-courier', '残像の軌道を覚えて同じ道で届ける90秒ゲーム。']],
     h2a: 'ブラウザゲームの選び方', pa: 'ゲートラッシュは1回約30秒、マグネットハーバー・オービットスイッチ・残像デリバリーは約90秒です。操作はドラッグかタップだけなので、すぐ始められます。30秒ゲームも5分ゲームも、スキマ時間にちょうどいい無料のブラウザゲームです。',
     h2b: 'インストール不要のブラウザゲームとは', pb: 'ブラウザゲームはアプリを入れずに、リンクを開くだけで遊べるゲームです。登録も不要で、スマホでもPCでも同じアドレスで遊べます。挑戦リンクの共有は任意です。',
@@ -328,7 +329,7 @@ function buildWebgameX(l) {
   const X = WEBGAME_X[l], D = dict[l], suf = 'webgame/', self = url(l, suf);
   const names = { 'gate-rush': D.game.name, 'magnet-harbor': MT[l].name, 'orbit-switch': OT[l].name, 'echo-courier': ET[l].name };
   const cards = X.cards.map(([k, d]) => [names[k], `play/${k}/`, d]);
-  const main = `<section class="hero"><h1>${esc(X.h1)}</h1><p>${esc(X.desc)}</p></section>
+  const main = `<section class="hero"><h1>${esc(X.h1)}</h1>${l === 'ja' ? seoCard(l, 'ja-webgame') : ''}<p>${esc(X.desc)}</p></section>
 <section class="cards" style="display:grid;grid-template-columns:1fr;gap:12px">${cards.map(([n, p, d]) => `<a class="card" style="display:block" href="/${l}/${p}"><b>${esc(n)}</b><br><span class="muted">${esc(d)}</span></a>`).join('')}</section>
 <section><h2>${esc(X.h2a)}</h2><p>${esc(X.pa)}</p></section>
 <section><h2>${esc(X.h2b)}</h2><p>${esc(X.pb)}</p></section>

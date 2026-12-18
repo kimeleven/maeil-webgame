@@ -54,7 +54,7 @@
     try {
       if (NAMES.indexOf(name) < 0 || off()) return;
       var e = { id: rid(), name: name, lang: lang() };
-      for (var i = 0; i < KEYS.length; i++) { var k = KEYS[i], v = data && data[k]; if (typeof v === 'string' && v.length <= 12) e[k] = v; }
+      for (var i = 0; i < KEYS.length; i++) { var k = KEYS[i], v = data && data[k]; if (typeof v === 'string' && v.length <= 16) e[k] = v; }
       q.push({ e: e, t: 0 });
       if (q.length > MAX_Q) q.splice(0, q.length - MAX_Q); // drop oldest, never grow unbounded
       if (q.length >= BATCH) flush(false); else schedule();
