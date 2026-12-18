@@ -277,7 +277,7 @@ const WEBGAME_BODY = `<section><h2>5분게임으로 웹겜, 이렇게 골라요<
 ${WEBGAME_FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
 <p>게임 말고 숫자 계산이 필요하면: <a href="/calc/">오늘 계산기 10종</a> · <a href="/calc/percent/">퍼센트 계산기</a> · <a href="/calc/wage/">시급 계산기</a> · <a href="/calc/age/">만 나이 계산기</a></p>
 <p>30초 게임 다음엔 나 알아보기: <a href="/ko/me/play-character/">나의 놀이 캐릭터 테스트</a> · <a href="/ko/friends/chemistry/">친구 케미 보기</a></p>`;
-const WEBGAME = { title: '웹겜 추천 4종 — 가입 없이 바로 하는 무료 웹게임', desc: '웹겜·5분게임 추천, 설치·가입 없이 바로 한 판. 게이트 러시·자석 항구·궤도 스위치·잔상 배달 4종, 한 판 30~90초 무료 웹게임이에요.', h1: '설치 없이 바로 하는 웹겜 4종' };
+const WEBGAME = { title: '5분게임·웹겜 추천 4종 — 가입 없이 바로 하는 무료 웹게임', desc: '웹겜·5분게임 추천, 설치·가입 없이 바로 한 판. 게이트 러시·자석 항구·궤도 스위치·잔상 배달 4종, 한 판 30~90초 무료 웹게임이에요.', h1: '설치 없이 바로 하는 웹겜 4종' };
 function buildWebgame() {
   const D = dict.ko, suf = 'webgame/', self = url('ko', suf);
   const cards = [[D.game.name, 'play/gate-rush/', '30초 안에 문을 골라 달리는 무료 웹겜'], [MT.ko.name, 'play/magnet-harbor/', MT.ko.seoDesc], [OT.ko.name, 'play/orbit-switch/', OT.ko.seoDesc], [ET.ko.name, 'play/echo-courier/', ET.ko.seoDesc]];
