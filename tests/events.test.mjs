@@ -253,6 +253,17 @@ test('1209-21 quiz reach events: POST 202 stored, funnel.quiz counts +1 each, qa
   assert.equal(q.quizStart - (b.quizStart || 0), 1); assert.equal(q.quizDone - (b.quizDone || 0), 1); assert.equal(q.resultLand - (b.resultLand || 0), 1);
 });
 
+// 1219-09: 초대 진입·케미 완료 → funnel.chem.inviteLand·chemDone (qa=1 제외, 다른 게임엔 거절).
+test('1219-09 chem events: invite_land/chem_done counted in funnel.chem, qa=1 dropped, bad game rejected', async () => {
+  const b = (await stats()).body.funnel.chem || {};
+  const r = await post({ v: 1, events: ['invite_land', 'chem_done'].map((name) => ({ id: id(), name, g: 'chem', lang: 'es' })).concat([{ id: id(), name: 'invite_land', g: 'chem', lang: 'es', qa: '1' }]) });
+  assert.equal(r.status, 202);
+  const c = (await stats()).body.funnel.chem;
+  assert.equal(c.inviteLand - (b.inviteLand || 0), 1); assert.equal(c.chemDone - (b.chemDone || 0), 1);
+  assert.ok(validateBatch({ v: 1, events: [{ id: 'abcdefghijklmnop1', name: 'invite_land', g: 'rush', lang: 'ko', from: 'direct' }] }).error);
+  assert.ok(validateBatch({ v: 1, events: [{ id: 'abcdefghijklmnop2', name: 'play_start', g: 'chem', lang: 'ko', from: 'direct' }] }).error);
+});
+
 test('t_9242a69d puzzle events: g=puzzle play_start/share_click accepted, others rejected', () => {
   const ev = (name, extra = {}) => ({ id: 'abcdefghijklmnop' + name.length, name, g: 'puzzle', lang: 'ko', from: 'direct', ...extra });
   assert.equal(validateBatch({ v: 1, events: [ev('play_start'), ev('share_click')] }).rows?.length, 2);

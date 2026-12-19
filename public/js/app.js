@@ -30,7 +30,7 @@ async function main() {
   } else if (page === 'chem') {
     const { mountChem } = await import('./chem.js'); mountChem(document.getElementById('chem'), D);
   } else if (page === 'i') {
-    const { mountInvite } = await import('./chem.js'); track('invite_land'); mountInvite(document.getElementById('chem'), D, seg[2] || '');
+    const { mountInvite } = await import('./chem.js'); track('invite_land'); try { window.gev && window.gev('invite_land', { g: 'chem' }); } catch (e) {} mountInvite(document.getElementById('chem'), D, seg[2] || '');
   } else if (page === 'r') {
     const el = document.getElementById('share');
     try {

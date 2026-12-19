@@ -96,7 +96,7 @@ export async function mountInvite(el, D, token) {
       try {
         const r = await api(`/api/invite/${encodeURIComponent(token)}/join`, { method: 'POST', body: { nick, code } });
         ls.set(`chem-member-${token}`, r.memberKey); ls.set(`chem-member-code-${token}`, code); ls.set(`chem-member-nick-${token}`, nick);
-        track('chem_done');
+        track('chem_done'); try { window.gev && window.gev('chem_done', { g: 'chem' }); } catch (e) {}
         renderJoined(el, D, token, r.chemistry, r.ownerNick, nick, r.memberKey, pct);
       } catch (err) { el.querySelector('.status').textContent = err.status === 409 ? C.full : D.common.error; e.target.disabled = false; }
     };
