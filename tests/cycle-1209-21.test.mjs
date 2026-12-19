@@ -25,6 +25,6 @@ test('ja quick-break: 5分ゲーム h2·본문·내부 링크, title·desc 유�
   const h = readFileSync(new URL('../public/ja/play/quick-break/index.html', import.meta.url), 'utf8');
   assert.match(h, /<h2>休憩5分で遊べる無料の5分ゲーム<\/h2>/);
   for (const a of ['href="/ja/webgame/">ブラウザで遊べる5分ゲームの一覧', 'href="/ja/play/commute/">通勤・通学向けの5分ゲーム', 'href="/ja/play/quick-break/">もっと短い30秒ゲーム']) assert.ok(h.includes(a), a);
-  assert.match(h, /<title>ちょっとした休憩に30秒ブラウザゲーム/);
+  assert.match(h, /<title>ちょっとした休憩に30秒ゲーム｜登録不要の無料ブラウザゲーム/);
   assert.ok(!/<h2>休憩5分/.test(readFileSync(new URL('../public/en/play/quick-break/index.html', import.meta.url), 'utf8')));
 });

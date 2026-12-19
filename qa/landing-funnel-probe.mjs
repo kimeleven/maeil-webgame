@@ -4,7 +4,7 @@
 import { chromium } from 'playwright';
 const base = (process.argv[2] || 'http://localhost:3000').replace(/\/$/, '');
 const tok = process.env.STATS_TOKEN;
-const PAGES = [['seo-ja-home', '/ja/'], ['seo-ja-chem', '/ja/friends/chemistry/'], ['seo-ko-words', '/ko/' + encodeURI('단어묶음') + '/' + encodeURI('오늘') + '/'], ['seo-en-break', '/en/play/quick-break/'], ['seo-zh-break', '/zh-hans/play/quick-break/'], ['seo-ja-break', '/ja/play/quick-break/'], ['seo-ja-webgame', '/ja/webgame/'], ['seo-ko-webgame', '/ko/webgame/'], ['seo-ko-home', '/ko/'], ['seo-es-home', '/es/'], ['seo-en-home', '/en/'], ['seo-zh-home', '/zh-hans/'], ['seo-pt-home', '/pt-br/']];
+const PAGES = [['seo-ja-home', '/ja/'], ['seo-ja-chem', '/ja/friends/chemistry/'], ['seo-ko-words', '/ko/' + encodeURI('단어묶음') + '/' + encodeURI('오늘') + '/'], ['seo-en-break', '/en/play/quick-break/'], ['seo-zh-break', '/zh-hans/play/quick-break/'], ['seo-ja-break', '/ja/play/quick-break/'], ['seo-ja-webgame', '/ja/webgame/'], ['seo-ko-webgame', '/ko/webgame/'], ['seo-ko-break', '/ko/play/quick-break/'], ['seo-ko-home', '/ko/'], ['seo-es-home', '/es/'], ['seo-en-home', '/en/'], ['seo-zh-home', '/zh-hans/'], ['seo-pt-home', '/pt-br/']];
 const stats = async () => tok ? (await (await fetch(base + '/api/stats', { headers: { 'x-stats-token': tok } })).json()).funnel?.landing?.by || {} : null;
 const before = await stats();
 const browser = await chromium.launch();

@@ -217,7 +217,7 @@ test('magnet from: reddit-webgames counted, missing/outside → unknown, qa drop
   assert.deepEqual(srcs, ['itch', 'reddit-webgames', 'unknown', 'unknown', 'unknown']);
   const s = await stats('?start=' + t0);
   const mg = s.body.games.byGame.magnet;
-  assert.deepEqual(mg.playStartByFrom, { 'reddit-webgames': 1, itch: 1, direct: 0, unknown: 3, c: 0, xmas: 0, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0, 'seo-en-break': 0, 'seo-zh-break': 0, 'seo-ja-break': 0, 'seo-ja-webgame': 0, 'seo-ko-webgame': 0, 'seo-ko-home': 0, 'seo-es-home': 0, 'seo-en-home': 0, 'seo-zh-home': 0, 'seo-pt-home': 0 });
+  assert.deepEqual(mg.playStartByFrom, { 'reddit-webgames': 1, itch: 1, direct: 0, unknown: 3, c: 0, xmas: 0, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0, 'seo-en-break': 0, 'seo-zh-break': 0, 'seo-ja-break': 0, 'seo-ja-webgame': 0, 'seo-ko-webgame': 0, 'seo-ko-break': 0, 'seo-ko-home': 0, 'seo-es-home': 0, 'seo-en-home': 0, 'seo-zh-home': 0, 'seo-pt-home': 0 });
   assert.equal(mg.plays, 5);
   assert.ok('playStartByFrom' in s.body.games.byGame.orbit); // 1119-09: orbit exposes from too
   assert.ok(!('playStartByFrom' in s.body.games.byGame.echo));
@@ -324,7 +324,7 @@ test('1214-09 xmas from: rush playStartByFrom.xmas counted, outside value reject
   const m = await post({ v: 1, events: [{ ...ev('play_start'), g: 'magnet', lang: 'en', from: 'xmas' }] });
   assert.equal(m.status, 202);
   const s = await stats('?start=' + t0);
-  assert.deepEqual(s.body.funnel.rush.playStartByFrom, { c: 0, direct: 1, xmas: 1, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0, 'seo-en-break': 0, 'seo-zh-break': 0, 'seo-ja-break': 0, 'seo-ja-webgame': 0, 'seo-ko-webgame': 0, 'seo-ko-home': 0, 'seo-es-home': 0, 'seo-en-home': 0, 'seo-zh-home': 0, 'seo-pt-home': 0, unknown: 0 });
+  assert.deepEqual(s.body.funnel.rush.playStartByFrom, { c: 0, direct: 1, xmas: 1, 'seo-ja-home': 0, 'seo-ja-chem': 0, 'seo-ko-words': 0, 'seo-en-break': 0, 'seo-zh-break': 0, 'seo-ja-break': 0, 'seo-ja-webgame': 0, 'seo-ko-webgame': 0, 'seo-ko-break': 0, 'seo-ko-home': 0, 'seo-es-home': 0, 'seo-en-home': 0, 'seo-zh-home': 0, 'seo-pt-home': 0, unknown: 0 });
   assert.equal(s.body.games.byGame.magnet.playStartByFrom.xmas, 1);
 });
 
