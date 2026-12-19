@@ -109,6 +109,7 @@ const SEO_CARD = {
   'zh-break': { from: 'seo-zh-break', btn: '玩一局30秒', note: '免费 · 无需安装 · 无需注册' },
   'ja-webgame': { from: 'seo-ja-webgame', btn: '30秒ゲームを1回遊ぶ', note: 'インストール・登録不要' },
   'ja-break': { from: 'seo-ja-break', btn: '30秒を1回遊ぶ', note: 'インストール・登録不要' },
+  'ko-webgame': { from: 'seo-ko-webgame', btn: '30초 한 판 바로 시작', note: '무료 · 설치·가입 없음' },
   'ko-home': { from: 'seo-ko-home', btn: '30초 한 판 시작하기', note: '무료 · 설치·가입 없음' },
   'en-home': { from: 'seo-en-home', btn: 'Play one 30-second round', note: 'Free · no install · no sign-up' },
   'zh-home': { from: 'seo-zh-home', btn: '玩一局30秒', note: '免费 · 免安装 · 免注册' },
@@ -278,11 +279,11 @@ const WEBGAME_BODY = `<section><h2>5분게임으로 웹겜, 이렇게 골라요<
 ${WEBGAME_FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
 <p>게임 말고 숫자 계산이 필요하면: <a href="/calc/">오늘 계산기 10종</a> · <a href="/calc/percent/">퍼센트 계산기</a> · <a href="/calc/wage/">시급 계산기</a> · <a href="/calc/age/">만 나이 계산기</a></p>
 <p>30초 게임 다음엔 나 알아보기: <a href="/ko/me/play-character/">나의 놀이 캐릭터 테스트</a> · <a href="/ko/friends/chemistry/">친구 케미 보기</a></p>`;
-const WEBGAME = { title: '5분게임·웹겜 추천 4종 — 가입 없이 바로 하는 무료 웹게임', desc: '웹겜·5분게임 추천, 설치·가입 없이 바로 한 판. 게이트 러시·자석 항구·궤도 스위치·잔상 배달 4종, 한 판 30~90초 무료 웹게임이에요.', h1: '설치 없이 바로 하는 웹겜 4종' };
+const WEBGAME = { title: '5분게임·웹겜 추천 4종 — 가입 없이 바로 하는 무료 웹게임', desc: '웹겜·5분게임 추천, 설치·가입 없이 바로 한 판. 게이트 러시·자석 항구·궤도 스위치·잔상 배달 4종, 한 판 30~90초 무료 웹게임이에요.', h1: '30초면 시작하는 웹겜 4종, 설치 없이 바로' };
 function buildWebgame() {
   const D = dict.ko, suf = 'webgame/', self = url('ko', suf);
   const cards = [[D.game.name, 'play/gate-rush/', '30초 안에 문을 골라 달리는 무료 웹겜'], [MT.ko.name, 'play/magnet-harbor/', MT.ko.seoDesc], [OT.ko.name, 'play/orbit-switch/', OT.ko.seoDesc], [ET.ko.name, 'play/echo-courier/', ET.ko.seoDesc]];
-  const main = `<section class="hero"><h1>${esc(WEBGAME.h1)}</h1><p>${esc(WEBGAME.desc)}</p></section>
+  const main = `<section class="hero"><h1>${esc(WEBGAME.h1)}</h1>${seoCard('ko', 'ko-webgame')}<p>${esc(WEBGAME.desc)}</p></section>
 <section class="cards" style="display:grid;grid-template-columns:1fr;gap:12px">${cards.map(([n, p, d]) => `<a class="card" style="display:block" href="/ko/${p}"><b>${esc(n)}</b><br><span class="muted">${esc(d)}</span></a>`).join('')}</section>
 ${WEBGAME_BODY}
 <p><a href="/ko/">${esc(D.brand)} 홈으로</a></p>`;
