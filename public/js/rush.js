@@ -130,7 +130,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
         if (okc) { challengeBtn.textContent = D.common.copied; setTimeout(() => { challengeBtn.textContent = g.challenge; }, 2000); }
       } finally { busy = false; }
     });
-    const buttons = rec.assist ? [] : [challengeBtn];
+    const buttons = [];
     buttons.push(
       btn(D.cta.share, newRecord ? '' : 'ghost', async () => {
         track('share_click', { from: 'rush' }); gv('share_click');
@@ -148,6 +148,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
     );
     buttons.push(btn(g.newRun, 'ghost', () => { run = G.createRun({ seed: run.seed }); run.assist = assist; persist(); screenReady(); }));
     show(`<span class="tag">${rec.assist ? 'ASSIST' : 'GAME OVER'}</span><h2>${g.lostTitle}</h2><p style="font-size:30px;font-weight:800;margin:6px 0">${g.sector} ${rec.stage}</p><p>${fmt(g.lostDesc, { stage: rec.cleared, score: rec.score.toLocaleString() })}</p>${beat ? `<p class="tag">${g.beat}</p>` : ''}<p class="muted">${g.best}: ${save.bestStage} · ${save.best.toLocaleString()}</p><p data-share-hint style="margin:10px 0 6px">${fmt(g.shareHint, { stage: rec.cleared })}</p>`, buttons);
+    if (!rec.assist) { const top = document.createElement('div'); top.className = 'stack'; top.dataset.challengeTop = '1'; top.style.margin = '8px 0'; top.append(challengeBtn); const sec = modal.querySelector('h2 + p'); (sec || modal.querySelector('h2')).after(top); } // 1220-21: 도전장 버튼을 제목·구역 바로 아래로(스크롤 없이 첫 화면)
     track('result_land', { from: 'rush' }); gv('result_land'); // 1213-21: 결과 노출(공유 클릭률 분모)
     modal.append(status);
     import('./weekly.js').then(async (m) => { const c = await m.weeklyCard(lang); if (c && !ov.hidden && modal.querySelector('[data-share-hint]')) { c.style.marginTop = '12px'; modal.append(c); } }).catch(() => {});
