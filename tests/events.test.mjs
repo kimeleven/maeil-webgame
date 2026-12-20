@@ -181,19 +181,20 @@ test('1024-21 rush/quiz funnel: contract + aggregate in /api/stats', async () =>
   const ok = [
     ev('share_click', { g: 'rush', via: undefined }), ev('share_result', { g: 'rush', via: 'copied' }),
     ev('share_result', { g: 'rush', via: 'shared', k: 'challenge' }), ev('challenge_land', { g: 'rush' }),
-    ev('play_start', { g: 'rush', from: 'c' }), ev('share_click', { g: 'quiz', via: undefined }), ev('share_result', { g: 'quiz', via: 'cancel' }),
+    ev('play_start', { g: 'rush', from: 'c' }), ev('share_click', { g: 'rush', via: undefined, k: 'challenge' }), ev('share_click', { g: 'quiz', via: undefined }), ev('share_result', { g: 'quiz', via: 'cancel' }),
   ];
   const bad = [
     [ev('challenge_land', { g: 'magnet' })], [ev('share_result', { g: 'magnet', via: 'copied' })],
     [ev('share_result', { g: 'rush', via: 'link' })], [ev('share_click', { g: 'rush', via: 'link' })],
     [ev('challenge_land', { g: 'quiz' })], [ev('share_result', { g: 'quiz', via: 'copied', k: 'x' })],
-    [ev('share_click', { g: 'rush', via: undefined, k: 'challenge' })], [ev('play_end', { g: 'rush', end: 'time' })],
+    [ev('share_click', { g: 'quiz', via: undefined, k: 'challenge' })], [ev('play_end', { g: 'rush', end: 'time' })],
   ];
   for (const b of bad) assert.equal((await post({ v: 1, events: b })).status, 400, JSON.stringify(b));
   assert.equal((await post({ v: 1, events: ok })).status, 202);
   const f = (await stats()).body.funnel;
   assert.equal(f.rush.observed, true);
-  assert.equal(f.rush.shareClick, 1); assert.equal(f.rush.shareResult.copied, 1); assert.equal(f.rush.challengeShareResult.shared, 1);
+  assert.equal(f.rush.shareClick, 2); // 1220-09: 도전장 버튼 share_click(k=challenge) 포함
+  assert.equal(f.rush.shareResult.copied, 1); assert.equal(f.rush.challengeShareResult.shared, 1);
   assert.equal(f.challenge.challengeLand, 1); assert.equal(f.challenge.playStartFromChallenge, 1);
   assert.equal(f.quiz.shareClick, 1); assert.equal(f.quiz.shareResult.cancel, 1);
   assert.ok(/표본부족/.test(f.rush.sample));

@@ -110,6 +110,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
     };
     const challengeBtn = btn(g.challenge, newRecord ? 'ghost' : '', async () => {
       if (busy) return; busy = true;
+      track('share_click', { from: 'rush', k: 'challenge' }); gv('share_click', { k: 'challenge' });
       try {
         const url = await shareUrl();
         showUrl(url);
