@@ -109,15 +109,15 @@ const SEO_CARD = {
   'zh-break': { from: 'seo-zh-break', btn: '玩一局30秒', note: '免费 · 无需安装 · 无需注册' },
   'ja-webgame': { from: 'seo-ja-webgame', btn: '30秒ゲームを1回遊ぶ', note: 'インストール・登録不要' },
   'ja-break': { from: 'seo-ja-break', btn: '30秒を1回遊ぶ', note: 'インストール・登録不要' },
-  'ko-webgame': { from: 'seo-ko-webgame', btn: '30초 한 판 바로 시작', note: '무료 · 설치·가입 없음' },
-  'ko-break': { from: 'seo-ko-break', btn: '30초 한 판 바로 시작', note: '무료 · 설치·가입 없음' },
-  'ko-home': { from: 'seo-ko-home', btn: '30초 한 판 시작하기', note: '무료 · 설치·가입 없음' },
+  'ko-webgame': { from: 'seo-ko-webgame', btn: '게이트 러시 한 판 시작 (30초)', line: '게이트를 골라 군단을 키우고 공격을 피하세요 · 화면을 좌우로 밀어 조작 · 한 판 30초', note: '무료 · 설치·가입 없음' },
+  'ko-break': { from: 'seo-ko-break', btn: '게이트 러시 한 판 시작 (30초)', line: '게이트를 골라 군단을 키우고 공격을 피하세요 · 화면을 좌우로 밀어 조작 · 한 판 30초', note: '무료 · 설치·가입 없음' },
+  'ko-home': { from: 'seo-ko-home', btn: '게이트 러시 한 판 시작 (30초)', line: '게이트를 골라 군단을 키우고 공격을 피하세요 · 화면을 좌우로 밀어 조작 · 한 판 30초', note: '무료 · 설치·가입 없음' },
   'en-home': { from: 'seo-en-home', btn: 'Play one 30-second round', note: 'Free · no install · no sign-up' },
   'zh-home': { from: 'seo-zh-home', btn: '玩一局30秒', note: '免费 · 免安装 · 免注册' },
   'pt-home': { from: 'seo-pt-home', btn: 'Jogar uma partida de 30 segundos', note: 'Grátis · sem instalar · sem cadastro' },
   'es-home': { from: 'seo-es-home', btn: 'Jugar 30 segundos', note: 'Gratis · Sin instalar · Sin registro' },
 };
-export const seoCard = (l, k) => { const c = SEO_CARD[k]; return `<div class=\"row seo-card\" data-seo-card=\"${c.from}\"><a class=\"btn\" data-seo-cta href=\"/${l}/play/gate-rush/?from=${c.from}\">${esc(c.btn)}</a><span class=\"muted\">${esc(c.note)}</span></div>`; };
+export const seoCard = (l, k) => { const c = SEO_CARD[k]; return `${c.line ? `<p class=\"seo-line\" data-seo-line>${esc(c.line)}</p>` : ''}<div class=\"row seo-card\" data-seo-card=\"${c.from}\"><a class=\"btn\" data-seo-cta href=\"/${l}/play/gate-rush/?from=${c.from}\">${esc(c.btn)}</a><span class=\"muted\">${esc(c.note)}</span></div>`; };
 const KO_CTA = { ko: { lobby: '30초 한 판 시작하기', qb: '지금 한 판 하기', qb2: '다른 게임 보기' } };
 
 const faqHtml = (D) => `<div class="prose" data-faq><h2>FAQ</h2><h3>${esc(D.faq.q1)}</h3><p>${esc(D.faq.a1)}</p><h3>${esc(D.faq.q2)}</h3><p>${esc(D.faq.a2)}</p></div>`;

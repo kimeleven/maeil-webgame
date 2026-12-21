@@ -18,7 +18,7 @@ for (const w of [412, 390]) {
     const a = document.querySelectorAll('[data-seo-cta]');
     const r = a[0]?.getBoundingClientRect();
     return { n: a.length, top: r && Math.round(r.top), href: a[0]?.getAttribute('href'), sw: document.documentElement.scrollWidth, vw: innerWidth,
-      dup: [...document.querySelectorAll('.hero a.btn')].filter((x) => x.textContent.includes('30초 한 판 시작하기')).length };
+      dup: [...document.querySelectorAll('.hero a.btn')].filter((x) => x.textContent.includes('게이트 러시 한 판 시작')).length };
   });
   const pass = res.status() === 200 && m.n === 1 && m.dup === 1 && m.top <= 300 && m.sw <= m.vw;
   ok &&= pass;
