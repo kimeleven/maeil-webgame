@@ -103,19 +103,19 @@ const charImg = (c, size = 96, alt = '') => `<img src="/img/chars/${c}.svg" widt
 // 1209 노출 쿼리 랜딩 CTA (ko만, t_6578ed06)
 // t_755c384e: 검색 랜딩 첫 화면 플레이 카드(인라인, 팝업·자동 이동 없음). 문구는 사실만(무료·설치 불필요·30초).
 const SEO_CARD = {
-  'ja-home': { from: 'seo-ja-home', btn: '今日の30秒ゲームを1回', note: 'インストール・登録不要' },
+  'ja-home': { from: 'seo-ja-home', btn: 'ゲートラッシュを1回あそぶ（30秒）', line: 'ゲートを選んで軍団を増やし、攻撃をよけよう ・ 画面を左右にスワイプ ・ 1回30秒', note: 'インストール・登録不要' },
   'ja-chem': { from: 'seo-ja-chem', btn: '30秒だけ遊ぶ', note: '診断の前でも後でもOK。インストール・登録不要' },
-  'en-break': { from: 'seo-en-break', btn: 'Play one 30-second round', note: 'Free · no install · no sign-up' },
-  'zh-break': { from: 'seo-zh-break', btn: '玩一局30秒', note: '免费 · 无需安装 · 无需注册' },
-  'ja-webgame': { from: 'seo-ja-webgame', btn: '30秒ゲームを1回遊ぶ', note: 'インストール・登録不要' },
-  'ja-break': { from: 'seo-ja-break', btn: '30秒を1回遊ぶ', note: 'インストール・登録不要' },
+  'en-break': { from: 'seo-en-break', btn: 'Play Gate Rush · one 30-second round', line: 'Pick gates to grow your squad and dodge attacks · swipe left and right · 30 seconds a round', note: 'Free · no install · no sign-up' },
+  'zh-break': { from: 'seo-zh-break', btn: '玩一局闸门冲刺（30秒）', line: '选择闸门壮大军团并躲开攻击 · 左右滑动屏幕操作 · 每局30秒', note: '免费 · 无需安装 · 无需注册' },
+  'ja-webgame': { from: 'seo-ja-webgame', btn: 'ゲートラッシュを1回あそぶ（30秒）', line: 'ゲートを選んで軍団を増やし、攻撃をよけよう ・ 画面を左右にスワイプ ・ 1回30秒', note: 'インストール・登録不要' },
+  'ja-break': { from: 'seo-ja-break', btn: 'ゲートラッシュを1回あそぶ（30秒）', line: 'ゲートを選んで軍団を増やし、攻撃をよけよう ・ 画面を左右にスワイプ ・ 1回30秒', note: 'インストール・登録不要' },
   'ko-webgame': { from: 'seo-ko-webgame', btn: '게이트 러시 한 판 시작 (30초)', line: '게이트를 골라 군단을 키우고 공격을 피하세요 · 화면을 좌우로 밀어 조작 · 한 판 30초', note: '무료 · 설치·가입 없음' },
   'ko-break': { from: 'seo-ko-break', btn: '게이트 러시 한 판 시작 (30초)', line: '게이트를 골라 군단을 키우고 공격을 피하세요 · 화면을 좌우로 밀어 조작 · 한 판 30초', note: '무료 · 설치·가입 없음' },
   'ko-home': { from: 'seo-ko-home', btn: '게이트 러시 한 판 시작 (30초)', line: '게이트를 골라 군단을 키우고 공격을 피하세요 · 화면을 좌우로 밀어 조작 · 한 판 30초', note: '무료 · 설치·가입 없음' },
-  'en-home': { from: 'seo-en-home', btn: 'Play one 30-second round', note: 'Free · no install · no sign-up' },
-  'zh-home': { from: 'seo-zh-home', btn: '玩一局30秒', note: '免费 · 免安装 · 免注册' },
-  'pt-home': { from: 'seo-pt-home', btn: 'Jogar uma partida de 30 segundos', note: 'Grátis · sem instalar · sem cadastro' },
-  'es-home': { from: 'seo-es-home', btn: 'Jugar 30 segundos', note: 'Gratis · Sin instalar · Sin registro' },
+  'en-home': { from: 'seo-en-home', btn: 'Play Gate Rush · one 30-second round', line: 'Pick gates to grow your squad and dodge attacks · swipe left and right · 30 seconds a round', note: 'Free · no install · no sign-up' },
+  'zh-home': { from: 'seo-zh-home', btn: '玩一局闸门冲刺（30秒）', line: '选择闸门壮大军团并躲开攻击 · 左右滑动屏幕操作 · 每局30秒', note: '免费 · 免安装 · 免注册' },
+  'pt-home': { from: 'seo-pt-home', btn: 'Jogar uma partida de Gate Rush (30 s)', line: 'Escolha portões para aumentar seu exército e desvie dos ataques · deslize para os lados · 30 segundos por partida', note: 'Grátis · sem instalar · sem cadastro' },
+  'es-home': { from: 'seo-es-home', btn: 'Jugar una partida de Gate Rush (30 s)', line: 'Elige puertas para hacer crecer tu ejército y esquiva los ataques · desliza a izquierda y derecha · 30 segundos por partida', note: 'Gratis · Sin instalar · Sin registro' },
 };
 export const seoCard = (l, k) => { const c = SEO_CARD[k]; return `${c.line ? `<p class=\"seo-line\" data-seo-line>${esc(c.line)}</p>` : ''}<div class=\"row seo-card\" data-seo-card=\"${c.from}\"><a class=\"btn\" data-seo-cta href=\"/${l}/play/gate-rush/?from=${c.from}\">${esc(c.btn)}</a><span class=\"muted\">${esc(c.note)}</span></div>`; };
 const KO_CTA = { ko: { lobby: '30초 한 판 시작하기', qb: '지금 한 판 하기', qb2: '다른 게임 보기' } };
