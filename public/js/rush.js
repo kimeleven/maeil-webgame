@@ -77,6 +77,30 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
     if (inv) modal.querySelector('.stack')?.insertAdjacentHTML('afterend', `<p class="muted challenge-sub">${g.challengeSub}</p>`);
     if (inv) modal.insertAdjacentHTML('beforeend', rest);
     if (challenge || landing) modal.querySelector('.btn')?.focus({ preventScroll: true });
+    if (save.best > 0 && !run.assist && !assist && !challenge && !landing) readyChallengeLink(); // 1221-09: 재도전 시점 도전장 링크(첫 판·assist·수신 화면 제외)
+  }
+  function readyChallengeLink() {
+    const a = document.createElement('button'); a.type = 'button'; a.className = 'challenge-link'; a.textContent = g.challengeLink;
+    a.style.cssText = 'display:block;margin:10px auto 0;background:none;border:0;padding:6px 8px;font:inherit;font-size:13px;color:inherit;opacity:.7;text-decoration:underline;cursor:pointer;max-width:100%;white-space:normal';
+    let busy = false;
+    a.onclick = async () => {
+      if (busy) return; busy = true;
+      track('share_click', { from: 'rush', k: 'challenge' }); gv('share_click', { k: 'challenge' });
+      try {
+        let id = null;
+        try { const r = await api('/api/share', { method: 'POST', body: { kind: 'rush', lang, payload: { seed: run.seed, stage: save.bestStage + 1, score: save.best, assist: false } } }); id = r.id; } catch {}
+        const url = `${location.origin}/${lang}/c/${run.seed}-1${id ? `?vs=${id}` : ''}`;
+        const text = fmt(g.challengeShareText, { stage: save.bestStage, score: save.best.toLocaleString(), url }) + seasonShareSuffix(D);
+        let via = null;
+        if (navigator.share) {
+          try { track('challenge_copy', { method: 'native' }); await navigator.share({ title: g.challengeTitle, text }); via = 'shared'; } catch (e) { if (e.name === 'AbortError') via = 'cancel'; }
+        } else track('challenge_copy', { method: 'copy' });
+        if (!via) via = (await copyText(url)) ? 'copied' : 'failed';
+        track('share_result', { from: 'rush', r: via, k: 'challenge' }); gv('share_result', { via, k: 'challenge' });
+        if (via === 'copied' || via === 'shared') { a.textContent = D.common.copied; setTimeout(() => { a.textContent = g.challengeLink; }, 2000); }
+      } finally { busy = false; }
+    };
+    modal.querySelector('.stack')?.insertAdjacentElement('afterend', a);
   }
   function screenUpgrade() {
     const next = run.stage + 1, P0 = G.patternsFor(run.stage), P1 = G.patternsFor(next);

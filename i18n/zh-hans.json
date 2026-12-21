@@ -177,7 +177,7 @@
   "lostDesc": "到达第{stage}区 · {score}分",
   "paused": "已暂停",
   "pausedDesc": "回来后可以接着跑。",
-  "challengeTitle": "你收到了挑战书",
+  "challengeLink": "用这个成绩向朋友发出挑战", "challengeTitle": "你收到了挑战书",
   "target": "目标：第{stage}区 · {score}分",
   "beat": "挑战成功！你超过了对方的纪录",
   "seedLabel": "路线",

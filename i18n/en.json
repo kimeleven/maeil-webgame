@@ -177,7 +177,7 @@
   "lostDesc": "Reached sector {stage} · {score} pts",
   "paused": "Paused",
   "pausedDesc": "Come back and pick up right where you left off.",
-  "challengeTitle": "You've been challenged",
+  "challengeLink": "Send a friend a challenge with this score", "challengeTitle": "You've been challenged",
   "target": "Target: sector {stage} · {score} pts",
   "beat": "Challenge won! You beat their record",
   "seedLabel": "Course",

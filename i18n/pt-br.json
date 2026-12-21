@@ -177,7 +177,7 @@
   "lostDesc": "Até o setor {stage} · {score} pontos",
   "paused": "Pausado",
   "pausedDesc": "Quando voltar, é só continuar correndo.",
-  "challengeTitle": "Você foi desafiado!",
+  "challengeLink": "Desafie um amigo com esta pontuação", "challengeTitle": "Você foi desafiado!",
   "target": "Meta: setor {stage} · {score} pontos",
   "beat": "Desafio vencido! Você bateu o recorde",
   "seedLabel": "Percurso",

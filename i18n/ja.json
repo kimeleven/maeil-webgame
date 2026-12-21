@@ -177,7 +177,7 @@
   "lostDesc": "{stage}区域まで · {score}点",
   "paused": "一時停止",
   "pausedDesc": "戻ってきたら続きから走れます。",
-  "challengeTitle": "挑戦状が届いたよ",
+  "challengeLink": "このスコアで友だちに挑戦状を送る", "challengeTitle": "挑戦状が届いたよ",
   "target": "目標：{stage}区域 · {score}点",
   "beat": "挑戦成功！相手の記録を超えたよ",
   "seedLabel": "コース",

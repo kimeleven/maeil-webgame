@@ -177,7 +177,7 @@
   "lostDesc": "Hasta el sector {stage} · {score} puntos",
   "paused": "En pausa",
   "pausedDesc": "Cuando vuelvas, sigues corriendo.",
-  "challengeTitle": "¡Te han retado!",
+  "challengeLink": "Reta a un amigo con esta puntuación", "challengeTitle": "¡Te han retado!",
   "target": "Meta: sector {stage} · {score} puntos",
   "beat": "¡Reto superado! Venciste su récord",
   "seedLabel": "Recorrido",
