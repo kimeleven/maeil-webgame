@@ -23,6 +23,8 @@ function loadSave() {
 }
 const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
 
+const FROM_OK = ['xmas', 'seo-ja-home', 'seo-ja-chem', 'seo-ko-words', 'seo-en-break', 'seo-zh-break', 'seo-ja-break', 'seo-ko-home', 'seo-es-home', 'seo-en-home', 'seo-zh-home', 'seo-pt-home', 'seo-ja-webgame', 'seo-ko-webgame', 'seo-ko-break'];
+const fromQ = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('from') : null;
 export function mountRush(root, { D, lang, seed, challenge, capture, landing }) {
   const g = D.game;
   const save = loadSave();
@@ -67,16 +69,17 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
     if (capture && buttons.length) setTimeout(() => buttons.at(-1).click(), 600);
   }
   function screenReady() {
-    const inv = !!(challenge || landing) && run.stage === 1; // 도전장 수신: 목표를 크게, 부가 문구는 접어 출격 버튼을 첫 화면에 둔다
+    const seoFrom = !!fromQ && fromQ.startsWith('seo-') && FROM_OK.includes(fromQ) && !challenge && !landing; // 1222-09: 검색 유입도 시작 버튼 우선
+    const inv = !!(challenge || landing || seoFrom) && run.stage === 1; // 도전장 수신: 목표를 크게, 부가 문구는 접어 출격 버튼을 첫 화면에 둔다
     const tgt = challenge ? (inv ? `<p class="tag" style="font-size:18px;padding:8px 16px">${fmt(g.target, challenge)}</p>` : `<p class="tag">${fmt(g.target, challenge)}</p>`) : '';
     const desc = inv ? '' : `<p>${fmt(g.readyDesc, { boss: G.boss(run) })}</p>`;
     const zone = `<p class="muted">${g.zones[G.zoneOf(run.stage) - 1]} · ${g.seedLabel} ${run.seed}</p>`;
     const rest = `${inv ? `<p>${fmt(g.readyDesc, { boss: G.boss(run) })}</p>` : ''}${zone}`; // inv: 문구 삭제 없이 버튼 아래로
     show(`${challenge ? `<h2>${g.challengeTitle}</h2>` : ''}${tgt}${inv && challenge ? '' : `<h2>${fmt(g.readyTitle, { stage: run.stage })}</h2>`}${inv ? '' : desc + zone}`,
-      [btn(inv ? (g.challengeStart || g.challenge) : g.start, '', start)]);
-    if (inv) modal.querySelector('.stack')?.insertAdjacentHTML('afterend', `<p class="muted challenge-sub">${g.challengeSub}</p>`);
+      [btn(inv && !seoFrom ? (g.challengeStart || g.challenge) : g.start, '', start)]);
+    if (inv && !seoFrom) modal.querySelector('.stack')?.insertAdjacentHTML('afterend', `<p class="muted challenge-sub">${g.challengeSub}</p>`);
     if (inv) modal.insertAdjacentHTML('beforeend', rest);
-    if (challenge || landing) modal.querySelector('.btn')?.focus({ preventScroll: true });
+    if (challenge || landing || seoFrom) modal.querySelector('.btn')?.focus({ preventScroll: true });
     if (save.best > 0 && !run.assist && !assist && !challenge && !landing) readyChallengeLink(); // 1221-09: 재도전 시점 도전장 링크(첫 판·assist·수신 화면 제외)
   }
   function readyChallengeLink() {
@@ -177,7 +180,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
     modal.append(status);
     import('./weekly.js').then(async (m) => { const c = await m.weeklyCard(lang); if (c && !ov.hidden && modal.querySelector('[data-share-hint]')) { c.style.marginTop = '12px'; modal.append(c); } }).catch(() => {});
   }
-  function start() { if (run.stage === 1) { track('play_start', { mode: challenge ? 'challenge' : 'daily' }); gv('play_start', { from: challenge || landing ? 'c' : (['xmas', 'seo-ja-home', 'seo-ja-chem', 'seo-ko-words', 'seo-en-break', 'seo-zh-break', 'seo-ja-break', 'seo-ko-home', 'seo-es-home', 'seo-en-home', 'seo-zh-home', 'seo-pt-home', 'seo-ja-webgame', 'seo-ko-webgame', 'seo-ko-break'].includes(new URLSearchParams(location.search).get('from')) ? new URLSearchParams(location.search).get('from') : 'direct') }); } G.startStage(run); wasRunning = true; ov.hidden = true; fx = []; parts = []; box.focus({ preventScroll: true }); persist(); }
+  function start() { if (run.stage === 1) { track('play_start', { mode: challenge ? 'challenge' : 'daily' }); gv('play_start', { from: challenge || landing ? 'c' : (FROM_OK.includes(fromQ) ? fromQ : 'direct') }); } G.startStage(run); wasRunning = true; ov.hidden = true; fx = []; parts = []; box.focus({ preventScroll: true }); persist(); }
 
   // ---------- input ----------
   const keys = {};

@@ -19,6 +19,6 @@ test('6 languages carry challengeStart (game, distinct from challenge) and quiz.
 
 test('landing (/c/ without ?vs) also uses the challengeStart button and sub line [1120-21]', () => {
   const s = readFileSync('public/js/rush.js', 'utf8');
-  assert.match(s, /btn\(inv \? \(g\.challengeStart/);
-  assert.match(s, /if \(inv\) modal\.querySelector\('\.stack'\)/);
+  assert.match(s, /btn\(inv && !seoFrom \? \(g\.challengeStart/);
+  assert.match(s, /if \(inv && !seoFrom\) modal\.querySelector\('\.stack'\)/);
 });
