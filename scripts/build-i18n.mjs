@@ -304,7 +304,7 @@ const WEBGAME_X = {
     h2a: 'How to pick a web game', pa: 'Gate Rush takes about 30 seconds a round. Magnet Harbor, Orbit Switch and Echo Courier take about 90 seconds. Controls are a drag or a tap, so you can start in seconds.',
     h2b: 'What is a no-install web game?', pb: 'A web game runs in your browser: open the link and play. There is nothing to download and no account to create, on phone or desktop. Sharing a challenge link with a friend is always optional.',
     faq: [['Are these web games free?', 'Yes. All four are free, with no purchase or subscription.'], ['Do I need to sign up?', 'No. Open the page and press start. A nickname is only used if you choose to share a score.'], ['Can I play on my phone?', 'Yes. The same address works on phone and desktop browsers.'], ['How long is one round?', 'Gate Rush is about 30 seconds; the other three are about 90 seconds.']], faqH: 'FAQ', home: 'Back to Daily Arcade' },
-  ja: { link: 'ブラウザゲーム一覧', title: '30秒ゲーム無料｜ブラウザゲーム4種 登録なしですぐ', h1: '30秒ゲームが今すぐ遊べる無料ブラウザゲーム', desc: '30秒ゲームで暇つぶし。ゲートラッシュ・マグネットハーバーなど無料ブラウザゲーム4種、1回30〜90秒、スマホもPCも「登録なし」。',
+  ja: { link: 'ブラウザゲーム一覧', title: '30秒ゲーム無料｜ブラウザゲーム4種 登録なしですぐ', h1: '30秒ゲームが今すぐ遊べる無料ブラウザゲーム', desc: '30秒ゲーム（30秒 ゲーム）で暇つぶし。ゲートラッシュ・マグネットハーバーなど無料ブラウザゲーム4種、1回30〜90秒、スマホもPCも「登録なし」。',
     cards: [['gate-rush', 'ゲートを選んで軍団を育て、30秒でボスを突破するランゲーム。'], ['magnet-harbor', '磁石クレーンで揺れる荷物を積み、90秒で船を出港させる。'], ['orbit-switch', 'タップで軌道を切り替えて障害物を避ける90秒ゲーム。'], ['echo-courier', '残像の軌道を覚えて同じ道で届ける90秒ゲーム。']],
     h2a: 'ブラウザゲームの選び方', pa: 'ゲートラッシュは1回約30秒、マグネットハーバー・オービットスイッチ・残像デリバリーは約90秒です。操作はドラッグかタップだけなので、すぐ始められます。30秒ゲームも5分ゲームも、スキマ時間にちょうどいい無料のブラウザゲームです。',
     h2b: 'インストール不要のブラウザゲームとは', pb: 'ブラウザゲームはアプリを入れずに、リンクを開くだけで遊べるゲームです。登録も不要で、スマホでもPCでも同じアドレスで遊べます。挑戦リンクの共有は任意です。',

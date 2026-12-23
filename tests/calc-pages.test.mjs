@@ -216,7 +216,7 @@ test('1205-21 en·ja vat: title·H1·FAQ JSON-LD 일치, lang·canonical·og:loc
     assert.doesNotMatch(h.replace(/한국어 \(ko\)/g, ''), /[가-힣]/);
   }
   assert.equal(VAT_LOC.en.title, 'VAT Calculator – Add or Remove VAT from a Price | Daily Web Game');
-  assert.equal(VAT_LOC.ja.title, '消費税計算機 – 税込・税抜をすぐ計算 | 毎日ウェブゲーム');
+  assert.equal(VAT_LOC.ja.title, '消費税計算機｜税込・税抜を10%・8%で即計算（1300円の税込など）');
   assert.equal(VAT_LOC.en.name, 'VAT calculator'); assert.equal(VAT_LOC.ja.name, '消費税計算機');
 });
 test('1205-21 vat hreflang 3방향 + x-default=ko, ko vat title·desc 불변, 교차 내부링크', () => {
@@ -266,7 +266,7 @@ test('1206-09 en·ja percent: title·H1·FAQ 일치, lang·canonical, 한글 없
     assert.doesNotMatch(h.replace(/한국어 \(ko\)/g, ''), /[가-힣]/);
   }
   assert.equal(PERCENT_LOC.en.title, 'Percentage Calculator – % of, Increase, Decrease | Daily Web Game');
-  assert.equal(PERCENT_LOC.ja.title, 'パーセント計算機 – 割合・増減率をすぐ計算 | 毎日ウェブゲーム');
+  assert.equal(PERCENT_LOC.ja.title, '20兆円の1パーセントは？ パーセント計算機｜割合・増減率を無料で即計算');
 });
 test('1206-09 percent hreflang 3방향 + x-default=ko, ko title 불변, 교차 링크, sitemap', () => {
   for (const p of ['calc/percent', 'en/calc/percent', 'ja/calc/percent']) {
