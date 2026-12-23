@@ -10,6 +10,7 @@ import { buildMagnet, MAGNET_LANGS } from './build-magnet.mjs'; // magnet-harbor
 import { buildPuzzle, PUZZLE_HOME, PUZZLE_FOOTER_LINKS } from './build-puzzle.mjs'; // 오늘의 퍼즐 ko (t_2d0c7a9f)
 import { DAYCALC_PLUS, DAYCALC_BEFORE, addDays, fmtDate, kstToday, nearDays, fixOne } from '../public/js/calc-core.js'; // 크리스마스 N일 후/전 블록 (1127-09)
 import { buildCalc, CALC_HOME, CALC_FOOTER_LINKS, CALC_LASTMOD } from './build-calc.mjs'; // 오늘 계산기 10종 (t_61344aaa)
+const JA_CALC_LINKS = (n) => `<p class="muted">計算機：${[['percent','パーセント計算機'],['vat','消費税計算機'],['date','日付計算機'],['dday','D-dayカウントダウン計算機'],['age','満年齢計算機'],['discount','割引計算機'],['interest','複利計算機'],['unit','単位変換']].slice(0, n).map(([k, t]) => `<a href="/ja/calc/${k}/">${t}</a>`).join(' · ')}</p>`; // 1223-21: ja 계산기 내부 링크
 import { buildOrbit, ORBIT_LANGS } from './build-orbit.mjs'; // orbit-switch public game (t_06bfa4bc, launch t_5537bd3e)
 const OT = JSON.parse(readFileSync(new URL('../i18n/orbit-switch.json', import.meta.url), 'utf8'));
 const MT = JSON.parse(readFileSync(new URL('../i18n/magnet-harbor.json', import.meta.url), 'utf8'));
@@ -137,7 +138,7 @@ ${l === 'ko' ? PUZZLE_HOME + CALC_HOME + '<section><h2>심심할 때 5분게임,
 <a class="card row" href="/${l}/play/magnet-harbor/" data-game="magnet-harbor" style="margin-top:14px;justify-content:space-between;text-decoration:none;color:inherit"><img src="/img/magnet-harbor.svg" width="64" height="64" alt=""><div style="flex:1;min-width:0"><h3>${esc(MT[l].name)}</h3><p class="muted" style="margin:0">${esc(MT[l].desc)}</p></div><span class="btn ghost">${esc(MT[l].start)} →</span></a>
 <a class="card row" href="/${l}/play/echo-courier/" data-game="echo-courier" style="margin-top:14px;justify-content:space-between;text-decoration:none;color:inherit"><div style="flex:1;min-width:0"><h3>${esc(ET[l].name)}</h3><p class="muted" style="margin:0">${esc(ET[l].desc)}</p></div><span class="btn ghost">${esc(MT[l].start)} →</span></a>
 <a class="card row" href="/${l}/play/orbit-switch/" data-game="orbit-switch" style="margin-top:14px;justify-content:space-between;text-decoration:none;color:inherit"><div style="flex:1;min-width:0"><h3>${esc(OT[l].name)}</h3><p class="muted" style="margin:0">${esc(OT[l].desc)}</p></div><span class="btn ghost">${esc(MT[l].start)} →</span></a>
-<p class="muted"><a href="/${l}/play/quick-break/">${esc(D.quickbreak.link)}</a> · <a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a> · <a href="/${l}/play/commute/">${esc(D.commute.link)}</a> · <a href="/${l}/play/winter-break/">${esc(D.winter.link)}</a></p>`;
+<p class="muted"><a href="/${l}/play/quick-break/">${esc(D.quickbreak.link)}</a> · <a href="/${l}/friends/things-to-do/">${esc(D.friendplay.link)}</a> · <a href="/${l}/play/commute/">${esc(D.commute.link)}</a> · <a href="/${l}/play/winter-break/">${esc(D.winter.link)}</a></p>${l === 'ja' ? JA_CALC_LINKS(8) : ''}`;
   }
   if (key === 'game') {
     return `${hwBanner(D)}<div class="layout-game"><section class="intro"><span class="tag">${esc(D.nav.play)} · 30s</span><h1>${esc(g.name)} — ${esc(g.h1)}</h1><p>${esc(g.intro)}</p>
@@ -336,7 +337,7 @@ function buildWebgameX(l) {
 <section><h2>${esc(X.h2a)}</h2><p>${esc(X.pa)}</p></section>
 <section><h2>${esc(X.h2b)}</h2><p>${esc(X.pb)}</p></section>
 <section><h2>${esc(X.faqH)}</h2>${X.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
-<p><a href="/${l}/">${esc(X.home)}</a></p>`;
+<p><a href="/${l}/">${esc(X.home)}</a></p>${l === 'ja' ? JA_CALC_LINKS(2) : ''}`;
   const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: X.title, description: X.desc, inLanguage: D.htmlLang, url: self }, { '@type': 'FAQPage', mainEntity: X.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }, { '@type': 'ItemList', name: X.h1, itemListElement: cards.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, url: url(l, p) })) }] };
   let html = shell(l, 'webgame', suf, main, { title: X.title, desc: X.desc, og: `/og/site-${l}.png`, jsonld });
   html = html.replace(/<link rel="alternate"[^>]*>/g, '').replace(/<details class="lang">.*?<\/details>/s, '');

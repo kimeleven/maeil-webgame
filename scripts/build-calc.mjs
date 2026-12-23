@@ -181,7 +181,7 @@ function doc({ title, desc, canon, ld, body, page, script = '', lang = 'ko', og 
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">${alts}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${brand}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}/og/site-${siteImg}.png"><meta property="og:url" content="${canon}"><meta property="og:locale" content="${og}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg"><link rel="modulepreload" href="/js/calc-core.js"><style>${CSS}</style><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>
-<body data-page="calc" data-calc="${page}" data-lang="${lang}"><header class="top"><a class="logo" href="/calc/"><i></i>${brand}</a>${top}</header>
+<body data-page="calc" data-calc="${page}" data-lang="${lang}"><header class="top"><a class="logo" href="${lang === 'ja' ? '/ja/' : '/calc/'}"><i></i>${brand}</a>${top}</header>
 <main class="wrap">${body}${injectNav(nav, lang)}</main><footer>${foot}</footer>
 <script src="/js/gev.js" defer></script>${script}</body></html>`;
 }
@@ -440,7 +440,7 @@ export const VAT_LOC = {
   ja: {
     og: 'ja_JP', brand: '今日の計算機', name: '消費税計算機',
     title: '消費税計算機｜税込・税抜を10%・8%で即計算（1300円の税込など）',
-    desc: '税込・税抜の金額を10%・8%ですぐ計算できます。登録不要で無料です。',
+    desc: '税込・税抜を10%・8%ですぐ計算。例：1,300円の税込は10%で1,430円。登録不要・無料。',
     lead: '税込・税抜の金額を10%・8%ですぐ計算できます。登録不要で無料です。',
     leadNote: '初期値は標準税率の10%です。軽減税率の8%にも切り替えられます。',
     modes: [['total', '税込 → 税抜＋消費税'], ['supply', '税抜 → 税込']], modeLabel: '計算方法',
