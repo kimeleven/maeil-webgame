@@ -135,7 +135,8 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
       if (rec.assist) return id ? `${location.origin}/${lang}/r/${id}` : location.href;
       return `${location.origin}/${lang}/c/${run.seed}-1${id ? `?vs=${id}` : ''}`;
     };
-    const challengeBtn = btn(g.challenge, newRecord ? 'ghost' : '', async () => {
+    const jaOld = new Set(['ja']).has(lang); // 1224-09: ja는 12/30까지 기존 배치 유지
+    const challengeBtn = btn(g.challenge, jaOld && newRecord ? 'ghost' : '', async () => {
       if (busy) return; busy = true;
       track('share_click', { from: 'rush', k: 'challenge' }); gv('share_click', { k: 'challenge' });
       try {
@@ -159,7 +160,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
     });
     const buttons = [];
     buttons.push(
-      btn(D.cta.share, newRecord ? '' : 'ghost', async () => {
+      btn(D.cta.share, jaOld && newRecord ? '' : 'ghost', async () => {
         track('share_click', { from: 'rush' }); gv('share_click');
         if (busy) return; busy = true;
         try {
@@ -173,6 +174,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
       }),
       btn(D.cta.save, 'ghost', async () => saveCanvas(await rushCard(D, rec), `gate-rush-${rec.stage}.png`)),
     );
+    if (!jaOld) { const chem = document.createElement('a'); chem.className = 'btn ghost'; chem.dataset.rushChem = '1'; chem.href = `/${lang}/friends/chemistry/`; chem.textContent = D.cta.chem; buttons.push(chem); } // 1224-09 ②
     buttons.push(btn(g.newRun, 'ghost', () => { run = G.createRun({ seed: run.seed }); run.assist = assist; persist(); screenReady(); }));
     show(`<span class="tag">${rec.assist ? 'ASSIST' : 'GAME OVER'}</span><h2>${g.lostTitle}</h2><p style="font-size:30px;font-weight:800;margin:6px 0">${g.sector} ${rec.stage}</p><p>${fmt(g.lostDesc, { stage: rec.cleared, score: rec.score.toLocaleString() })}</p>${beat ? `<p class="tag">${g.beat}</p>` : ''}<p class="muted">${g.best}: ${save.bestStage} · ${save.best.toLocaleString()}</p><p data-share-hint style="margin:10px 0 6px">${fmt(g.shareHint, { stage: rec.cleared })}</p>`, buttons);
     if (!rec.assist) { const top = document.createElement('div'); top.className = 'stack'; top.dataset.challengeTop = '1'; top.style.margin = '8px 0'; top.append(challengeBtn); const sec = modal.querySelector('h2 + p'); (sec || modal.querySelector('h2')).after(top); } // 1220-21: 도전장 버튼을 제목·구역 바로 아래로(스크롤 없이 첫 화면)
