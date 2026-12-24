@@ -118,7 +118,7 @@ try {
       await tg.waitForTimeout(800);
       ok('track_share_click', (await names()).includes('share_click'));
       ok('track_share_result_rush', (await names()).includes('share_result'));
-      ok('rush_share_hint_ko', (await tg.textContent('.gmodal [data-share-hint]')).includes('공유는 자유예요'));
+      ok('rush_share_hint_ko', (await tg.textContent('.gmodal [data-share-hint]')).includes('선택은 자유예요'));
     } else { ok('challenge_native_share', true, 'stage cleared (skipped, state ' + lost + ')'); }
     const cp2 = await page(sctx, '/en/c/trk-1');
     ok('track_challenge_land', (await cp2.evaluate(() => window.__trackLog || [])).includes('challenge_land'));
@@ -131,7 +131,7 @@ try {
     const qn = await q2.evaluate(() => window.__trackLog);
     ok('track_quiz', qn.includes('quiz_start') && qn.includes('quiz_done'), qn.join(','));
     ok('track_result_land', qn.includes('result_land'));
-    ok('quiz_share_hint_en', (await q2.textContent('[data-share-hint]')).includes('your friend can find'));
+    ok('quiz_share_hint_en', (await q2.textContent('[data-share-hint]')).includes('Totally optional'));
     await q2.click('[data-share]'); await q2.waitForTimeout(800);
     ok('track_share_result', (await q2.evaluate(() => window.__trackLog)).includes('share_result'));
     for (const lg of ['ko', 'ja', 'zh-hans', 'es', 'pt-br']) { const pg = await page(sctx, `/${lg}/me/play-character/`); await pg.click('[data-start]'); for (let i = 0; i < 10; i++) await pg.click('[data-a="a"]'); await pg.waitForSelector('.result'); ok('quiz_share_hint_' + lg, (await pg.textContent('[data-share-hint]')).length > 10); }
