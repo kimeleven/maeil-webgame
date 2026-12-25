@@ -26,9 +26,14 @@ test('share.season: 12/1~12/25 only, 6 languages carry {n}', () => {
     const D = JSON.parse(readFileSync(`i18n/${l}.json`, 'utf8'));
     assert.ok(D.share.season.includes('{n}'), l);
     assert.equal(seasonShareSuffix(D, kst('2026-11-30T23:59:59')), '');
-    assert.equal(seasonShareSuffix(D, kst('2026-12-26T00:00:00')), '');
+    assert.equal(seasonShareSuffix(D, kst('2027-01-01T00:00:00')), '');
+    if (l === 'ja') assert.equal(seasonShareSuffix(D, kst('2026-12-26T00:00:00')), ''); // ja 동결: newyear 키 없음
+    else { assert.ok(D.share.newyear.includes('{n}'), l); assert.ok(seasonShareSuffix(D, kst('2026-12-26T00:00:00')).includes('D-6') || /6/.test(seasonShareSuffix(D, kst('2026-12-26T00:00:00'))), l); }
   }
   const ko = JSON.parse(readFileSync('i18n/ko.json', 'utf8'));
+  assert.equal(seasonShareSuffix(ko, kst('2026-12-26T00:00:00')), ' 새해까지 D-6, 30초 한 판?');
+  assert.equal(seasonShareSuffix(ko, kst('2026-12-31T23:59:00')), ' 새해까지 D-1, 30초 한 판?');
+  assert.equal(seasonShareSuffix(ko, kst('2026-12-25T23:59:00')), ' 크리스마스까지 D-0, 30초 한 판?');
   assert.equal(seasonShareSuffix(ko, kst('2026-12-01T00:00:00')), ' 크리스마스까지 D-24, 30초 한 판?');
   assert.equal(seasonShareSuffix(ko, kst('2026-12-25T23:00:00')), ' 크리스마스까지 D-0, 30초 한 판?');
 });

@@ -42,7 +42,7 @@ export function checkI18n() {
   const errs = [];
   for (const l of LANGS) {
     const mine = new Set(paths(dict[l]));
-    for (const k of base) if (!mine.has(k)) errs.push(`${l}: missing ${k}`);
+    for (const k of base) if (!mine.has(k) && !(l === 'ja' && k === 'share.newyear')) errs.push(`${l}: missing ${k}`);
     for (const k of mine) if (!base.has(k)) errs.push(`${l}: extra ${k}`);
     const str = JSON.stringify(dict[l]);
     const mb = (str.match(/MBTI/g) || []).length, mbd = (dict[l].quiz.disclaimer.match(/MBTI/g) || []).length;
