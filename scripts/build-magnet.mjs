@@ -7,9 +7,10 @@ export const MAGNET_LANGS = ['ko', 'en', 'ja', 'zh-hans', 'es', 'pt-br'];
 const HTML_LANG = { ko: 'ko', en: 'en', ja: 'ja', 'zh-hans': 'zh-Hans', es: 'es', 'pt-br': 'pt-BR' };
 const SITE = 'https://www.playtoday.cloud';
 // 1029-09: internal links to sibling games (crawl path), labels reused from the site dictionaries
+const WG_LINK = { ko: '웹겜 모아보기', en: 'All web games' };
 function navLinks(l) {
   const S = JSON.parse(readFileSync(`${ROOT}i18n/${l}.json`, 'utf8'));
-  return `<nav class="more" aria-label="${esc(S.game.name)}"><a href="/${l}/play/gate-rush/">${esc(S.game.name)}</a><a href="/${l}/play/quick-break/">${esc(S.quickbreak.link)}</a><a href="/${l}/me/play-character/">${esc(S.nav.me)}</a><a href="/${l}/friends/chemistry/">${esc(S.nav.friends)}</a></nav>`;
+  return `<nav class="more" aria-label="${esc(S.game.name)}"><a href="/${l}/play/gate-rush/">${esc(S.game.name)}</a><a href="/${l}/play/quick-break/">${esc(S.quickbreak.link)}</a><a href="/${l}/me/play-character/">${esc(S.nav.me)}</a><a href="/${l}/friends/chemistry/">${esc(S.nav.friends)}</a>${WG_LINK[l] ? `<a href="/${l}/webgame/">${esc(WG_LINK[l])}</a>` : ''}</nav>`;
 }
 // public head (t_45f1a325): indexable, canonical + hreflang, OG image per language (public/og/magnet-harbor-{lang}.png)
 function head(l, D) {
