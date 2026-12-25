@@ -15,6 +15,7 @@ function head(l, D) {
 }
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const WG_LINK = { ko: '웹겜 모아보기', en: 'All web games' };
 const CSS = `:root{--bg:#07080c;--panel:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--fg:#e8eaf0;--muted:rgba(214,219,232,.72);--accent2:#22d3ee;--glass:rgba(10,11,18,.72);color-scheme:dark}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 50% -10%,rgba(79,70,229,.22),transparent),var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
 body{display:flex;flex-direction:column;align-items:center;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -58,7 +59,7 @@ export function buildOrbit() {
 <body data-page="orbit-switch" data-lang="${l}">
 <header class="top" data-ui><a class="logo" href="/${l}/"><i></i>${esc(D.back)}</a><details class="langs"><summary aria-label="Language">${l} ▾</summary><nav>${langs}</nav></details></header>
 <main class="stage" id="stage">
-<h1 class="sr-only">${esc((D.seoTitle || D.name).split(' | ')[0])}</h1><p class="sr-only">${esc(D.seoDesc || D.desc)}</p>
+<h1 class="sr-only">${esc((D.seoTitle || D.name).split(' | ')[0])}</h1><p class="sr-only">${esc(D.seoDesc || D.desc)}</p>${WG_LINK[l] ? `<p class="sr-only"><a href="/${l}/webgame/">${esc(WG_LINK[l])}</a></p>` : ''}
 <div class="hud" aria-live="off"><div><span>${esc(D.time)}</span><b id="h-time">90</b></div><div><span>${esc(D.streak)}</span><b id="h-streak">0</b></div><div><span>${esc(D.mult)}</span><b id="h-mult">×1</b></div><div><span>◆</span><b id="h-shield">◆</b></div></div>
 <canvas id="oc" role="img" aria-label="${esc(D.name)}"></canvas>
 <div class="bar"><span class="hint" id="hint">${esc(D.startDesktop)}</span><button class="ic" type="button" data-ui data-set="sound" aria-label="${esc(D.sound)}" aria-pressed="true">🔊</button></div>

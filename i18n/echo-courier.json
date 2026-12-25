@@ -35,8 +35,8 @@
     "lastFail": "마지막 실패",
     "gap": "최고까지 {n}점",
     "beat": "최고보다 +{n}점",
-    "seoTitle": "잔상 배달 — 무료 웹게임, 설치 없이 90초 | 매일웹겜",
-    "seoDesc": "잔상으로 남은 경로를 기억해 배달하는 무료 웹게임. 설치 없이 90초, 바로 한 판."
+    "seoTitle": "잔상 배달 Echo Courier — 경로 기억 90초 무료 웹겜 | 매일웹겜",
+    "seoDesc": "잔상으로 남은 경로를 기억해 배달하는 90초 웹겜. 설치·가입 없이 쉬는 시간 한 판, 무료."
   },
   "en": {
     "name": "Echo Courier",
@@ -74,8 +74,8 @@
     "lastFail": "Last miss",
     "gap": "{n} pts to your best",
     "beat": "+{n} pts over your best",
-    "seoTitle": "Echo Courier — Free Browser Memory Game | Play Today",
-    "seoDesc": "Memorize the echo trail and deliver in 90 seconds. A free browser memory game, no install."
+    "seoTitle": "Echo Courier — Free 90s Memory Browser Game | Play Today",
+    "seoDesc": "Memorize the echo trail and deliver in 90 seconds. Free web game, no install or sign-up."
   },
   "ja": {
     "name": "残像デリバリー",
