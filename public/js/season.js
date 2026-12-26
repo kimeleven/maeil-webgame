@@ -9,7 +9,10 @@ export function applySeason(root = document, now = Date.now()) {
 }
 // 공유 텍스트 시즌 문구 (1127-09): 12/1~12/25(KST)에만 D-{n} 문구를 뒤에 덧붙인다. 기간 밖은 ''.
 export const XMAS_SHARE_UNTIL = Date.parse('2026-12-26T00:00:00+09:00');
+export const NEWYEAR2_UNTIL = Date.parse('2027-01-08T00:00:00+09:00');
 export function seasonShareSuffix(D, now = Date.now()) {
+  // 1226-09: 1/1 00:00~1/8 00:00(KST) 연초 꼬리(share.newyear2, 치환 없음, ja는 키 없음 → '').
+  if (inWindow(now, SEASON3_END, NEWYEAR2_UNTIL)) { const n2 = D && D.share && D.share.newyear2; return n2 ? ' ' + fixOne(n2) : ''; }
   // 1225-21: 12/26 00:00~12/31 24:00(KST)은 새해 꼬리(share.newyear, ja는 키 없음 → ''). 12/1~12/25는 기존 그대로.
   if (inWindow(now, XMAS_SHARE_UNTIL, SEASON3_END)) {
     const ny = D && D.share && D.share.newyear;
