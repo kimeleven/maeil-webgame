@@ -17,8 +17,8 @@ test('rush result_land 허용, qa=1 저장 안 함, 다른 필드 거부', () =>
 test('rush.js: 결과 모달에서 result_land 1회, 신기록일 때만 공유 primary', () => {
   assert.equal((rush.match(/gv\('result_land'\)/g) || []).length, 1);
   // 1224-09: ja만 옛 배치(12/30까지), 그 외 언어는 도전장 항상 primary·공유 항상 ghost
-  assert.match(rush, /btn\(D\.cta\.share, jaOld && newRecord \? '' : 'ghost'/);
-  assert.match(rush, /btn\(g\.challenge, jaOld && newRecord \? 'ghost' : ''/);
+  assert.match(rush, /btn\(D\.cta\.share, jaOld \? \(newRecord \? '' : 'ghost'\) : ''/);
+  assert.match(rush, /btn\(g\.challenge, jaOld \? \(newRecord \? 'ghost' : ''\) : 'ghost'/);
 });
 
 test('6언어 game.shareHint는 {stage} 포함, 강제 문구 없음', () => {

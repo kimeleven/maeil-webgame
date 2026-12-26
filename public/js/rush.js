@@ -136,7 +136,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
       return `${location.origin}/${lang}/c/${run.seed}-1${id ? `?vs=${id}` : ''}`;
     };
     const jaOld = new Set(['ja']).has(lang); // 1224-09: ja는 12/30까지 기존 배치 유지
-    const challengeBtn = btn(g.challenge, jaOld && newRecord ? 'ghost' : '', async () => {
+    const challengeBtn = btn(g.challenge, jaOld ? (newRecord ? 'ghost' : '') : 'ghost', async () => {
       if (busy) return; busy = true;
       track('share_click', { from: 'rush', k: 'challenge' }); gv('share_click', { k: 'challenge' });
       try {
@@ -160,7 +160,7 @@ export function mountRush(root, { D, lang, seed, challenge, capture, landing }) 
     });
     const buttons = [];
     buttons.push(
-      btn(D.cta.share, jaOld && newRecord ? '' : 'ghost', async () => {
+      btn(D.cta.share, jaOld ? (newRecord ? '' : 'ghost') : '', async () => {
         track('share_click', { from: 'rush' }); gv('share_click');
         if (busy) return; busy = true;
         try {
