@@ -195,6 +195,8 @@ test('1024-21 rush/quiz funnel: contract + aggregate in /api/stats', async () =>
   assert.equal(f.rush.observed, true);
   assert.equal(f.rush.shareClick, 2); // 1220-09: 도전장 버튼 share_click(k=challenge) 포함
   assert.equal(f.rush.shareResult.copied, 1); assert.equal(f.rush.challengeShareResult.shared, 1);
+  assert.equal(f.rush.shareLoopTotal, f.rush.shareClick + 1); // 1226-21: shareClick + sum(challengeShareResult)
+  assert.equal(f.quiz.shareLoopTotal, 1);
   assert.equal(f.challenge.challengeLand, 1); assert.equal(f.challenge.playStartFromChallenge, 1);
   assert.equal(f.quiz.shareClick, 1); assert.equal(f.quiz.shareResult.cancel, 1);
   assert.ok(/표본부족/.test(f.rush.sample));
