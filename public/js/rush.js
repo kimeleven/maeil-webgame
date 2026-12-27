@@ -23,7 +23,7 @@ function loadSave() {
 }
 const store = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
 
-const FROM_OK = ['xmas', 'seo-ja-home', 'seo-ja-chem', 'seo-ko-words', 'seo-en-break', 'seo-zh-break', 'seo-ja-break', 'seo-ko-home', 'seo-es-home', 'seo-en-home', 'seo-zh-home', 'seo-pt-home', 'seo-ja-webgame', 'seo-ko-webgame', 'seo-ko-break'];
+const FROM_OK = ['xmas', 'seo-ja-home', 'seo-ja-chem', 'seo-ko-words', 'seo-en-break', 'seo-zh-break', 'seo-ja-break', 'seo-ko-home', 'seo-es-home', 'seo-en-home', 'seo-zh-home', 'seo-pt-home', 'seo-ja-webgame', 'seo-ko-webgame', 'seo-ko-break', 'seo-ko-30sec', 'seo-en-30sec'];
 const fromQ = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('from') : null;
 export function mountRush(root, { D, lang, seed, challenge, capture, landing }) {
   const g = D.game;

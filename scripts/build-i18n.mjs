@@ -11,6 +11,7 @@ import { buildPuzzle, PUZZLE_HOME, PUZZLE_FOOTER_LINKS } from './build-puzzle.mj
 import { DAYCALC_PLUS, DAYCALC_BEFORE, addDays, fmtDate, kstToday, nearDays, fixOne } from '../public/js/calc-core.js'; // 크리스마스 N일 후/전 블록 (1127-09)
 import { buildCalc, CALC_HOME, CALC_FOOTER_LINKS, CALC_LASTMOD } from './build-calc.mjs'; // 오늘 계산기 10종 (t_61344aaa)
 const JA_CALC_LINKS = (n) => `<p class="muted">計算機：${[['percent','パーセント計算機'],['vat','消費税計算機'],['date','日付計算機'],['dday','D-dayカウントダウン計算機'],['age','満年齢計算機'],['discount','割引計算機'],['interest','複利計算機'],['unit','単位変換']].slice(0, n).map(([k, t]) => `<a href="/ja/calc/${k}/">${t}</a>`).join(' · ')}</p>`; // 1223-21: ja 계산기 내부 링크
+import { L30, L30_PATH } from './build-landing30.mjs'; // 1227-09 long-tail landings
 import { buildOrbit, ORBIT_LANGS } from './build-orbit.mjs'; // orbit-switch public game (t_06bfa4bc, launch t_5537bd3e)
 const OT = JSON.parse(readFileSync(new URL('../i18n/orbit-switch.json', import.meta.url), 'utf8'));
 const MT = JSON.parse(readFileSync(new URL('../i18n/magnet-harbor.json', import.meta.url), 'utf8'));
@@ -111,6 +112,8 @@ const SEO_CARD = {
   'ja-webgame': { from: 'seo-ja-webgame', btn: 'ゲートラッシュを1回あそぶ（30秒）', line: 'ゲートを選んで軍団を増やし、攻撃をよけよう ・ 画面を左右にスワイプ ・ 1回30秒', note: 'インストール・登録不要' },
   'ja-break': { from: 'seo-ja-break', btn: 'ゲートラッシュを1回あそぶ（30秒）', line: 'ゲートを選んで軍団を増やし、攻撃をよけよう ・ 画面を左右にスワイプ ・ 1回30秒', note: 'インストール・登録不要' },
   'ko-webgame': { from: 'seo-ko-webgame', btn: '게이트 러시 한 판 시작 (30초)', line: '게이트를 골라 군단을 키우고 공격을 피하세요 · 화면을 좌우로 밀어 조작 · 한 판 30초', note: '무료 · 설치·가입 없음' },
+  'ko-30sec': { from: 'seo-ko-30sec', ...L30.ko.card },
+  'en-30sec': { from: 'seo-en-30sec', ...L30.en.card },
   'ko-break': { from: 'seo-ko-break', btn: '게이트 러시 한 판 시작 (30초)', line: '게이트를 골라 군단을 키우고 공격을 피하세요 · 화면을 좌우로 밀어 조작 · 한 판 30초', note: '무료 · 설치·가입 없음' },
   'ko-home': { from: 'seo-ko-home', btn: '게이트 러시 한 판 시작 (30초)', line: '게이트를 골라 군단을 키우고 공격을 피하세요 · 화면을 좌우로 밀어 조작 · 한 판 30초', note: '무료 · 설치·가입 없음' },
   'en-home': { from: 'seo-en-home', btn: 'Play Gate Rush · one 30-second round', line: 'Pick gates to grow your squad and dodge attacks · swipe left and right · 30 seconds a round', note: 'Free · no install · no sign-up' },
@@ -259,6 +262,25 @@ function injectFeedback() {
     if (h.includes('<feedback-widget') || !h.includes('</body>')) continue;
     writeFileSync(p, h.replace('</body>', feedbackTag(rel) + '</body>'));
   }
+}
+
+// 1227-09: ko/en 롱테일 랜딩 (ko ↔ en 쌍 hreflang, 기존 페이지 불변)
+const L30_ALT = `<link rel="alternate" hreflang="ko" href="${SITE}/ko/${L30_PATH.ko}"><link rel="alternate" hreflang="en" href="${SITE}/en/${L30_PATH.en}"><link rel="alternate" hreflang="x-default" href="${SITE}/en/${L30_PATH.en}">`;
+function buildLanding30(l) {
+  const X = L30[l], D = dict[l], suf = L30_PATH[l], self = url(l, suf);
+  const cards = X.games.map(([k, n, d]) => k === 'gate-rush' ? `<div class="card" style="display:block"><b>${esc(n)}</b><br><span class="muted">${esc(d)}</span>${seoCard(l, l + '-30sec')}</div>` : `<div class="card" style="display:block"><b>${esc(n)}</b><br><span class="muted">${esc(d)}</span><div class="row"><a class="btn" href="/${l}/play/${k}/?from=${X.from}">${esc(X.cta)}</a></div></div>`);
+  const main = `<section class="hero"><h1>${esc(X.h1)}</h1><p>${esc(X.desc)}</p></section>
+<section class="cards" style="display:grid;grid-template-columns:1fr;gap:12px">${cards.join('')}</section>
+<section><p>${esc(X.intro)}</p><h2>${esc(X.h2a)}</h2><ul>${X.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
+<section><h2>${esc(X.faqH)}</h2>${X.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
+${X.brand ? `<p>${esc(X.brand)}</p>` : ''}<p>${X.more.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join(' · ')}</p>
+<p><a href="/${l}/">${esc(X.home)}</a></p>`;
+  const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: X.title, description: X.desc, inLanguage: D.htmlLang, url: self }, { '@type': 'FAQPage', mainEntity: X.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
+  let html = shell(l, 'landing30', suf, main, { title: X.title, desc: X.desc, og: `/og/site-${l}.png`, jsonld });
+  html = html.replace(/<link rel="alternate"[^>]*>/g, '').replace(/<details class="lang">.*?<\/details>/s, '');
+  html = html.replace('</head>', L30_ALT + '</head>');
+  write(`${l}/${suf}index.html`, html);
+  return `  <url><loc>${self}</loc>${L30_ALT.replace(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g, '<xhtml:link rel="alternate" hreflang="$1" href="$2"/>')}</url>`;
 }
 
 // 1106-21: ko 전용 얇은 '웹겜' 랜딩 (hreflang 없음, 타 언어 불변). 홈 H1/desc는 건드리지 않는다.
@@ -445,6 +467,7 @@ export function build() {
   for (const l of ORBIT_LANGS) urls.push(`  <url><loc>${url(l, 'play/orbit-switch/')}</loc>${ORBIT_LANGS.map((x) => `<xhtml:link rel="alternate" hreflang="${dict[x].htmlLang}" href="${url(x, 'play/orbit-switch/')}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${url('en', 'play/orbit-switch/')}"/></url>`);
   urls.push(`  <url><loc>${webgameUrl}</loc>${WEBGAME_ALT.replace(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g, '<xhtml:link rel="alternate" hreflang="$1" href="$2"/>')}</url>`);
   for (const u of webgameX) urls.push(`  <url><loc>${u}</loc>${WEBGAME_ALT.replace(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g, '<xhtml:link rel="alternate" hreflang="$1" href="$2"/>')}</url>`);
+  for (const l of ['ko', 'en']) urls.push(buildLanding30(l));
   for (const u of buildPuzzle()) urls.push(`  <url><loc>${u}</loc></url>`);
   for (const u of buildChristmas()) urls.push(u);
   for (const u of buildCalc()) urls.push(`  <url><loc>${u}</loc><lastmod>${CALC_LASTMOD}</lastmod></url>`);
