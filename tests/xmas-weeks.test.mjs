@@ -29,9 +29,10 @@ test('홈 christmas 링크 href가 언어별 christmas 경로와 일치, 12/1~12
   }
 });
 test('sitemap 190(1227-09 +2), christmas title·desc 키 불변', () => {
-  assert.equal((read('sitemap.xml').match(/<url>/g) || []).length, 190);
+  assert.equal((read('sitemap.xml').match(/<url>/g) || []).length, 192);
   const base = JSON.parse(require_git('i18n/christmas.json'));
-  for (const l of L) { assert.equal(CX[l].title, base[l].title); assert.equal(CX[l].desc, base[l].desc); assert.equal(CX[l].h1, base[l].h1); }
+  // 1228-seo(t_c08bc826): ko·es만 계절 문구(100일 전)를 걷어내 title·desc 의도적 변경. 나머지 언어·h1은 불변.
+  for (const l of L) { if (l !== 'ko' && l !== 'es') { assert.equal(CX[l].title, base[l].title); assert.equal(CX[l].desc, base[l].desc); } assert.equal(CX[l].h1, base[l].h1); }
 });
 import { execSync } from 'node:child_process';
 function require_git(p) { return execSync(`git show origin/main:${p}`, { cwd: new URL('..', import.meta.url) }).toString(); }

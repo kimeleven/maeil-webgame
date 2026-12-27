@@ -8,9 +8,10 @@ const vtok = (v) => (/^[A-Za-z0-9_-]{8,128}$/.test(v || '') ? v : '');
 const VERIFY = (vtok(process.env.NAVER_SITE_VERIFICATION) ? `<meta name="naver-site-verification" content="${vtok(process.env.NAVER_SITE_VERIFICATION)}">` : '') + (vtok(process.env.GOOGLE_SITE_VERIFICATION) ? `<meta name="google-site-verification" content="${vtok(process.env.GOOGLE_SITE_VERIFICATION)}">` : '');
 import { buildMagnet, MAGNET_LANGS } from './build-magnet.mjs'; // magnet-harbor public game (t_1c491685, launch t_45f1a325)
 import { buildPuzzle, PUZZLE_HOME, PUZZLE_FOOTER_LINKS } from './build-puzzle.mjs'; // 오늘의 퍼즐 ko (t_2d0c7a9f)
-import { DAYCALC_PLUS, DAYCALC_BEFORE, addDays, fmtDate, kstToday, nearDays, fixOne } from '../public/js/calc-core.js'; // 크리스마스 N일 후/전 블록 (1127-09)
+import { DAYCALC_PLUS, DAYCALC_BEFORE, addDays, daysBetween, fmtDate, kstToday, nearDays, fixOne } from '../public/js/calc-core.js'; // 크리스마스 N일 후/전 블록 (1127-09)
 import { buildCalc, CALC_HOME, CALC_FOOTER_LINKS, CALC_LASTMOD } from './build-calc.mjs'; // 오늘 계산기 10종 (t_61344aaa)
 const JA_CALC_LINKS = (n) => `<p class="muted">計算機：${[['percent','パーセント計算機'],['vat','消費税計算機'],['date','日付計算機'],['dday','D-dayカウントダウン計算機'],['age','満年齢計算機'],['discount','割引計算機'],['interest','複利計算機'],['unit','単位変換']].slice(0, n).map(([k, t]) => `<a href="/ja/calc/${k}/">${t}</a>`).join(' · ')}</p>`; // 1223-21: ja 계산기 내부 링크
+import { NY, NY_PATH, NY_SEOLLAL } from './build-newyear.mjs'; // 1228-seo 새해·설날 D-day
 import { L30, L30_PATH } from './build-landing30.mjs'; // 1227-09 long-tail landings
 import { buildOrbit, ORBIT_LANGS } from './build-orbit.mjs'; // orbit-switch public game (t_06bfa4bc, launch t_5537bd3e)
 const OT = JSON.parse(readFileSync(new URL('../i18n/orbit-switch.json', import.meta.url), 'utf8'));
@@ -283,6 +284,26 @@ ${X.brand ? `<p>${esc(X.brand)}</p>` : ''}<p>${X.more.map(([h, t]) => `<a href="
   return `  <url><loc>${self}</loc>${L30_ALT.replace(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g, '<xhtml:link rel="alternate" hreflang="$1" href="$2"/>')}</url>`;
 }
 
+// 1228-seo: 새해·설날 D-day 랜딩 (ko ↔ en 쌍 hreflang). christmas 구조 재사용, 30초 게임 CTA는 기존 30sec 카드.
+const NY_ALT = `<link rel="alternate" hreflang="ko" href="${SITE}/ko/${NY_PATH.ko}"><link rel="alternate" hreflang="en" href="${SITE}/en/${NY_PATH.en}"><link rel="alternate" hreflang="x-default" href="${SITE}/en/${NY_PATH.en}">`;
+function buildNewYear(l) {
+  const X = NY[l], D = dict[l], suf = NY_PATH[l], self = url(l, suf);
+  const t0 = kstToday(), y = +t0.slice(0, 4);
+  const nyTarget = `${t0 > `${y}-01-01` ? y + 1 : y}-01-01`;
+  const row = (K, key, target) => `<div class="card" style="text-align:center"><p class="muted" style="margin:0">${esc(K.label)}</p><div data-ny="${key}" data-target="${target}" style="font-size:clamp(36px,12vw,64px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums">${(() => { const n = daysBetween(t0, target); return n < 0 ? esc(K.after) : n === 0 ? K.day : 'D-' + n; })()}</div></div>`;
+  const main = `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(X.h1)}</h1><p>${esc(X.lead)}</p>${row(X.ny, 'ny', nyTarget)}${row(X.sl, 'sl', NY_SEOLLAL)}${seoCard(l, l + '-30sec')}<p class="muted">${esc(X.ctaNote)}</p></section>
+<section><h2>${esc(X.h2)}</h2><p>${esc(X.p)}</p></section>
+<section><h2>FAQ</h2>${X.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
+<p>${X.more.map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join(' · ')}</p><p><a href="/${l}/">${esc(X.home)}</a></p>
+<script type="module">import{kstToday,daysBetween}from"/js/calc-core.js";const T=kstToday();for(const e of document.querySelectorAll("[data-ny]")){const n=daysBetween(T,e.dataset.target);if(n>0)e.textContent="D-"+n;else if(n===0)e.textContent="D-day"}</script>`;
+  const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: X.title, description: X.desc, inLanguage: D.htmlLang, url: self }, { '@type': 'FAQPage', mainEntity: X.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
+  let html = shell(l, 'newyear', suf, main, { title: X.title, desc: X.desc, og: `/og/site-${l}.png`, jsonld });
+  html = html.replace(/<link rel="alternate"[^>]*>/g, '').replace(/<details class="lang">.*?<\/details>/s, '');
+  html = html.replace('</head>', NY_ALT + '</head>');
+  write(`${l}/${suf}index.html`, html);
+  return `  <url><loc>${self}</loc>${NY_ALT.replace(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g, '<xhtml:link rel="alternate" hreflang="$1" href="$2"/>')}</url>`;
+}
+
 // 1106-21: ko 전용 얇은 '웹겜' 랜딩 (hreflang 없음, 타 언어 불변). 홈 H1/desc는 건드리지 않는다.
 // 1107-09: /ko/webgame/ 본문 보강(게임별 설명·키워드 단락·FAQ·내부 링크). title/desc/H1/카드 불변.
 const WEBGAME_FAQ = [
@@ -413,7 +434,7 @@ function buildChristmas() {
 <section id="near"><h2>${esc(X.near.h2)}</h2><p>${esc(X.near.p)}</p><ul>${nearDays(kstToday()).map((t) => `<li>${esc(X.near[t.k])}: <b>${t.n === 0 ? esc(X.near.day) : esc(fixOne(X.near.unit.replace('{n}', t.n)))}</b> (${esc(fmtDate(t.date, DC, true))})</li>`).join('')}</ul><p id="xmas-weeks">${esc(fmtWeeks(X.near, nearDays(kstToday()).find((t) => t.k === 'xmas').n))}</p><p><a href="#daycustom">${esc(X.near.jump)}</a></p></section>
 <section><h2>FAQ</h2>${X.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
 <p class=\"row\"><a class=\"btn\" href=\"/${l}/play/gate-rush/?from=xmas\" data-xmas-cta2>${esc(D.lobby.cards.play.cta)}</a></p>
-<p>${l === 'ko' ? '<a href="/calc/dday/">' + esc(X.calcLink) + '</a> · ' : ''}<a href="/${l}/">${esc(X.home)}</a></p>
+<p>${l === 'ko' ? '<a href="/calc/dday/">' + esc(X.calcLink) + '</a> · ' : ''}<a href="/${l}/">${esc(X.home)}</a>${NY[l] ? ' · <a href="/' + l + '/' + NY_PATH[l] + '">' + esc(NY[l].link) + '</a>' : ''}</p>
 <script type="module">import{xmasCountdown,kstToday,dayCalc,fmtDate,customDays,fixOne}from"/js/calc-core.js";const SH=${JSON.stringify({u:self,t:X.share.text,c:X.share.copied,ti:X.title}).replace(/</g, '\\\\u003c')};{const sb=document.querySelector("[data-xmas-share]");if(sb)sb.addEventListener("click",async()=>{const n=xmasCountdown(kstToday()).n,tx=fixOne(SH.t.replace("{n}",n));try{const gv=()=>{try{window.gev&&window.gev("share_click",{g:"calc",k:"dday",via:"xmas"})}catch(e){}};if(navigator.share){gv();await navigator.share({title:SH.ti,text:tx,url:SH.u});return}gv();await navigator.clipboard.writeText(tx+" "+SH.u);const m=document.querySelector("[data-xmas-copied]");if(m)m.textContent=SH.c}catch(e){}})}const NW=${JSON.stringify({weeks:X.near.weeks,weeksW:X.near.weeksW,weeksD:X.near.weeksD,weeksWD:X.near.weeksWD}).replace(/</g, '\\u003c')},DC=${JSON.stringify(DC).replace(/</g, '\\u003c')},T=${JSON.stringify(X.tpl).replace(/</g, '\\u003c')},f=(s,v)=>fixOne(s.replace(/\\{(\\w+)\\}/g,(_,k)=>v[k])),t=kstToday(),c=xmasCountdown(t),q=(i)=>document.getElementById(i);q("xmas-today").textContent=f(T.today,{d:t});q("xmas-n").textContent=c.n===0?T.day:f(T.n,{n:c.n});{const wk=q("xmas-weeks");if(wk)wk.textContent=f(NW['weeks'+(Math.floor(c.n/7)===1?'W':'')+(c.n%7===1?'D':'')],{w:Math.floor(c.n/7),d:c.n%7})}q("xmas-sub").textContent=c.n===0?T.dayMsg:(c.next?T.next+" ":"")+f(T.unit,{n:c.n});dayCalc(t).plus.forEach(p=>{const e=document.querySelector('[data-plus="'+p.n+'"]');if(e)e.textContent=fmtDate(p.date,DC,true)});const fm=q(\"daycustom\"),inp=q(\"dc-n\"),out=q(\"dc-out\");fm.addEventListener(\"submit\",(ev)=>{ev.preventDefault();const r=customDays(kstToday(),inp.value);if(!r){out.textContent=DC.custom.err;return}let w=\"\";try{w=new Intl.DateTimeFormat(document.documentElement.lang,{weekday:\"long\",timeZone:\"UTC\"}).format(new Date(r.date+\"T00:00:00Z\"))}catch(e){}out.textContent=f(DC.custom.result,{n:r.n,date:fmtDate(r.date,DC,true)+(w?\" (\"+w+\")\":\"\")})+(r.dday!=null?\" · \"+f(DC.custom.dd,{n:r.dday}):\"\")});</script>`;
     const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: X.title, description: X.desc, inLanguage: D.htmlLang, url: self }, { '@type': 'FAQPage', mainEntity: X.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
     write(`${l}/${suf}index.html`, shell(l, 'christmas', suf, main, { fa: XMAS_ANCHORS[l], title: X.title, desc: X.desc, og: `/og/site-${l}.png`, jsonld }));
@@ -468,6 +489,7 @@ export function build() {
   urls.push(`  <url><loc>${webgameUrl}</loc>${WEBGAME_ALT.replace(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g, '<xhtml:link rel="alternate" hreflang="$1" href="$2"/>')}</url>`);
   for (const u of webgameX) urls.push(`  <url><loc>${u}</loc>${WEBGAME_ALT.replace(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g, '<xhtml:link rel="alternate" hreflang="$1" href="$2"/>')}</url>`);
   for (const l of ['ko', 'en']) urls.push(buildLanding30(l));
+  for (const l of ['ko', 'en']) urls.push(buildNewYear(l));
   for (const u of buildPuzzle()) urls.push(`  <url><loc>${u}</loc></url>`);
   for (const u of buildChristmas()) urls.push(u);
   for (const u of buildCalc()) urls.push(`  <url><loc>${u}</loc><lastmod>${CALC_LASTMOD}</lastmod></url>`);

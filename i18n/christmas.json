@@ -1,8 +1,8 @@
 {
   "ko": {
-    "title": "크리스마스 디데이 - 오늘 D-며칠? | 매일웹겜",
+    "title": "크리스마스까지 D-며칠? 다음 크리스마스 디데이 | 매일웹겜",
     "share": {"btn": "친구에게 D-n 보내기", "text": "크리스마스까지 D-{n}!", "copied": "링크를 복사했어요"},
-    "desc": "오늘 기준 크리스마스까지 D-며칠 남았는지 바로 보여 줘요. 크리스마스 100일 전(9월 16일)과 90일 전(9월 26일) 날짜도 한눈에 확인하고, 쉬는 틈에 30초 게임 한 판 해 보세요.",
+    "desc": "크리스마스가 지나도 괜찮아요. 다음 크리스마스(12월 25일)까지 오늘 기준 D-며칠인지 바로 보여 줘요. 기다리는 동안 30초 게임 한 판 해 보세요.",
     "h1": "크리스마스 디데이",
     "lead": "한국 시간 기준 오늘부터 12월 25일까지 남은 날이에요.",
     "tpl": {
@@ -356,9 +356,9 @@
     }
   },
   "es": {
-    "title": "Cuántos días faltan para Navidad | PlayToday",
+    "title": "Cuántos días faltan para la próxima Navidad | PlayToday",
     "share": {"btn": "Envía la cuenta atrás a un amigo", "text": "¡Faltan {n} días para Navidad!", "copied": "Enlace copiado"},
-    "desc": "Cuántos días faltan para Navidad según la fecha de hoy. Mira las fechas a 100 días (16 sep) y 90 días (26 sep) antes del 25 de dic. y juega 30 segundos gratis.",
+    "desc": "Cuántos días faltan para la próxima Navidad (25 de dic.) según la fecha de hoy, en cuenta atrás D-n. Mientras esperas, juega 30 segundos gratis.",
     "h1": "Cuántos días faltan para Navidad",
     "lead": "Días que quedan desde hoy hasta el 25 de diciembre.",
     "tpl": {

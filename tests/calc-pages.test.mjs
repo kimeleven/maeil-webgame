@@ -231,7 +231,7 @@ test('1205-21 vat hreflang 3방향 + x-default=ko, ko vat title·desc 불변, �
 test('1205-21 sitemap 184(1207-09 +4), en·ja vat 포함', () => {
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/vat/', 'ja/calc/vat/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 190);
+  assert.equal((sm.match(/<url>/g) || []).length, 192);
 });
 test('1205-21 vat en·ja 숫자가 ko 와 같음, 세율 8%·소수, 한글 없음', () => {
   for (const [m, x] of [['total', '11000'], ['total', '10000'], ['supply', '12345'], ['supply', '10000']]) {
@@ -277,7 +277,7 @@ test('1206-09 percent hreflang 3방향 + x-default=ko, ko title 불변, 교차 �
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/percent/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/percent/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/percent/', 'ja/calc/percent/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 190);
+  assert.equal((sm.match(/<url>/g) || []).length, 192);
 });
 test('1206-09 percent en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   const nn = (s) => s.replace(/[^\d-]/g, '');
@@ -321,7 +321,7 @@ test('1206-21 discount hreflang 3방향 + x-default=ko, ko title·desc 불변, �
   for (const l of ['en', 'ja']) for (const s of ['date', 'dday', 'age', 'vat', 'percent']) { assert.ok(rd(`${l}/calc/${s}/index.html`).includes(`href="/${l}/calc/discount/"`), `${l} ${s}`); assert.ok(rd(`${l}/calc/discount/index.html`).includes(`href="/${l}/calc/${s}/"`)); }
   const sm = rd('sitemap.xml');
   for (const u of ['en/calc/discount/', 'ja/calc/discount/']) assert.ok(sm.includes(`<loc>https://www.playtoday.cloud/${u}</loc>`), u);
-  assert.equal((sm.match(/<url>/g) || []).length, 190);
+  assert.equal((sm.match(/<url>/g) || []).length, 192);
 });
 test('1206-21 discount en·ja 숫자가 ko 와 같음, 한글 없음', () => {
   const nn = (s) => s.replace(/[^\d-]/g, '');
