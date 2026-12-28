@@ -424,3 +424,22 @@ test('t_cfce8a4a landing: seo-zh-home·seo-pt-home allowed, landing.by view/cta/
     assert.equal(s.body.funnel.rush.playStartByFrom[from], 1);
   }
 });
+
+// 1228-21: 홈 30초 링크 클릭 = landing_cta_click from=home-30sec (landing 전용, magnet/rush 허용 목록은 그대로)
+test('1228-21 landing: home-30sec 허용, landing.by 에 구분 집계', async () => {
+  __resetEventsLimiter();
+  const t0 = new Date().toISOString();
+  const r = await post({ v: 1, events: [{ id: id(), name: 'landing_cta_click', g: 'landing', lang: 'ko', from: 'home-30sec' }] });
+  assert.equal(r.status, 202); assert.equal(r.body.stored, 1);
+  const s = await stats('?start=' + t0);
+  const b = s.body.funnel.landing.by['home-30sec'];
+  assert.deepEqual([b.landingView, b.ctaClick, b.playStart], [0, 1, 0]);
+  assert.equal(s.body.funnel.landing.by['seo-ko-home'].ctaClick, 0);
+  assert.equal(s.body.funnel.landing.ctaClick, 1);
+});
+test('1228-21 home-30sec 는 landing 밖(magnet/rush)에서 거절·unknown', async () => {
+  __resetEventsLimiter();
+  assert.equal((await post({ v: 1, events: [{ id: id(), name: 'play_start', g: 'rush', lang: 'ko', from: 'home-30sec' }] })).status, 400);
+  const { MAGNET_FROMS, SEO_FROMS } = await import('../lib/events.js');
+  assert.ok(!MAGNET_FROMS.includes('home-30sec') && !SEO_FROMS.includes('home-30sec'));
+});
