@@ -4,7 +4,7 @@ export const L30_PATH = { ko: 'play/30-second-game/', en: 'play/30-second-games/
 export const L30 = {
   ko: {
     title: '30초 게임 — 가입 없이 바로 한 판 | 매일웹겜',
-    desc: '30초면 끝나는 무료 웹 게임 4종. 설치·가입 없이 브라우저에서 바로, 5분 쉬는 시간에 몇 판이면 충분해요.',
+    desc: '설치·가입 없이 30초면 한 판 끝! 폰·PC 브라우저에서 바로 즐기는 무료 웹 게임 4종, 지금 최고 점수에 도전하세요.',
     h1: '30초 게임, 지금 바로 한 판',
     from: 'seo-ko-30sec',
     cta: '지금 한 판',
@@ -25,7 +25,7 @@ export const L30 = {
   },
   en: {
     title: 'Free 30-Second Browser Games – Play Now, No Sign-up',
-    desc: 'Four free arcade games, 30 seconds a round. Play on your phone or PC, no download or sign-up. Beat your best score.',
+    desc: '30 seconds online, no download, no sign-up. Play 4 free browser games on phone or PC right now and beat your best score.',
     h1: '30-second games you can play right now',
     from: 'seo-en-30sec',
     cta: 'Play now',
