@@ -34,5 +34,5 @@ test('home 6 langs: xmas link keeps keyword suffix and sitemap 188', () => {
     const h = readFileSync(`public/${l}/index.html`, 'utf8');
     assert.match(h, new RegExp(`data-xmas-link>[^<]*${sfx[l]}</a>`), l);
   }
-  assert.equal((readFileSync('public/sitemap.xml', 'utf8').match(/<loc>/g) || []).length, 190);
+  assert.equal((readFileSync('public/sitemap.xml', 'utf8').match(/<loc>/g) || []).length, 193);
 });

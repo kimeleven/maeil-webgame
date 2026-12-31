@@ -19,6 +19,8 @@ const ET = JSON.parse(readFileSync(new URL('../i18n/echo-courier.json', import.m
 import { buildEcho, ECHO_LANGS } from './build-echo.mjs'; // echo-courier public game (t_0e812a29, launch t_5aed60dd)
 
 const CX = JSON.parse(readFileSync(new URL('../i18n/christmas.json', import.meta.url), 'utf8')); // 크리스마스 D-day 랜딩 (t_342fb939)
+const NY = JSON.parse(readFileSync(new URL('../i18n/newyear.json', import.meta.url), 'utf8')); // 신년 D-day·연 진행률 랜딩 (1231-09, ko/en/ja)
+const NY_LANGS = ['ko', 'en', 'ja'];
 const ROOT = new URL('..', import.meta.url).pathname;
 // 1201-09: 홈 christmas 링크는 hidden 없이 항상 서버 렌더(JS 꺼짐·크롤러용). 12/26 0시(KST) 이후 숨김은 클라이언트(season.js data-from/until).
 export const XMAS_FROM = Date.parse('2026-12-01T00:00:00+09:00'), XMAS_LINK_UNTIL = Date.parse('2026-12-26T00:00:00+09:00');
@@ -422,6 +424,30 @@ function buildChristmas() {
   return out;
 }
 
+// 1231-09: 신년 D-day·연 진행률 랜딩 (ko/en/ja만, hreflang 3개 상호 일치). 기존 페이지 불변.
+function buildNewyear() {
+  const suf = 'newyear/', out = [];
+  const ALT = NY_LANGS.map((x) => `<link rel="alternate" hreflang="${dict[x].htmlLang}" href="${url(x, suf)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${url('en', suf)}">`;
+  for (const l of NY_LANGS) {
+    const X = NY[l], D = dict[l], self = url(l, suf);
+    const main = `<section class="hero"><span class="tag">${esc(D.common.free)}</span><h1>${esc(X.h1)}</h1><p>${esc(X.lead)}</p>
+<div class="card" id="ny-box" aria-live="polite" style="text-align:center"><p class="muted" id="ny-today" style="margin:0"></p><div id="ny-n" style="font-size:clamp(32px,10vw,56px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums">…</div><p id="ny-pct" style="margin:0;font-size:1.25em;font-weight:700"></p><p id="ny-left" style="margin:0"></p></div>
+<div class="row" style="margin-top:14px"><button type="button" class="btn" data-ny-share>${esc(X.share.btn)}</button><span class="muted" data-ny-copied role="status" aria-live="polite"></span></div>
+<div class="row" style="margin-top:8px"><a class="btn ghost" href="/${l}/play/gate-rush/?from=ny" data-ny-cta>${esc(X.cta)}</a></div><p class="muted">${esc(X.ctaNote)}</p></section>
+<section><p>${esc(X.intro)}</p></section>
+<section><h2>FAQ</h2>${X.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
+<p>${l === 'ko' ? '<a href="/calc/dday/">' + esc(X.calcLink) + '</a> · ' : ''}<a href="/${l}/">${esc(X.home)}</a></p>
+<script type="module">import{yearProgress,kstToday,fmtDate}from"/js/calc-core.js";const SH=${JSON.stringify({u: self, t: X.share.text, c: X.share.copied, ti: X.title, T: X.tpl}).replace(/</g, '\\u003c')};const t=kstToday(),y=yearProgress(t),q=(i)=>document.getElementById(i),f=(s,v)=>s.replace(/\\{(\\w+)\\}/g,(_,k)=>v[k]);if(y){q("ny-today").textContent=f(SH.T.today,{d:t});q("ny-n").textContent=y.day===1?SH.T.first:f(SH.T.day,{n:y.day});q("ny-pct").textContent=f(SH.T.pct,{p:y.pct});q("ny-left").textContent=y.left===1?SH.T.leftOne:f(SH.T.left,{m:y.left})}const sb=document.querySelector("[data-ny-share]");if(sb)sb.addEventListener("click",async()=>{const y2=yearProgress(kstToday());if(!y2)return;const tx=f(SH.t,{p:y2.pct,m:y2.left});try{const gv=()=>{try{window.gev&&window.gev("share_click",{g:"calc",k:"dday",via:"newyear"})}catch(e){}};if(navigator.share){gv();await navigator.share({title:SH.ti,text:tx,url:SH.u});return}gv();await navigator.clipboard.writeText(tx+" "+SH.u);const m=document.querySelector("[data-ny-copied]");if(m)m.textContent=SH.c}catch(e){}})</script>`;
+    const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: X.title, description: X.desc, inLanguage: D.htmlLang, url: self }, { '@type': 'FAQPage', mainEntity: X.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
+    let html = shell(l, 'newyear', suf, main, { title: X.title, desc: X.desc, og: `/og/site-${l}.png`, jsonld });
+    html = html.replace(/<link rel="alternate"[^>]*>/g, '').replace(/<details class="lang">.*?<\/details>/s, '');
+    html = html.replace('</head>', ALT + '</head>');
+    write(`${l}/${suf}index.html`, html);
+    out.push(`  <url><loc>${self}</loc>${ALT.replace(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g, '<xhtml:link rel="alternate" hreflang="$1" href="$2"/>')}</url>`);
+  }
+  return out;
+}
+
 export function build() {
   const errs = checkI18n();
   if (errs.length) { console.error('i18n check FAILED:\n' + errs.join('\n')); process.exit(1); }
@@ -470,6 +496,7 @@ export function build() {
   for (const l of ['ko', 'en']) urls.push(buildLanding30(l));
   for (const u of buildPuzzle()) urls.push(`  <url><loc>${u}</loc></url>`);
   for (const u of buildChristmas()) urls.push(u);
+  for (const u of buildNewyear()) urls.push(u);
   for (const u of buildCalc()) urls.push(`  <url><loc>${u}</loc><lastmod>${CALC_LASTMOD}</lastmod></url>`);
   writeFileSync(`${ROOT}public/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
   writeFileSync(`${ROOT}public/robots.txt`, `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /*/r/\nDisallow: /*/i/\nDisallow: /*/c/\n\nSitemap: ${SITE}/sitemap.xml\n`);
