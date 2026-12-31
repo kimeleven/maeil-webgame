@@ -1,7 +1,7 @@
 {
   "ko": {
     "title": "올해 며칠 남았나? 새해 D-day·연 진행률 | 매일웹겜",
-    "desc": "오늘은 올해의 몇 번째 날이고 연 진행률은 몇 %인지, 새해까지 며칠 남았는지 한국 시간 기준으로 바로 보여 줘요. 쉬는 틈에 30초 게임 한 판도 해 보세요.",
+    "desc": "오늘이 올해 몇 번째 날이고 연 진행률이 몇 %인지, 올해가 며칠 남았는지 한국 시간 기준으로 바로 보여 줘요. 쉬는 틈에 30초 게임 한 판도 해 보세요.",
     "h1": "올해 며칠 남았나? 새해 D-day·연 진행률",
     "lead": "한국 시간 기준 오늘이 올해 몇 번째 날인지, 올해가 몇 % 지났는지 보여 줘요.",
     "tpl": {
@@ -40,7 +40,7 @@
   },
   "en": {
     "title": "How many days are left this year? New Year countdown & year progress | Play Today",
-    "desc": "See which day of the year it is, what percent of the year has passed and how many days are left until New Year, in Korea time. Take a 30-second game break too.",
+    "desc": "See which day of the year it is, what percent of the year has passed and how many days are left in the year, in Korea time. Take a 30-second game break too.",
     "h1": "How many days are left this year? New Year countdown & year progress",
     "lead": "Today's day number of the year and how much of the year has passed (Korea time).",
     "tpl": {
@@ -79,7 +79,7 @@
   },
   "ja": {
     "title": "今年はあと何日？新年カウントダウンと年の進捗% | 毎日ウェブゲーム",
-    "desc": "今日が今年の何日目か、今年は何％過ぎたか、新年まであと何日かを韓国時間で表示します。休憩に30秒ゲームもどうぞ。",
+    "desc": "今日が今年の何日目か、今年は何％過ぎたか、今年があと何日残っているかを韓国時間で表示します。休憩に30秒ゲームもどうぞ。",
     "h1": "今年はあと何日？新年カウントダウンと年の進捗%",
     "lead": "韓国時間で、今日が今年の何日目か、今年が何％過ぎたかを表示します。",
     "tpl": {
