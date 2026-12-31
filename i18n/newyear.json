@@ -1,0 +1,119 @@
+{
+  "ko": {
+    "title": "올해 며칠 남았나? 새해 D-day·연 진행률 | 매일웹겜",
+    "desc": "오늘은 올해의 몇 번째 날이고 연 진행률은 몇 %인지, 새해까지 며칠 남았는지 한국 시간 기준으로 바로 보여 줘요. 쉬는 틈에 30초 게임 한 판도 해 보세요.",
+    "h1": "올해 며칠 남았나? 새해 D-day·연 진행률",
+    "lead": "한국 시간 기준 오늘이 올해 몇 번째 날인지, 올해가 몇 % 지났는지 보여 줘요.",
+    "tpl": {
+      "today": "오늘은 {d}",
+      "day": "올해의 {n}번째 날",
+      "pct": "연 진행률 {p}%",
+      "left": "남은 날 {m}일",
+      "leftOne": "남은 날 1일 (내일이 새해)",
+      "first": "새해 첫날이에요!"
+    },
+    "share": {
+      "btn": "친구에게 연 진행률 보내기",
+      "text": "올해가 벌써 {p}% 지났어요. 남은 날 {m}일. 연 진행률 확인 →",
+      "copied": "링크를 복사했어요"
+    },
+    "intro": "올해 며칠 남았는지는 오늘 날짜에서 다음 1월 1일까지 달력 날짜로 세요. 연 진행률은 올해의 몇 번째 날인지를 올해 전체 일수(평년 365일, 윤년 366일)로 나눈 값이에요.",
+    "faq": [
+      [
+        "연 진행률은 어떻게 계산하나요?",
+        "한국 시간(KST) 오늘이 올해 몇 번째 날인지를 올해 전체 일수로 나눠 %로 보여 줘요. 1월 1일은 1번째 날이에요."
+      ],
+      [
+        "윤년이면 달라지나요?",
+        "네. 윤년(예: 2028년)은 366일이라 같은 날짜라도 진행률이 조금 달라요."
+      ],
+      [
+        "다른 날짜까지 며칠인지도 셀 수 있나요?",
+        "오늘 계산기의 D-day 계산기에서 목표일을 바꾸면 시험·여행·기념일까지 남은 날도 나와요."
+      ]
+    ],
+    "cta": "30초 한 판 해보기",
+    "ctaNote": "가입 없이 30초면 끝나는 무료 게임이에요.",
+    "calcLink": "다른 날짜는 D-day 계산기에서 →",
+    "home": "매일웹겜 홈",
+    "link": "새해 D-day"
+  },
+  "en": {
+    "title": "How many days are left this year? New Year countdown & year progress | Play Today",
+    "desc": "See which day of the year it is, what percent of the year has passed and how many days are left until New Year, in Korea time. Take a 30-second game break too.",
+    "h1": "How many days are left this year? New Year countdown & year progress",
+    "lead": "Today's day number of the year and how much of the year has passed (Korea time).",
+    "tpl": {
+      "today": "Today is {d}",
+      "day": "Day {n} of the year",
+      "pct": "Year progress {p}%",
+      "left": "{m} days left",
+      "leftOne": "1 day left (New Year starts tomorrow)",
+      "first": "Happy New Year!"
+    },
+    "share": {
+      "btn": "Send year progress to a friend",
+      "text": "The year is already {p}% done, {m} days left. Check the year progress →",
+      "copied": "Link copied"
+    },
+    "intro": "Days left this year are counted by calendar date from today to the next January 1. Year progress is today's day number divided by the days in the year (365, or 366 in a leap year).",
+    "faq": [
+      [
+        "How is year progress calculated?",
+        "Today's day number (Korea time, January 1 = day 1) divided by the total days in the year, shown as a percent."
+      ],
+      [
+        "Does a leap year change it?",
+        "Yes. A leap year such as 2028 has 366 days, so the same date shows a slightly lower percent."
+      ],
+      [
+        "Can I count days to another date?",
+        "Use the D-day calculator on Play Today to set any target date."
+      ]
+    ],
+    "cta": "Play a 30-second round",
+    "ctaNote": "Free, no sign-up, done in 30 seconds.",
+    "calcLink": "",
+    "home": "Play Today home",
+    "link": "New Year countdown"
+  },
+  "ja": {
+    "title": "今年はあと何日？新年カウントダウンと年の進捗% | 毎日ウェブゲーム",
+    "desc": "今日が今年の何日目か、今年は何％過ぎたか、新年まであと何日かを韓国時間で表示します。休憩に30秒ゲームもどうぞ。",
+    "h1": "今年はあと何日？新年カウントダウンと年の進捗%",
+    "lead": "韓国時間で、今日が今年の何日目か、今年が何％過ぎたかを表示します。",
+    "tpl": {
+      "today": "今日は{d}",
+      "day": "今年の{n}日目",
+      "pct": "年の進捗 {p}%",
+      "left": "あと{m}日",
+      "leftOne": "あと1日（明日が新年）",
+      "first": "新年の初日です！"
+    },
+    "share": {
+      "btn": "友だちに年の進捗を送る",
+      "text": "今年はもう{p}％過ぎました。あと{m}日。年の進捗を見る →",
+      "copied": "リンクをコピーしました"
+    },
+    "intro": "今年の残り日数は、今日から次の1月1日までをカレンダーの日付で数えます。年の進捗は、今年の何日目かを1年の日数（平年365日、うるう年366日）で割った値です。",
+    "faq": [
+      [
+        "年の進捗はどう計算しますか？",
+        "韓国時間（KST）の今日が今年の何日目か（1月1日が1日目）を1年の日数で割り、％で表示します。"
+      ],
+      [
+        "うるう年だと変わりますか？",
+        "はい。2028年のようなうるう年は366日なので、同じ日付でも進捗が少し変わります。"
+      ],
+      [
+        "別の日付までの日数も数えられますか？",
+        "毎日ウェブゲームのD-day計算機で目標日を変えると数えられます。"
+      ]
+    ],
+    "cta": "30秒で1回あそぶ",
+    "ctaNote": "登録なし、30秒で終わる無料ゲームです。",
+    "calcLink": "",
+    "home": "ホームへ",
+    "link": "新年カウントダウン"
+  }
+}

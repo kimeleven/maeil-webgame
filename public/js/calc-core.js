@@ -74,6 +74,12 @@ export function dday(base, target) {
   return { n, label: n > 0 ? `D-${n}` : n === 0 ? 'D-day' : `D+${-n}` };
 }
 // 크리스마스 카운트다운 (t_342fb939): 오늘(KST) 기준 올해 12/25까지, 지났으면 내년 12/25. n=0 이면 당일.
+// 1231-09: 연 진행률 (KST 오늘 기준). day=올해 N번째 날, total=365|366, left=다음 1/1까지 남은 날, pct=day/total (소수 1자리)
+export function yearProgress(today = kstToday()) {
+  if (parseDate(today) == null) return null;
+  const y = +today.slice(0, 4), day = daysBetween(`${y}-01-01`, today) + 1, total = daysBetween(`${y}-01-01`, `${y + 1}-01-01`);
+  return { year: y, day, total, left: total - day + 1, pct: Math.round(day / total * 1000) / 10, leap: total === 366 };
+}
 export function xmasCountdown(today = kstToday()) {
   if (parseDate(today) == null) return null;
   const y = +today.slice(0, 4); let target = `${y}-12-25`, n = daysBetween(today, target), next = false;
