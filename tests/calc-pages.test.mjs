@@ -256,7 +256,7 @@ test('1206-09 en·ja percent: title·H1·FAQ 일치, lang·canonical, 한글 없
     const h = rd(`${l}/calc/percent/index.html`), t = PERCENT_LOC[l];
     assert.match(h, new RegExp(`<html lang="${l}">`));
     assert.equal(/<title>([^<]+)<\/title>/.exec(h)[1].replace(/&amp;/g, '&'), t.title);
-    assert.equal(/<h1>([^<]+)<\/h1>/.exec(h)[1], t.name);
+    assert.equal(/<h1>([^<]+)<\/h1>/.exec(h)[1], t.h1 || t.name);
     assert.ok(h.includes(`<link rel="canonical" href="https://www.playtoday.cloud/${l}/calc/percent/">`));
     assert.ok(h.includes(`<meta property="og:locale" content="${og}">`));
     const faq = JSON.parse(/<script type="application\/ld\+json">(.+?)<\/script>/.exec(h)[1])['@graph'].find((x) => x['@type'] === 'FAQPage');
@@ -266,7 +266,7 @@ test('1206-09 en·ja percent: title·H1·FAQ 일치, lang·canonical, 한글 없
     assert.doesNotMatch(h.replace(/한국어 \(ko\)/g, ''), /[가-힣]/);
   }
   assert.equal(PERCENT_LOC.en.title, 'Percentage Calculator – % of, Increase, Decrease | Daily Web Game');
-  assert.equal(PERCENT_LOC.ja.title, '20兆円の1パーセントは？ パーセント計算機｜割合・増減率を無料で即計算');
+  assert.equal(PERCENT_LOC.ja.title, '兆円の1パーセントはいくら？ 割合を無料で即計算｜まいにちアーケード');
 });
 test('1206-09 percent hreflang 3방향 + x-default=ko, ko title 불변, 교차 링크, sitemap', () => {
   for (const p of ['calc/percent', 'en/calc/percent', 'ja/calc/percent']) {
