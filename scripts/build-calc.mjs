@@ -531,9 +531,9 @@ export const PERCENT_LOC = {
     app: 'Percentage calculator',
   },
   ja: {
-    og: 'ja_JP', brand: '今日の計算機', name: 'パーセント計算機',
-    title: '20兆円の1パーセントは？ パーセント計算機｜割合・増減率を無料で即計算',
-    desc: '「○○の△パーセント」をすぐ計算。20兆円の1パーセント=2,000億円のような大きな数もOK。登録不要・無料。',
+    og: 'ja_JP', brand: '今日の計算機', name: 'パーセント計算機', h1: '○兆円の1パーセントはいくら？ パーセント計算機', hook: '例：20兆円の1パーセント ＝ 2,000億円（A=20兆円なら 20,000,000,000,000 × 1 ÷ 100）',
+    title: '兆円の1パーセントはいくら？ 割合を無料で即計算｜まいにちアーケード',
+    desc: '20兆円の1パーセント＝2,000億円。「○兆円の△パーセント」は数字を入れるだけ、登録不要で即答。増減率もOK。',
     lead: '割合・増減率・何％かをすぐ計算できます。登録不要で無料です。',
     leadNote: '計算方法を選んで数字を2つ入れると、すぐに結果が出ます。',
     modes: [['of', 'AのB％'], ['ratio', 'AはBの何％'], ['change', '増減率 A → B'], ['apply', 'AをB％増やす・減らす']], modeLabel: '計算方法',
@@ -585,7 +585,7 @@ function percentLocPage(lang) {
   const res = `<section class="card" id="calc-result" aria-live="polite"><span class="muted" style="font-size:13px">${esc(t.result)}</span><div id="calc-main">${esc(r?.main ?? '')}</div><p id="calc-formula">${esc(r?.formula ?? '')}</p><dl id="calc-lines">${(r?.lines ?? []).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl>
 <div class="acts"><button type="button" class="btn" id="calc-copy">${esc(t.copy)}</button><button type="button" class="btn pri" id="calc-share">${esc(t.share)}</button></div><p class="note" style="margin:8px 0 0">${esc(t.shareNote)}</p></section>`;
   const form = seg('of', t.modes).replace('aria-label="계산 방식"', `aria-label="${esc(t.modeLabel)}"`) + numF('a', 'A', '200', '', '') + numF('b', 'B', '15', '');
-  const body = `<h1>${esc(t.name)}</h1><p class="muted">${esc(t.lead)} ${esc(t.leadNote)}</p>
+  const body = `<h1>${esc(t.h1 || t.name)}</h1><p class="muted">${esc(t.lead)} ${esc(t.leadNote)}</p>${t.hook ? `<p class="note" id="calc-hook">${esc(t.hook)}</p>` : ''}
 <div class="calc"><form class="card" id="calc-form" autocomplete="off" novalidate>${form}</form>${res}</div>
 <h2>${esc(t.h2.how)}</h2><ul class="how">${t.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
 <h2>${esc(t.h2.ex)}</h2><ul class="how">${t.ex.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>

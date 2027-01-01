@@ -6,7 +6,7 @@ import { L30 } from '../scripts/build-landing30.mjs';
 test('30초 랜딩 desc: 30 포함, 길이 한도', () => {
   assert.ok(L30.ko.desc.includes('30') && [...L30.ko.desc].length <= 120);
   assert.ok(L30.en.desc.includes('30 seconds') && L30.en.desc.length <= 160);
-  assert.match(L30.en.desc, /^30 seconds online/);
+  assert.match(L30.en.desc, /^Play 30 seconds online/);
 });
 test('30초 랜딩 title·H1 불변', () => {
   assert.equal(L30.ko.title, '30초 게임 — 가입 없이 바로 한 판 | 매일웹겜');

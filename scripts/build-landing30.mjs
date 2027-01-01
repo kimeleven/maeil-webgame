@@ -25,7 +25,7 @@ export const L30 = {
   },
   en: {
     title: 'Free 30-Second Browser Games – Play Now, No Sign-up',
-    desc: '30 seconds online, no download, no sign-up. Play 4 free browser games on phone or PC right now and beat your best score.',
+    desc: 'Play 30 seconds online — 4 free arcade games in your browser. One tap to start, no download, no sign-up. Beat your best score.',
     h1: '30-second games you can play right now',
     from: 'seo-en-30sec',
     cta: 'Play now',
