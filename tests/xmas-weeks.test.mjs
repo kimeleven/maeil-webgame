@@ -31,7 +31,13 @@ test('홈 christmas 링크 href가 언어별 christmas 경로와 일치, 12/1~12
 test('sitemap 190(1227-09 +2), christmas title·desc 키 불변', () => {
   assert.equal((read('sitemap.xml').match(/<url>/g) || []).length, 193);
   const base = JSON.parse(require_git('i18n/christmas.json'));
-  for (const l of L) { assert.equal(CX[l].title, base[l].title); assert.equal(CX[l].desc, base[l].desc); assert.equal(CX[l].h1, base[l].h1); }
+  for (const l of L) {
+    if (l === 'ko') { // 0102 SEO 문구 변경(t_0685bb5e): ko title·desc만 새 문구 고정
+      assert.equal(CX.ko.title, '크리스마스 디데이 D-day 계산기 + 30초 게임 | 매일웹겜');
+      assert.equal(CX.ko.desc, '크리스마스까지 며칠 남았는지 오늘 날짜로 바로 확인. 100일 전·90일 전 날짜도 한눈에. 설치·가입 없이 30초 게임 한 판까지 바로 플레이!');
+    } else { assert.equal(CX[l].title, base[l].title); assert.equal(CX[l].desc, base[l].desc); }
+    assert.equal(CX[l].h1, base[l].h1);
+  }
 });
 import { execSync } from 'node:child_process';
 function require_git(p) { return execSync(`git show origin/main:${p}`, { cwd: new URL('..', import.meta.url) }).toString(); }

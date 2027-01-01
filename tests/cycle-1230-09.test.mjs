@@ -12,6 +12,6 @@ for (const k of ['gate-rush', 'quick-break']) {
   });
 }
 test('ja title·H1 불변', () => {
-  assert.match(read('gate-rush'), /<title>30秒ゲーム ゲートラッシュ\(Gate Rush\) 無料ブラウザゲーム \| まいにちアーケード<\/title>/);
+  assert.match(read('gate-rush'), /<title>ゲートラッシュ｜30秒で遊べる無料ブラウザゲーム \| まいにちアーケード<\/title>/);
   assert.match(read('quick-break'), /<h1>ひまな時に、30秒ゲームを一回<\/h1>/);
 });
