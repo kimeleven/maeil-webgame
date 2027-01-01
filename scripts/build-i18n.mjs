@@ -372,6 +372,15 @@ function buildWebgameX(l) {
 
 // 크리스마스 D-day 시의성 랜딩 6언어 (t_342fb939). 숫자는 클라이언트가 오늘(KST) 기준으로 채우고, 서버 HTML 은 날짜 규칙·FAQ·JSON-LD 를 담는다.
 // 1214-21 개선 1: 12/25~12/31(KST) 새해 문안 ({n} = 새해까지 남은 일수, season.js 가 치환). 정적 HTML·메타는 그대로.
+// t_78e30cf7: 시즌 종료 뒤 christmas 방문자를 상시 30초 게임으로. from 은 기존 SEO_FROMS(seo-*-home)만 쓴다(신규 from 금지).
+const XMAS_EVERGREEN = {
+  ko: { from: 'seo-ko-home', note: '크리스마스는 지났어도 게임은 매일 열려 있어요.', cta: '지금 한 판 — 30초 게임' },
+  en: { from: 'seo-en-home', note: 'Christmas is over, but the game is open every day.', cta: 'Play one round now — 30-second game' },
+  ja: { from: 'seo-ja-home', note: 'クリスマスが終わっても、ゲームは毎日あそべます。', cta: 'いま1回 — 30秒ゲーム' },
+  'zh-hans': { from: 'seo-zh-home', note: '圣诞节过了，游戏每天都能玩。', cta: '现在来一局 — 30秒游戏' },
+  es: { from: 'seo-es-home', note: 'La Navidad terminó, pero el juego sigue abierto cada día.', cta: 'Una partida ahora — juego de 30 s' },
+  'pt-br': { from: 'seo-pt-home', note: 'O Natal acabou, mas o jogo fica aberto todos os dias.', cta: 'Uma partida agora — jogo de 30 s' },
+};
 const XMAS_AFTER = {
   ko: '새해까지 {n}일 남았어요 · 연말 30초 게임 한 판',
   en: '{n} days to New Year — one 30-second game?',
@@ -415,6 +424,7 @@ function buildChristmas() {
 <section id="near"><h2>${esc(X.near.h2)}</h2><p>${esc(X.near.p)}</p><ul>${nearDays(kstToday()).map((t) => `<li>${esc(X.near[t.k])}: <b>${t.n === 0 ? esc(X.near.day) : esc(fixOne(X.near.unit.replace('{n}', t.n)))}</b> (${esc(fmtDate(t.date, DC, true))})</li>`).join('')}</ul><p id="xmas-weeks">${esc(fmtWeeks(X.near, nearDays(kstToday()).find((t) => t.k === 'xmas').n))}</p><p><a href="#daycustom">${esc(X.near.jump)}</a></p></section>
 <section><h2>FAQ</h2>${X.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('\n')}</section>
 <p class=\"row\"><a class=\"btn\" href=\"/${l}/play/gate-rush/?from=xmas\" data-xmas-cta2>${esc(D.lobby.cards.play.cta)}</a></p>
+<section id="xmas-evergreen"><p class="muted">${esc(XMAS_EVERGREEN[l].note)}</p><p class="row"><a class="btn ghost" href="/${l}/play/gate-rush/?from=${XMAS_EVERGREEN[l].from}" data-xmas-evergreen>${esc(XMAS_EVERGREEN[l].cta)}</a></p></section>
 <p>${l === 'ko' ? '<a href="/calc/dday/">' + esc(X.calcLink) + '</a> · ' : ''}<a href="/${l}/">${esc(X.home)}</a></p>
 <script type="module">import{xmasCountdown,kstToday,dayCalc,fmtDate,customDays,fixOne}from"/js/calc-core.js";const SH=${JSON.stringify({u:self,t:X.share.text,c:X.share.copied,ti:X.title}).replace(/</g, '\\\\u003c')};{const sb=document.querySelector("[data-xmas-share]");if(sb)sb.addEventListener("click",async()=>{const n=xmasCountdown(kstToday()).n,tx=fixOne(SH.t.replace("{n}",n));try{const gv=()=>{try{window.gev&&window.gev("share_click",{g:"calc",k:"dday",via:"xmas"})}catch(e){}};if(navigator.share){gv();await navigator.share({title:SH.ti,text:tx,url:SH.u});return}gv();await navigator.clipboard.writeText(tx+" "+SH.u);const m=document.querySelector("[data-xmas-copied]");if(m)m.textContent=SH.c}catch(e){}})}const NW=${JSON.stringify({weeks:X.near.weeks,weeksW:X.near.weeksW,weeksD:X.near.weeksD,weeksWD:X.near.weeksWD}).replace(/</g, '\\u003c')},DC=${JSON.stringify(DC).replace(/</g, '\\u003c')},T=${JSON.stringify(X.tpl).replace(/</g, '\\u003c')},f=(s,v)=>fixOne(s.replace(/\\{(\\w+)\\}/g,(_,k)=>v[k])),t=kstToday(),c=xmasCountdown(t),q=(i)=>document.getElementById(i);q("xmas-today").textContent=f(T.today,{d:t});q("xmas-n").textContent=c.n===0?T.day:f(T.n,{n:c.n});{const wk=q("xmas-weeks");if(wk)wk.textContent=f(NW['weeks'+(Math.floor(c.n/7)===1?'W':'')+(c.n%7===1?'D':'')],{w:Math.floor(c.n/7),d:c.n%7})}q("xmas-sub").textContent=c.n===0?T.dayMsg:(c.next?T.next+" ":"")+f(T.unit,{n:c.n});dayCalc(t).plus.forEach(p=>{const e=document.querySelector('[data-plus="'+p.n+'"]');if(e)e.textContent=fmtDate(p.date,DC,true)});const fm=q(\"daycustom\"),inp=q(\"dc-n\"),out=q(\"dc-out\");fm.addEventListener(\"submit\",(ev)=>{ev.preventDefault();const r=customDays(kstToday(),inp.value);if(!r){out.textContent=DC.custom.err;return}let w=\"\";try{w=new Intl.DateTimeFormat(document.documentElement.lang,{weekday:\"long\",timeZone:\"UTC\"}).format(new Date(r.date+\"T00:00:00Z\"))}catch(e){}out.textContent=f(DC.custom.result,{n:r.n,date:fmtDate(r.date,DC,true)+(w?\" (\"+w+\")\":\"\")})+(r.dday!=null?\" · \"+f(DC.custom.dd,{n:r.dday}):\"\")});</script>`;
     const jsonld = { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebPage', name: X.title, description: X.desc, inLanguage: D.htmlLang, url: self }, { '@type': 'FAQPage', mainEntity: X.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] };
