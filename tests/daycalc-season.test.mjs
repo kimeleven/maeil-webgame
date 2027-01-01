@@ -35,7 +35,8 @@ test('share.season: 12/1~12/25 only, 6 languages carry {n}', () => {
   assert.equal(seasonShareSuffix(ko, kst('2027-01-01T00:00:00')), ' 새해 첫 30초, 한 판?');
   assert.equal(seasonShareSuffix(ko, kst('2027-01-07T23:59:00')), ' 새해 첫 30초, 한 판?');
   assert.equal(seasonShareSuffix(ko, kst('2027-01-08T00:00:00')), '');
-  for (const l of L) { const D = JSON.parse(readFileSync(`i18n/${l}.json`, 'utf8')); assert.equal(!!D.share.newyear2, l !== 'ja', l); assert.equal(seasonShareSuffix(D, kst('2027-01-03T12:00:00')), l === 'ja' ? '' : ' ' + D.share.newyear2, l); }
+  for (const l of L) { const D = JSON.parse(readFileSync(`i18n/${l}.json`, 'utf8')); assert.ok(D.share.newyear2, l); assert.equal(seasonShareSuffix(D, kst('2027-01-03T12:00:00')), ' ' + D.share.newyear2, l); assert.equal(seasonShareSuffix(D, kst('2027-01-01T00:00:00')), ' ' + D.share.newyear2, l); assert.equal(seasonShareSuffix(D, kst('2027-01-07T23:59:00')), ' ' + D.share.newyear2, l); assert.equal(seasonShareSuffix(D, kst('2027-01-08T00:00:00')), '', l); assert.equal(seasonShareSuffix(D, kst('2026-12-31T23:59:59')).includes('newyear2'), false, l); }
+  const ja = JSON.parse(readFileSync('i18n/ja.json', 'utf8')); assert.equal(seasonShareSuffix(ja, kst('2027-01-01T00:00:00')), ' 新年最初の30秒、1回どう？');
   assert.equal(seasonShareSuffix(ko, kst('2026-12-26T00:00:00')), ' 새해까지 D-6, 30초 한 판?');
   assert.equal(seasonShareSuffix(ko, kst('2026-12-31T23:59:00')), ' 새해까지 D-1, 30초 한 판?');
   assert.equal(seasonShareSuffix(ko, kst('2026-12-25T23:59:00')), ' 크리스마스까지 D-0, 30초 한 판?');
