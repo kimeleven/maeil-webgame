@@ -16,7 +16,7 @@ for (const [l, [p, self]] of Object.entries(PAGES)) {
     assert.ok(h.includes('hreflang="en" href="https://www.playtoday.cloud/en/play/30-second-games/"'));
     assert.equal((h.match(/hreflang="/g) || []).length, 3);
     const from = `seo-${l}-30sec`;
-    assert.equal((h.match(new RegExp(`/play/[a-z-]+/\\?from=${from}"`, 'g')) || []).length, 4);
+    assert.equal((h.match(new RegExp(`/play/[a-z-]+/\\?from=${from}"`, 'g')) || []).length, 5); // 0102-09: 푸터 gate-rush 링크도 from 부여(+1)
     const main = h.split('<main')[1].split('</main>')[0].replace(/<script[\s\S]*?<\/script>/g, '');
     const text = main.replace(/<[^>]+>/g, ' ');
     if (l === 'ko') assert.ok((text.match(/[가-힣]/g) || []).length >= 500);

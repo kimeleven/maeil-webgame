@@ -255,6 +255,27 @@ export function feedbackTag(rel) {
   const site = 'maeil-' + (m ? m[2] : 'site');
   return `<feedback-widget public="1" site="${site}" endpoint="${FEEDBACK_ENDPOINT}" label="${FB_LABEL[l] || 'Feedback'}"></feedback-widget><script src="/js/feedback-widget.js" defer></script>\n`;
 }
+
+// 0102-09: 검색 랜딩·언어 홈의 bare gate-rush 링크에 ?from=<allowlist> 부여(direct로 섞이던 유입 출처 분리). 문구·meta 불변.
+// 페이지별 우선 키 → 없으면 언어 홈 키(seo-<l>-home). 모두 lib/events.js SEO_FROMS 값.
+export const LANDING_FROM = {
+  'play/quick-break': { ko: 'seo-ko-break', en: 'seo-en-break', ja: 'seo-ja-break', 'zh-hans': 'seo-zh-break' },
+  'play/30-second-game': { ko: 'seo-ko-30sec' },
+  'play/30-second-games': { en: 'seo-en-30sec' },
+};
+const HOME_FROM = { ko: 'seo-ko-home', en: 'seo-en-home', ja: 'seo-ja-home', 'zh-hans': 'seo-zh-home', es: 'seo-es-home', 'pt-br': 'seo-pt-home' };
+const FROM_PAGES = ['play/quick-break', 'play/30-second-game', 'play/30-second-games', 'play/commute', 'play/winter-break', ''];
+function injectLandingFrom() {
+  for (const l of LANGS) for (const pg of FROM_PAGES) {
+    const p = `${ROOT}public/${l}/${pg ? pg + '/' : ''}index.html`;
+    if (!existsSync(p)) continue;
+    const from = (LANDING_FROM[pg] || {})[l] || HOME_FROM[l];
+    const h = readFileSync(p, 'utf8');
+    const bare = `href="/${l}/play/gate-rush/"`;
+    if (!h.includes(bare)) continue;
+    writeFileSync(p, h.split(bare).join(`href="/${l}/play/gate-rush/?from=${from}"`));
+  }
+}
 function injectFeedback() {
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.html') ? [`${d}/${e.name}`] : []));
   const files = ['index.html', ...LANGS.flatMap((l) => walk(`${ROOT}public/${l}`).map((p) => p.slice(`${ROOT}public/`.length)))];
@@ -504,6 +525,7 @@ export function build() {
   buildEcho();
   buildOrbit();
   injectFeedback();
+  injectLandingFrom();
   console.log(`built ${n} index pages + ${LANGS.length * SHELLS.length} noindex shells + / ; sitemap ${urls.length} urls`);
   return { pages: n, sitemap: urls.length };
 }
